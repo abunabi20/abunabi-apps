@@ -514,7 +514,7 @@ function payModal(pid){
   openModal(`<h3>قسط شقة ${i.unit}<button class="x" onclick="closeModal()">×</button></h3>
   <div class="card"><dl class="kv"><dt>المستأجر</dt><dd>${esc(i.tenant.name)}</dd><dt>الفترة</dt><dd>${fd(i.due)} إلى ${fd(i.to)}</dd><dt>الاستحقاق</dt><dd>${fd(i.due)} · ${hij(i.due)}</dd><dt>القيمة</dt><dd>${money(i.amount)}</dd><dt>المدفوع</dt><dd style="color:var(--green)">${money(i.paid)}</dd><dt>المتبقي</dt><dd style="color:var(--red)">${money(remain(i))}</dd></dl></div>
   ${i.entries.length?`<h3 style="font-size:15px">سجل الدفعات</h3>`+i.entries.map((e,k)=>`<div class="card" style="padding:12px"><div class="inst"><div><b>${money(e.amount)}</b> <span class="muted small">${esc(e.method||'')}</span><div class="small muted">${fd(e.date)} · سند رقم ${esc(e.rno||'-')}${e.note?' · '+esc(e.note):''}</div></div>
-    <div style="display:flex;gap:6px"><button class="btn sm sec2" onclick="receipt('${pid}',${k})">🧾</button><button class="btn sm warn" onclick="delEntry('${pid}',${k})">🗑</button></div></div></div>`).join(''):''}
+    <div style="display:flex;gap:6px"><button class="btn sm sec2" onclick="receipt('${pid}',${k})">🧾</button><button class="btn sm ghost" onclick="editEntry('${pid}',${k})">✏️</button><button class="btn sm warn" onclick="delEntry('${pid}',${k})">🗑</button></div></div></div>`).join(''):''}
   ${remain(i)>0?`<h3 style="font-size:15px;margin-top:14px">تسجيل دفعة جديدة</h3><div class="form">
    <label>المبلغ<input id="p_amt" inputmode="decimal" value="${remain(i)}"></label>
    <label>تاريخ الاستلام<input type="date" id="p_date" value="${today()}"></label>
@@ -529,6 +529,18 @@ async function addEntry(pid){
   try{await dbSet('payments/'+pid,{unit:i.unit,contractId:i.contractId,idx:i.idx,entries});toast('تم تسجيل الدفعة ✓');payModalAfter(pid,entries.length-1)}catch(e){}
 }
 function payModalAfter(pid,k){openModal(`<h3>تم تسجيل الدفعة ✅<button class="x" onclick="closeModal()">×</button></h3><p>تبي ترسل سند القبض للمستأجر؟</p><div class="btns"><button class="btn" onclick="receipt('${pid}',${k})">🧾 إنشاء سند القبض</button><button class="btn ghost" onclick="closeModal()">لاحقاً</button></div>`)}
+function editEntry(pid,k){const i=allInst().find(x=>x.id===pid);const e=i&&i.entries[k];if(!e)return;
+  const ms=PAY_METHODS.includes(e.method)?PAY_METHODS:[e.method,...PAY_METHODS].filter(Boolean);
+  openModal(`<h3>تعديل دفعة · شقة ${i.unit}<button class="x" onclick="payModal('${pid}')">×</button></h3>
+  <p class="small muted">قسط ${fd(i.due)} إلى ${fd(i.to)} · سند رقم ${esc(e.rno||'-')}</p>
+  <div class="form"><label>المبلغ<input id="e_amt" inputmode="decimal" value="${esc(e.amount)}"></label>
+   <label>تاريخ الاستلام<input type="date" id="e_date" value="${esc(e.date)}"></label>
+   <label>طريقة الدفع<select id="e_method">${ms.map(m=>`<option ${m===e.method?'selected':''}>${esc(m)}</option>`).join('')}</select></label>
+   <label>ملاحظة<input id="e_note" value="${esc(e.note||'')}"></label></div>
+  <div class="btns"><button class="btn" onclick="saveEntryEdit('${pid}',${k})">💾 حفظ التعديل</button><button class="btn ghost" onclick="payModal('${pid}')">رجوع</button></div>`)}
+async function saveEntryEdit(pid,k){const i=allInst().find(x=>x.id===pid);const amt=r2(+v('e_amt').replace(/,/g,''));if(!amt){toast('اكتب المبلغ');return}
+  const entries=i.entries.map(e=>({...e}));entries[k]={...entries[k],amount:amt,date:v('e_date')||entries[k].date,method:v('e_method'),note:v('e_note'),editedAt:Date.now()};
+  try{await dbSet('payments/'+pid,{unit:i.unit,contractId:i.contractId,idx:i.idx,entries});toast('تم حفظ التعديل ✓');setTimeout(()=>payModal(pid),300)}catch(e){}}
 async function delEntry(pid,k){const i=allInst().find(x=>x.id===pid);if(!await ask('حذف هذه الدفعة من السجل؟','حذف'))return;
   const entries=i.entries.filter((_,j)=>j!==k).map(e=>({...e}));try{if(entries.length)await dbSet('payments/'+pid,{unit:i.unit,contractId:i.contractId,idx:i.idx,entries});else await dbDel('payments/'+pid);toast('تم الحذف')}catch(e){}}
 
