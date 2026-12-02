@@ -382,17 +382,18 @@ function vHome(){
   const al=[];
   late.forEach(i=>al.push(['late','⏰',`شقة ${i.unit}: قسط متأخر ${money(remain(i))}`,`${esc(i.tenant.name||'')} · كان مستحقاً ${fd(i.due)} (منذ ${dBetween(i.due,t)} يوم)`,`payModal('${i.id}')`]));
   soon.forEach(i=>al.push(['soon','📅',`شقة ${i.unit}: قسط قادم ${money(remain(i))}`,`${esc(i.tenant.name||'')} · يستحق ${fd(i.due)} (بعد ${dBetween(t,i.due)} يوم)`,`payModal('${i.id}')`]));
-  expiring.forEach(c=>{const d=dBetween(t,cEnd(c.contract));al.push([d<0?'late':'soon','📄',`شقة ${c.unit}: العقد ${d<0?'منتهٍ منذ '+(-d)+' يوم':'ينتهي بعد '+d+' يوم'}`,`${esc(c.tenant.name||'')} · نهاية العقد ${fd(cEnd(c.contract))}، رتّب التجديد أو الإخلاء`,`unitModal(${c.unit})`])});
   UNITS.forEach(n=>{const e=elecStatus(n);if(!e.monitored)return;if(e.state.kind==='cut')al.push(['late','🔌',`شقة ${n}: الكهرباء مفصولة`,`المستحق ${money(e.outstanding)}`,`go('elec')`]);else if(e.state.kind==='warn')al.push(['late','⚠️',`شقة ${n}: إنذار فصل الكهرباء بتاريخ ${e.state.date}`,`المستحق ${money(e.outstanding)}`,`go('elec')`]);else if(e.outstanding>0&&e.owedDays>=30)al.push(['soon','⚡',`شقة ${n}: كهرباء غير مسددة ${money(e.outstanding)}`,`ما انسددت من ${e.owedDays} يوم`,`go('elec')`])});
   UNITS.forEach(n=>{const u=unit(n);if(!occupied(u))al.push(['vacant','🚪',`شقة ${n} شاغرة`,loc(u),`unitModal(${n})`]);else{
     if(!u.contract.start||!cTot(u.contract))al.push(['soon','📝',`شقة ${n}: أكمل بيانات العقد`,'تاريخ البداية وقيمة الإيجار ونظام الدفع',`unitModal(${n})`]);
     else if(!u.contract.ejarNo)al.push(['vacant','🔖',`شقة ${n}: لم يُسجل رقم عقد إيجار`,'التوثيق في منصة إيجار يحمي حقك',`unitModal(${n})`]);}
     if(!u.elec.account&&!u.elec.subscription)al.push(['vacant','🔌',`شقة ${n}: معلومات الكهرباء ناقصة`,'أضف رقم الحساب والاشتراك لتعمل قراءة الرسائل',`unitModal(${n})`])});
+  if(expiring.length){h+=`<h2 class="sec">📄 العقود القريبة من الانتهاء</h2>`+expiring.sort((x,y)=>cEnd(x.contract).localeCompare(cEnd(y.contract))).map(c=>{const d=dBetween(t,cEnd(c.contract));
+    return`<div class="alert st-${d<=30?'late':'soon'}" onclick="unitModal(${c.unit})" style="cursor:pointer"><div class="ic">📄</div><div><b>شقة ${c.unit}: العقد ${d<0?'منتهٍ منذ '+(-d)+' يوم':d===0?'ينتهي اليوم':'ينتهي بعد '+d+' يوم'}</b><br><small>${esc(c.tenant.name||'')} · نهاية العقد ${fd(cEnd(c.contract))} (${hij(cEnd(c.contract))}) · رتّب التجديد أو الإخلاء</small></div></div>`}).join('')}
   h+=`<h2 class="sec">🔔 التنبيهات <span class="chip st-late">${al.filter(a=>a[0]==='late').length}</span></h2>`;
   h+=al.length?al.map(a=>`<div class="alert st-${a[0]}" onclick="${a[4]}" style="cursor:pointer"><div class="ic">${a[1]}</div><div><b>${a[2]}</b><br><small>${a[3]}</small></div></div>`).join(''):`<div class="card empty">كل شيء تمام 👌 لا توجد تنبيهات</div>`;
   return h;
 }
-function mini(n){const u=unit(n);const s=unitState(n);return`<div class="mu st-${s.st}" onclick="unitModal(${n})"><div class="n"><span>شقة ${n}</span><span class="small muted">${u.side}</span></div><div class="t">${occupied(u)?'👤 '+esc(u.tenant.name):'شاغرة'}</div><div class="s">${s.label}</div></div>`}
+function mini(n){const u=unit(n);const s=unitState(n);const ce=occupied(u)&&u.contract.start?dBetween(today(),cEnd(u.contract)):999;return`<div class="mu st-${s.st}" onclick="unitModal(${n})"><div class="n"><span>شقة ${n}</span><span class="small muted">${u.side}</span></div><div class="t">${occupied(u)?'👤 '+esc(u.tenant.name):'شاغرة'}</div><div class="s">${s.label}</div>${ce<=60?`<div class="s" style="color:var(--${ce<=30?'red':'amber'})">📄 ${ce<0?'العقد منتهي':'العقد ينتهي بعد '+ce+' يوم'}</div>`:''}</div>`}
 
 /* ---------- الشقق ---------- */
 function vUnits(){
