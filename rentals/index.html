@@ -173,7 +173,7 @@ const MONTHS=['يناير','فبراير','مارس','أبريل','مايو','ي
 const STL={paid:'مسدد','upcoming':'قادم','partial-up':'مدفوع جزئياً','partial':'متأخر جزئياً','late':'متأخر'};
 const EXP_CATS=['صيانة','سباكة','كهرباء وتمديدات','تكييف','دهانات','نظافة','مياه','مصاعد','رسوم حكومية','عمولة سعي','تأمين','أخرى'];
 const PAY_METHODS=['تحويل بنكي','نقداً','منصة إيجار','شيك','أخرى'];
-const TABS=[['home','الرئيسية','🏠'],['units','الشقق','🚪'],['pay','الدفعات','💰'],['elec','الكهرباء','⚡'],['cards','البطاقات','🪪'],['exp','المصروفات','🧾'],['rep','التقارير','📊'],['set','الإعدادات','⚙️']];
+const TABS=[['home','الرئيسية','🏠'],['units','الشقق','🚪'],['pay','الدفعات','💰'],['elec','الكهرباء','⚡'],['score','التقييم','🏅'],['cards','البطاقات','🪪'],['exp','المصروفات','🧾'],['rep','التقارير','📊'],['set','الإعدادات','⚙️']];
 const COLS=['units','payments','elec','expenses','archive','settings'];
 
 /* ============ الحالة ============ */
@@ -346,7 +346,7 @@ function renderTabs(){$('#tabbar').innerHTML=TABS.map(([k,l,i])=>`<button class=
 function go(k){tab=k;renderTabs();render();window.scrollTo({top:0,behavior:'smooth'})}
 function render(){
   $('#bName').textContent=bName();$('#bSub').textContent=bAddr()+' · 6 شقق';
-  const f={home:vHome,units:vUnits,pay:vPay,elec:vElec,cards:vCards,exp:vExp,rep:vRep,set:vSet}[tab];
+  const f={home:vHome,units:vUnits,pay:vPay,elec:vElec,score:vScore,cards:vCards,exp:vExp,rep:vRep,set:vSet}[tab];
   const banner='';
   $('#main').innerHTML=banner+f();
   if(tab==='elec'){const ta=$('#pasteBox');if(ta)ta.value=pasteDraft}
@@ -606,6 +606,55 @@ async function delElecAll(n){if(!await ask(`حذف كل سجلات كهرباء 
   try{for(const r of elecRows(n))await dbDel('elec/'+r._id);toast('تم حذف السجل')}catch(e){}}
 
 async function delElec(id,n){if(!await ask('حذف هذا السجل؟','حذف'))return;try{await dbDel('elec/'+id);toast('تم الحذف');setTimeout(()=>elecLog(n),300)}catch(e){}}
+
+/* ---------- تقييم المستأجرين ---------- */
+const GRACE=5;
+function payDoneDate(i){let acc=0;const es=[...i.entries].sort((a,b)=>(a.date||'').localeCompare(b.date||''));for(const e of es){acc+=+e.amount||0;if(acc>=i.amount-0.01)return e.date}return''}
+function grade(sc){return sc>=85?['ممتاز','⭐⭐⭐⭐⭐','green']:sc>=70?['جيد جداً','⭐⭐⭐⭐','green']:sc>=55?['جيد','⭐⭐⭐','amber']:sc>=40?['متوسط','⭐⭐','amber']:['ضعيف','⭐','red']}
+function rentScore(n){const u=unit(n);const ins=schedule(u.contract,n);const t=today();
+  const hist=ins.filter(i=>iStatus(i)==='paid'&&!i.entries.every(e=>e.method==='رصيد افتتاحي')).map(i=>({...i,delay:Math.max(0,dBetween(i.due,payDoneDate(i)))}));
+  const delays=hist.map(h=>h.delay);const avg=delays.length?r2(sum(delays)/delays.length):null;const mx=delays.length?Math.max(...delays):null;
+  const onTime=delays.length?delays.filter(d=>d<=GRACE).length/delays.length:null;
+  const open=ins.filter(i=>i.due<=t&&iStatus(i)!=='paid');const cur=open[0];const curLate=cur?dBetween(cur.due,t):0;
+  const next=ins.find(i=>i.due>t&&iStatus(i)!=='paid');
+  let sc=100;if(avg!==null)sc-=Math.min(35,avg*2);if(onTime!==null)sc-=(1-onTime)*25;sc-=Math.min(30,Math.max(0,curLate-GRACE));if(open.length>1)sc-=10*(open.length-1);
+  sc=Math.max(0,Math.round(sc));
+  const typical=Math.max(GRACE,avg===null?GRACE:Math.ceil(avg+3),mx===null?0:Math.min(mx,(avg||0)+10));
+  let adv,cls;
+  if(!cur){adv=next?`لا يوجد متأخر · القسط القادم ${fd(next.due)} (${money(remain(next))})`:'كل الأقساط مسددة';cls='ok'}
+  else if(curLate<=typical&&open.length===1){adv=`متأخر ${curLate} يوم، وهذا ضمن عادته (يسدد عادة خلال ${typical} يوم). انتظر.`;cls='soon'}
+  else{adv=`متأخر ${curLate} يوم${open.length>1?` وعليه ${open.length} أقساط`:''}، وهذا أكثر من عادته (${typical} يوم). كلّمه.`;cls='late'}
+  return{n,u,hist,avg,mx,onTime,open,cur,curLate,typical,sc,adv,cls,owed:r2(sum(open,remain)),noData:!hist.length}}
+function elecScore(n){const e=elecStatus(n);const ev=e.events;
+  const bills=ev.filter(x=>x.type==='bill').length,pays=ev.filter(x=>x.type==='paid').length,rem=ev.filter(x=>x.type==='due').length,
+    warns=ev.filter(x=>x.cutDate).length,cuts=ev.filter(x=>x.type==='cut').length;
+  const cover=e.billed?Math.min(1,e.paid/e.billed):null;
+  let sc=100-rem*3-warns*12-cuts*30-(e.outstanding>0?10:0);if(cover!==null)sc-=(1-cover)*20;sc=Math.max(0,Math.round(sc));
+  let adv,cls;
+  if(e.state.kind==='cut'){adv='الخدمة مفصولة بسبب عدم السداد. كلّمه الآن.';cls='late'}
+  else if(e.state.kind==='warn'){adv=`عليه إنذار فصل بتاريخ ${e.state.date}. كلّمه قبل الموعد.`;cls='late'}
+  else if(e.outstanding>0){adv=cuts||warns>1?`عليه ${money(e.outstanding)}، وسبق له إنذارات. ذكّره.`:`عليه فاتورة ${money(e.outstanding)}. عادي، تابعها.`;cls=cuts||warns>1?'late':'soon'}
+  else{adv='ما عليه شي حالياً';cls='ok'}
+  return{e,bills,pays,rem,warns,cuts,cover,sc,adv,cls,noData:!ev.length}}
+function vScore(){
+  const R=UNITS.filter(n=>occupied(unit(n))).map(n=>({r:rentScore(n),el:elecScore(n)}));
+  const need=R.filter(x=>x.r.cls==='late'||x.el.cls==='late');
+  let h=`<p class="muted small" style="margin:0 4px 12px">التقييم مبني على دفعاته المسجلة: كم يوم يتأخر عادة بعد الاستحقاق، وانتظامه في الكهرباء. الأقساط المسجلة كـ"رصيد افتتاحي" ما تدخل في حساب العادة لأن تاريخها غير حقيقي. يعتبر السداد في وقته إذا كان خلال ${GRACE} أيام من الاستحقاق.</p>
+  <div class="kpis" style="margin-bottom:12px">${kpi('📞','يحتاجون اتصال',need.length,need.length?'red':'green')}${kpi('⏳','متأخر ضمن عادته',R.filter(x=>x.r.cls==='soon').length,'amber')}${kpi('✅','منتظمين',R.filter(x=>x.r.cls==='ok'&&x.el.cls!=='late').length,'green')}</div>`;
+  const ord=[...R].sort((a,b)=>({late:0,soon:1,ok:2}[a.r.cls]-{late:0,soon:1,ok:2}[b.r.cls])||a.r.sc-b.r.sc);
+  h+=`<div class="grid g2">`+ord.map(({r,el})=>{const g=grade(r.sc),ge=grade(el.sc);const u=r.u;
+    const msg=r.cur?reminderText({...r.cur,tenant:u.tenant}):'';
+    return`<div class="card"><div class="uhead"><div style="display:flex;gap:10px;align-items:center"><div class="ubadge">${r.n}</div><div><b>${esc(u.tenant.name)}</b><div class="small muted">${CYC_SHORT[u.contract.cycle]||''} · ${r.hist.length} قسط مسدد مسجل</div></div></div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+     <div style="background:var(--${g[2]==='green'?'greenSoft':g[2]==='amber'?'amberSoft':'redSoft'});border-radius:14px;padding:10px"><div class="small muted">💰 الإيجار</div><div style="font-size:22px;font-weight:700">${r.noData?'-':r.sc}<span class="small muted">/100</span></div><div class="small">${r.noData?'لا توجد بيانات كافية':g[1]+' '+g[0]}</div></div>
+     <div style="background:var(--${ge[2]==='green'?'greenSoft':ge[2]==='amber'?'amberSoft':'redSoft'});border-radius:14px;padding:10px"><div class="small muted">⚡ الكهرباء</div><div style="font-size:22px;font-weight:700">${el.noData?'-':el.sc}<span class="small muted">/100</span></div><div class="small">${el.noData?'لا توجد رسائل':ge[1]+' '+ge[0]}</div></div></div>
+    <dl class="kv small" style="margin-top:10px"><dt>متوسط التأخير</dt><dd>${r.avg===null?'-':r.avg+' يوم'}</dd><dt>أطول تأخير</dt><dd>${r.mx===null?'-':r.mx+' يوم'}</dd><dt>سدد في وقته</dt><dd>${r.onTime===null?'-':Math.round(r.onTime*100)+'%'}</dd><dt>عادته</dt><dd>يسدد خلال ${r.typical} يوم من الاستحقاق</dd>
+     <dt>الكهرباء</dt><dd>${el.bills} فاتورة · ${el.pays} سداد · ${el.rem} تذكير · ${el.warns} إنذار فصل · ${el.cuts} فصل${el.cover!==null?` · غطى ${Math.round(el.cover*100)}% من الفواتير`:''}</dd></dl>
+    <div class="alert st-${r.cls}" style="margin:10px 0 6px;box-shadow:none"><div class="ic">💰</div><div class="small"><b>${r.adv}</b>${r.cur?`<br>المستحق ${money(r.owed)} منذ ${fd(r.cur.due)}`:''}</div></div>
+    <div class="alert st-${el.cls}" style="margin:0;box-shadow:none"><div class="ic">⚡</div><div class="small"><b>${el.adv}</b></div></div>
+    <div class="btns">${(r.cls==='late'||r.cls==='soon')&&u.tenant.phone?`<a class="btn sm wa" target="_blank" rel="noopener" href="${waLink(u.tenant.phone,msg)}">💬 تذكير الإيجار</a>`:''}${u.tenant.phone?`<a class="btn sm ghost" href="tel:${esc(u.tenant.phone)}">📞 ${esc(u.tenant.phone)}</a>`:''}<button class="btn sm sec2" onclick="payFilter={unit:'${r.n}',status:'all'};go('pay')">الدفعات</button></div></div>`}).join('')+`</div>`;
+  if(!R.length)h+=`<div class="card empty">لا يوجد مستأجرين</div>`;
+  return h}
 
 /* ---------- البطاقات ---------- */
 function elecCardRows(u){return[['المستأجر',u.tenant.name||'شاغرة'],['رقم الاشتراك',u.elec.subscription||'-'],['رقم الحساب',u.elec.account||'-'],['رقم العداد',u.elec.meter||'-'],['الرقم المكتوب على العداد',u.elec.meterLabel||'-']]}
