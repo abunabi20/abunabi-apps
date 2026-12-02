@@ -272,7 +272,7 @@ function unitState(n){const u=unit(n);if(!occupied(u))return{st:'vacant',label:'
   const late=ins.filter(i=>['late','partial'].includes(iStatus(i)));
   const next=ins.find(i=>iStatus(i)!=='paid');
   if(late.length)return{st:'late',label:'متأخر '+money(sum(late,remain)),next};
-  if(next&&dBetween(t,next.due)<=30)return{st:'soon',label:'يستحق '+fd(next.due),next};
+  if(next&&dBetween(t,next.due)<=15)return{st:'soon',label:'يستحق '+fd(next.due),next};
   if(!u.contract.start)return{st:'soon',label:'أكمل بيانات العقد',next};
   return{st:'ok',label:next?'القادم '+fd(next.due):'كل الدفعات مسددة',next};
 }
@@ -282,16 +282,19 @@ function elecRows(n){return Object.values(S.elec).filter(e=>String(e.unit)===Str
 const eOrder=(a,b)=>(a.seq||a.at||0)-(b.seq||b.at||0);
 function elecStatus(n){
   const rows=elecRows(n).sort(eOrder);let bal=0,state={kind:'ok'},billed=0,paid=0;const events=[];
+  let owedSince=0;
   for(const r of rows){const a=+r.amount||0;let charge=0;const before=bal;
     if(r.type==='paid'){bal=r2(Math.max(0,bal-a));paid+=a;if(bal<=0.01&&state.kind==='warn')state={kind:'ok'}}
     else if(r.type==='bill'){if(r.arrears){charge=Math.max(0,r2(a-before));bal=a}else if(r.manual){charge=a;bal=r2(bal+a)}else{charge=a;bal=a}billed+=charge;if(r.cutDate)state={kind:'warn',date:r.cutDate}}
     else if(r.type==='due'){if(a)bal=a;if(r.cutDate)state={kind:'warn',date:r.cutDate}}
     else if(r.type==='cut'){if(a)bal=a;state={kind:'cut'}}
     else if(r.type==='restored'){state={kind:'ok',restored:true}}
+    if(bal>0.01&&before<=0.01)owedSince=+r.at||Date.now();if(bal<=0.01)owedSince=0;
     events.push({...r,_bal:bal,_charge:charge})}
   const bills=events.filter(e=>e.type==='bill');const pays=events.filter(e=>e.type==='paid');
   const off=+(unit(n).elec.monitorOffAt||0);const monitored=!off||rows.some(r=>(+r.at||0)>off);
-  return{monitored,offAt:off,events,outstanding:r2(bal),state,billed:r2(billed),paid:r2(paid),lastBill:bills[bills.length-1],lastPay:pays[pays.length-1]};
+  const owedDays=owedSince?Math.floor((Date.now()-owedSince)/864e5):0;
+  return{monitored,offAt:off,owedSince,owedDays,events,outstanding:r2(bal),state,billed:r2(billed),paid:r2(paid),lastBill:bills[bills.length-1],lastPay:pays[pays.length-1]};
 }
 function stateChip(e){if(e.state.kind==='cut')return'<span class="chip st-late">🔌 الخدمة مفصولة</span>';if(e.state.kind==='warn')return`<span class="chip st-late">⚠️ إنذار فصل ${esc(e.state.date)}</span>`;return''}
 
@@ -360,16 +363,16 @@ function vHome(){
   const occ=UNITS.filter(n=>occupied(unit(n))).length;
   const collected=sum(allEntries().filter(e=>(e.date||'').startsWith(y)),e=>e.amount);
   const late=ins.filter(i=>['late','partial'].includes(iStatus(i)));
-  const soon=ins.filter(i=>i.due>t&&dBetween(t,i.due)<=30&&iStatus(i)!=='paid');
+  const soon=ins.filter(i=>i.due>t&&dBetween(t,i.due)<=15&&iStatus(i)!=='paid');
   const expiring=allContracts().filter(c=>c.active&&dBetween(t,cEnd(c.contract))<=60);
-  const elecOut=sum(UNITS,n=>{const e=elecStatus(n);return e.monitored?e.outstanding:0});
+  const elecOut=sum(UNITS,n=>{const e=elecStatus(n);return e.monitored&&e.owedDays>=30?e.outstanding:0});
   const potential=sum(UNITS,n=>{const u=unit(n);return occupied(u)?cTot(u.contract):0});
   let h=`<section class="kpis">
    ${kpi('🏠','الشقق المؤجرة',occ+' من 6','pri')}
    ${kpi('💵','المحصّل في '+y,money(collected),'green')}
    ${kpi('⏰','متأخرات الإيجار',money(sum(late,remain)),late.length?'red':'green')}
-   ${kpi('📅','مستحق خلال 30 يوم',money(sum(soon,remain)),'amber')}
-   ${kpi('⚡','كهرباء غير مسددة',money(elecOut),elecOut>0?'red':'green')}
+   ${kpi('📅','مستحق خلال 15 يوم',money(sum(soon,remain)),'amber')}
+   ${kpi('⚡','كهرباء متأخرة +30 يوم',money(elecOut),elecOut>0?'red':'green')}
    ${kpi('📈','الدخل السنوي المتوقع',money(potential),'blue')}
   </section>`;
   h+=`<h2 class="sec">🏢 مخطط العمارة</h2><div class="building">`;
@@ -380,7 +383,7 @@ function vHome(){
   late.forEach(i=>al.push(['late','⏰',`شقة ${i.unit}: قسط متأخر ${money(remain(i))}`,`${esc(i.tenant.name||'')} · كان مستحقاً ${fd(i.due)} (منذ ${dBetween(i.due,t)} يوم)`,`payModal('${i.id}')`]));
   soon.forEach(i=>al.push(['soon','📅',`شقة ${i.unit}: قسط قادم ${money(remain(i))}`,`${esc(i.tenant.name||'')} · يستحق ${fd(i.due)} (بعد ${dBetween(t,i.due)} يوم)`,`payModal('${i.id}')`]));
   expiring.forEach(c=>{const d=dBetween(t,cEnd(c.contract));al.push([d<0?'late':'soon','📄',`شقة ${c.unit}: العقد ${d<0?'منتهٍ منذ '+(-d)+' يوم':'ينتهي بعد '+d+' يوم'}`,`${esc(c.tenant.name||'')} · نهاية العقد ${fd(cEnd(c.contract))}، رتّب التجديد أو الإخلاء`,`unitModal(${c.unit})`])});
-  UNITS.forEach(n=>{const e=elecStatus(n);if(!e.monitored)return;if(e.state.kind==='cut')al.push(['late','🔌',`شقة ${n}: الكهرباء مفصولة`,`المستحق ${money(e.outstanding)}`,`go('elec')`]);else if(e.state.kind==='warn')al.push(['late','⚠️',`شقة ${n}: إنذار فصل الكهرباء بتاريخ ${e.state.date}`,`المستحق ${money(e.outstanding)}`,`go('elec')`]);else if(e.outstanding>0)al.push(['soon','⚡',`شقة ${n}: كهرباء غير مسددة ${money(e.outstanding)}`,'حسب آخر رسالة من الشركة',`go('elec')`])});
+  UNITS.forEach(n=>{const e=elecStatus(n);if(!e.monitored)return;if(e.state.kind==='cut')al.push(['late','🔌',`شقة ${n}: الكهرباء مفصولة`,`المستحق ${money(e.outstanding)}`,`go('elec')`]);else if(e.state.kind==='warn')al.push(['late','⚠️',`شقة ${n}: إنذار فصل الكهرباء بتاريخ ${e.state.date}`,`المستحق ${money(e.outstanding)}`,`go('elec')`]);else if(e.outstanding>0&&e.owedDays>=30)al.push(['soon','⚡',`شقة ${n}: كهرباء غير مسددة ${money(e.outstanding)}`,`ما انسددت من ${e.owedDays} يوم`,`go('elec')`])});
   UNITS.forEach(n=>{const u=unit(n);if(!occupied(u))al.push(['vacant','🚪',`شقة ${n} شاغرة`,loc(u),`unitModal(${n})`]);else{
     if(!u.contract.start||!cTot(u.contract))al.push(['soon','📝',`شقة ${n}: أكمل بيانات العقد`,'تاريخ البداية وقيمة الإيجار ونظام الدفع',`unitModal(${n})`]);
     else if(!u.contract.ejarNo)al.push(['vacant','🔖',`شقة ${n}: لم يُسجل رقم عقد إيجار`,'التوثيق في منصة إيجار يحمي حقك',`unitModal(${n})`]);}
