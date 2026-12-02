@@ -140,6 +140,7 @@ select:focus,input:focus,textarea:focus{border-color:var(--pri2)}
 .bigimg{width:100%;max-height:320px;object-fit:contain;background:var(--card2);border-radius:16px;border:1px solid var(--line);cursor:zoom-in;margin-bottom:8px;min-height:80px}
 .lr{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;background:var(--card);border-radius:16px;padding:10px 12px;box-shadow:var(--sh);cursor:pointer;border-right:5px solid var(--c);margin-bottom:9px}
 .lr .mid{min-width:0}.lr .mid b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lr .mid small{display:block;color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.chips2{display:flex;flex-wrap:wrap;gap:6px}
 .og{display:flex;align-items:center;gap:8px;margin:14px 4px 8px;cursor:pointer}.og b{font-size:15px}
 .oav{width:34px;height:34px;border-radius:11px;background:var(--priSoft);display:grid;place-items:center;overflow:hidden;font-size:18px;flex:0 0 auto}.oav img{width:100%;height:100%;object-fit:cover}
 .ogl{border-right:3px solid var(--line);padding-right:8px;margin-right:16px}
@@ -411,7 +412,7 @@ function sortItems(a,mode){const key={
 /* ================= العرض ================= */
 function render(){
   if(!fbUser)return;
-  $('#tabbar').innerHTML=TABS.map(([k,l,i])=>`<button class="tab ${tab===k?'on':''}" onclick="go('${k}')">${i} ${l}</button>`).join('');
+  $('#tabbar').innerHTML=TABS.map(([k,l,i])=>`<button class="tab ${tab===k?'on':''}" onclick="LOWN='';LARCH=false;go('${k}')">${i} ${l}</button>`).join('');
   const f={home:vHome,items:vItems,lib:vLib,people:vPeople,cars:vCars,cal:vCal,rep:vRep,set:vSet}[tab];
   $('#main').innerHTML=f();if(loaded)tryOpenPending();
   const n=activeItems().filter(i=>['expired','soon'].includes(status(i))).length;
@@ -524,7 +525,7 @@ function openPerson(id){const p=S.people[id];if(!p)return;const it=sortItems(per
   <dt>تكلفة تجديد سنوية تقريبية</dt><dd>${money(sum(it,i=>costOf(i)*12/periodOf(i)))}</dd>${hist.length?`<dt>مصروف فعلي سابق</dt><dd>${money(sum(hist,h=>(+h.cost||0)+(+h.fine||0)))}</dd>`:''}</dl>
   <h4 style="margin:16px 0 8px">المتابعات (${it.length})</h4>${it.map(itemCard).join('')||'<p class="muted small">ما فيه متابعات</p>'}
   ${(()=>{const R=Object.values(S.items).filter(i=>isRef(i)&&i.state!=='archived'&&i.ownerKind==='person'&&i.ownerId===id);return R.length?`<h4 style="margin:16px 0 8px">📁 مستندات مرجعية (${R.length})</h4>${R.map(libRow).join('')}`:''})()}
-  <div class="btns"><button class="btn" onclick="quickAdd(null,'person','${id}')">➕ إضافة متابعة</button><button class="btn sec2" onclick="startScan({ownerKind:'person',ownerId:'${id}'})">📸 صوّر مستند له</button><button class="btn ghost" onclick="editPerson('${id}')">✏️ تعديل</button><button class="btn ghost" onclick="repType='owner';repOwner='person:${id}';closeModal();go('rep')">🖨️ تقرير</button>${p.phone?`<a class="btn wa" target="_blank" href="${waLink(p.phone,personMsg(p,it))}">واتساب</a>`:''}</div>`)}
+  <div class="btns"><button class="btn" onclick="quickAdd(null,'person','${id}')">➕ إضافة متابعة</button><button class="btn sec2" onclick="startScan({ownerKind:'person',ownerId:'${id}'})">📸 صوّر مستند له</button><button class="btn sec2" onclick="goDocsOf('person','${id}')">📁 في تبويب المستندات</button><button class="btn ghost" onclick="editPerson('${id}')">✏️ تعديل</button><button class="btn ghost" onclick="repType='owner';repOwner='person:${id}';closeModal();go('rep')">🖨️ تقرير</button>${p.phone?`<a class="btn wa" target="_blank" href="${waLink(p.phone,personMsg(p,it))}">واتساب</a>`:''}</div>`)}
 function personMsg(p,it){return `السلام عليكم ${p.name}\nتذكير بمواعيد انتهاء مستنداتك:\n`+it.filter(i=>dueDate(i)).map(i=>`• ${tLabel(i)}: ${fd(dueDate(i))} (${humanDays(daysLeft(i))})`).join('\n')}
 function waLink(phone,text){let x=String(phone||'').replace(/\D/g,'');if(x.startsWith('00'))x=x.slice(2);if(x.startsWith('05'))x='966'+x.slice(1);else if(x.startsWith('5')&&x.length===9)x='966'+x;return 'https://wa.me/'+x+'?text='+encodeURIComponent(text)}
 let tmpPhoto=null;
@@ -550,15 +551,17 @@ function carItems(id){return activeItems().filter(i=>i.ownerKind==='vehicle'&&i.
 function vCars(){const V=Object.values(S.vehicles);
   return `<div class="btns" style="margin-top:0;margin-bottom:10px"><button class="btn" onclick="editCar()">➕ إضافة سيارة</button></div>
   ${V.length?`<div class="grid g2">${V.map(c=>{const it=carItems(c._id);const get=t=>it.find(i=>i.type===t);
-    return `<div class="card" style="cursor:pointer;padding:0;overflow:hidden" onclick="openCar('${c._id}')">${c.photo?`<img src="${c.photo}" style="width:100%;height:150px;object-fit:cover;display:block">`:'<div style="height:90px;display:grid;place-items:center;font-size:48px;background:var(--priSoft)">🚗</div>'}
+    const allD=Object.values(S.items).filter(i=>i.ownerKind==='vehicle'&&i.ownerId===c._id&&i.state!=='archived');
+    return `<div class="card" id="car_${c._id}" style="cursor:pointer;padding:0;overflow:hidden" onclick="openCar('${c._id}')">${c.photo?`<img src="${c.photo}" style="width:100%;height:150px;object-fit:cover;display:block">`:'<div style="height:90px;display:grid;place-items:center;font-size:48px;background:var(--priSoft)">🚗</div>'}
     <div style="padding:12px 14px"><b style="font-size:16px">${esc(vName(c))}</b><div class="small muted">${esc([c.year,c.color,c.driverId&&S.people[c.driverId]?'السائق: '+S.people[c.driverId].name:''].filter(Boolean).join(' · '))}</div>
-    <div class="opts" style="margin-top:8px">${['istimara','insurance','inspection','driver_auth'].map(t=>{const x=get(t);if(!x&&t==='driver_auth')return '';return `<span class="chip st-${x?status(x):'nodate'}">${TYPES[t].ic} ${T(t).l.split(' ')[0]}: ${x?(daysLeft(x)==null?'؟':daysLeft(x)<0?'منتهي':daysLeft(x)+' يوم'):'غير مسجل'}</span>`}).join('')}</div></div></div>`}).join('')}</div>`:'<div class="card empty">ما فيه سيارات. أضف سياراتك مع صورها عشان تتابع الاستمارة والتأمين والفحص الدوري.</div>'}`}
+    <div class="chips2" style="margin-top:8px">${['istimara','insurance','inspection','driver_auth'].map(t=>{const x=get(t);if(!x&&t==='driver_auth')return '';return `<button class="chip st-${x?status(x):'nodate'}" style="border:0;cursor:pointer;font-family:inherit" onclick="event.stopPropagation();${x?`openItem('${x._id}')`:`quickAdd('${t}','vehicle','${c._id}')`}">${TYPES[t].ic} ${T(t).l.split(' ')[0]}: ${x?(daysLeft(x)==null?'؟':daysLeft(x)<0?'منتهي':daysLeft(x)+' يوم'):'➕ أضف'}</button>`}).join('')}</div>
+    <div class="btns" style="margin-top:10px"><button class="btn sm sec2" onclick="event.stopPropagation();goDocsOf('vehicle','${c._id}')">📁 مستنداتها وصورها (${allD.length})</button></div></div></div>`}).join('')}</div>`:'<div class="card empty">ما فيه سيارات. أضف سياراتك مع صورها عشان تتابع الاستمارة والتأمين والفحص الدوري.</div>'}`}
 function openCar(id){const c=S.vehicles[id];if(!c)return;const it=sortItems(carItems(id),'near');
   openModal(`<h3>🚗 ${esc(vName(c))}<button class="x" onclick="closeModal()">×</button></h3>${c.photo?`<img class="big-ph" src="${c.photo}">`:''}
   <dl class="kv">${c.make?`<dt>الشركة/الطراز</dt><dd>${esc([c.make,c.model].join(' '))}</dd>`:''}${c.year?`<dt>سنة الصنع</dt><dd>${esc(c.year)}</dd>`:''}${c.plate?`<dt>اللوحة</dt><dd>${esc(c.plate)}</dd>`:''}${c.vin?`<dt>رقم الهيكل</dt><dd class="num">${esc(c.vin)}</dd>`:''}${c.serial?`<dt>الرقم التسلسلي</dt><dd class="num">${esc(c.serial)}</dd>`:''}${c.driverId&&S.people[c.driverId]?`<dt>السائق</dt><dd>${esc(S.people[c.driverId].name)}</dd>`:''}
   <dt>تكلفة سنوية تقريبية</dt><dd>${money(sum(it,i=>costOf(i)*12/periodOf(i)))}</dd></dl>
   <h4 style="margin:16px 0 8px">المتابعات</h4>${it.map(itemCard).join('')||'<p class="small muted">ما فيه متابعات</p>'}
-  <div class="btns"><button class="btn" onclick="quickAdd(null,'vehicle','${id}')">➕ إضافة متابعة</button><button class="btn sec2" onclick="startScan({ownerKind:'vehicle',ownerId:'${id}'})">📸 صوّر مستند لها</button><button class="btn ghost" onclick="editCar('${id}')">✏️ تعديل</button><button class="btn ghost" onclick="repType='owner';repOwner='vehicle:${id}';closeModal();go('rep')">🖨️ تقرير</button></div>`)}
+  <div class="btns"><button class="btn" onclick="quickAdd(null,'vehicle','${id}')">➕ إضافة متابعة</button><button class="btn sec2" onclick="startScan({ownerKind:'vehicle',ownerId:'${id}'})">📸 صوّر مستند لها</button><button class="btn sec2" onclick="goDocsOf('vehicle','${id}')">📁 في تبويب المستندات</button><button class="btn ghost" onclick="editCar('${id}')">✏️ تعديل</button><button class="btn ghost" onclick="repType='owner';repOwner='vehicle:${id}';closeModal();go('rep')">🖨️ تقرير</button></div>`)}
 function editCar(id,pre){const c=id?S.vehicles[id]:{...(pre||{})};tmpPhoto=c.photo||null;
   openModal(`<h3>${id?'تعديل':'إضافة'} سيارة<button class="x" onclick="closeModal()">×</button></h3>
   <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px"><div class="pc" style="padding:0;box-shadow:none;background:none"><div class="ph" id="phPrev" style="width:110px;height:76px">${tmpPhoto?`<img src="${tmpPhoto}">`:'🚗'}</div></div><button class="btn sec2" onclick="pickPhoto('phPrev')">📷 صورة السيارة</button></div>
@@ -606,7 +609,8 @@ function openItem(id){const it=S.items[id];if(!it)return;if(isRef(it))return ope
    ${it.state==='archived'?`<button class="btn ghost" onclick="setState('${id}','active')">↩️ استرجاع</button>`:`<button class="btn ghost" onclick="setState('${id}','archived')">🗄️ أرشفة</button>`}<button class="btn warn" onclick="delItem('${id}')">🗑️</button></div>
   ${hist.length?`<h4 style="margin:16px 0 6px">سجل التجديدات</h4><div class="tbl"><table><tr><th>التاريخ</th><th>من</th><th>إلى</th><th>التكلفة</th><th>غرامة</th></tr>${hist.map(h=>`<tr><td>${fd(h.renewedOn)}</td><td>${fd(h.oldDue)}</td><td>${fd(h.newDue)}</td><td>${nf(h.cost)}</td><td>${+h.fine?nf(h.fine):'-'}</td></tr>`).join('')}</table></div>`:''}`);
   loadSheetImgs(it)}
-async function setState(id,state){await dbSet('items/'+id,{...clean(S.items[id]),state});toast('تم ✓');closeModal()}
+async function setState(id,state){const was=S.items[id].state;await dbSet('items/'+id,{...clean(S.items[id]),state});closeModal();
+  toast(state==='archived'?'🗄️ تمت الأرشفة. تلقاه في المستندات ← المؤرشفة':was==='archived'?'↩️ رجع المستند مكانه ✓':'تم ✓')}
 async function delItemData(it){for(const x of it.imgs||[])await imgDel(x);for(const f of it.files||[])await fileDel(f.id);await dbDel('items/'+it._id)}
 async function delItem(id){if(!await ask('حذف هذه المتابعة نهائياً مع صورها؟ (الأرشفة تحتفظ فيها)','حذف'))return;await delItemData(S.items[id]);closeModal();toast('تم الحذف')}
 function addImgs(id){return addFiles(id)}
@@ -975,7 +979,10 @@ async function doImportPayroll(){if(!PR)return;const b=$('#prGo');if(b){b.disabl
 /* ================= مكتبة المستندات: تصنيفات + روابط + ملفات ================= */
 const AUTO_CATS={self:{n:'مستنداتي',ic:'🙋‍♂️'},family:{n:'العائلة',ic:'👨‍👩‍👧'},worker:{n:'العمالة',ic:'👷'},car:{n:'السيارات',ic:'🚗'},other:{n:'أشخاص آخرين',ic:'👤'},none:{n:'عام',ic:'📌'}};
 const CAT_ICONS=['📁','🗂️','💳','🪪','🚗','👷','🏪','🧾','🛡️','🏠','🏥','🎓','📜','🔧','🐑','💼','⭐'];
-let LQ='',LCAT='all',LEDIT=false;
+let LQ='',LCAT='all',LEDIT=false,LOWN='',LARCH=false;
+function goDocsOf(kind,id){LOWN=kind+':'+id;LCAT='all';LQ='';LARCH=false;closeModal();go('lib')}
+function goCar(id){LOWN='';closeModal();go('cars');setTimeout(()=>{const e=document.getElementById('car_'+id);if(e){e.scrollIntoView({behavior:'smooth',block:'center'});e.style.outline='3px solid var(--pri2)';setTimeout(()=>e.style.outline='',2500)}},250)}
+function goPersonTab(id){LOWN='';closeModal();go('people');setTimeout(()=>openPerson(id),250)}
 const isRef=it=>!!T(it.type).ref;
 function cats(){const all=[...Object.entries(AUTO_CATS).map(([id,x])=>({id,name:x.n,ic:x.ic,auto:true})),...(ST().cats||[])];const ord=ST().catOrder||[];
   return all.map((c,i)=>({...c,_i:i})).sort((a,b)=>{const ia=ord.indexOf(a.id),ib=ord.indexOf(b.id);return (ia<0?900+a._i:ia)-(ib<0?900+b._i:ib)})}
@@ -995,9 +1002,18 @@ function libRow(it,noOwner){const ref=isRef(it);const st=ref?'info':status(it);c
   const sub=it.pending?'⏳ بيقراه الذكاء الاصطناعي أول ما يرجع الاتصال':ref?[it.provider,it.number&&'<span class="num">'+esc(it.number)+'</span>',it.phone&&'<span class="num">'+esc(it.phone)+'</span>'].filter(Boolean).map(x=>x.startsWith('<')?x:esc(x)).join(' · '):(dueDate(it)?fd(dueDate(it))+' · '+(dl<0?'منتهي':dl+' يوم'):'بدون تاريخ');
   return `<div class="lr st-${st}" onclick="openItem('${it._id}')">${thumbHTML(it)}
    <div class="mid"><b>${t_ic(it)} ${esc(tLabel(it))}${!noOwner&&it.ownerKind&&it.ownerKind!=='none'?' · '+esc(ownerLabel(it)):''}</b><small>${sub||'&nbsp;'}</small>
-    <small>${ref?'<span class="chip st-info">📁 مرجعي</span> ':`<span class="chip st-${st}">${STL[st]}</span> `}${nAtt?`<span class="chip st-arch">📎 ${nAtt}</span>`:'<span class="chip st-arch">بدون صورة</span>'}</small></div>
+    <small>${it.state==='archived'?'<span class="chip st-arch">🗄️ مؤرشف</span> ':ref?'<span class="chip st-info">📁 مرجعي</span> ':`<span class="chip st-${st}">${STL[st]}</span> `}${nAtt?`<span class="chip st-arch">📎 ${nAtt}</span>`:'<span class="chip st-arch">بدون صورة</span>'}</small></div>
    <div class="acts"><button title="نسخ الرابط" onclick="copyLink('${it._id}',event)">🔗</button>${(it.imgs||[]).length?`<button title="عرض الصورة" onclick="event.stopPropagation();viewImg('${it.imgs[0]}','${it._id}')">👁️</button>`:''}</div></div>`}
-function vLib(){const all=Object.values(S.items).filter(i=>i.state!=='archived');let A=all;
+function vLib(){
+  if(LOWN){const[k,oid]=LOWN.split(':');const o=k==='vehicle'?S.vehicles[oid]:S.people[oid];if(!o){LOWN=''}else{
+    const L=Object.values(S.items).filter(i=>i.ownerKind===k&&i.ownerId===oid&&i.state!=='archived');const arch=Object.values(S.items).filter(i=>i.ownerKind===k&&i.ownerId===oid&&i.state==='archived');
+    return `<div class="card" style="display:flex;gap:12px;align-items:center;padding:12px 14px"><span class="oav" style="width:52px;height:52px;font-size:26px">${o.photo?`<img src="${o.photo}">`:k==='vehicle'?'🚗':(REL[o.rel]||REL.other).ic}</span><div style="flex:1;min-width:0"><b style="font-size:16px">${esc(k==='vehicle'?vName(o):o.name)}</b><div class="small muted">${L.length} مستند</div></div></div>
+    <div class="btns" style="margin:0 0 10px"><button class="btn" onclick="${k==='vehicle'?`goCar('${oid}')`:`goPersonTab('${oid}')`}">↩️ ${k==='vehicle'?'رجوع للسيارة':'رجوع للشخص'}</button><button class="btn sec2" onclick="startScan({ownerKind:'${k}',ownerId:'${oid}'})">📸 صوّر مستند</button><button class="btn ghost" onclick="LOWN='';render()">📁 كل المستندات</button></div>
+    ${L.length?ownerGroups(L).replace(/<div class="og"[\s\S]*?<\/div>\s*<div class="ogl">/,'<div>'):'<div class="card empty">ما فيه مستندات</div>'}
+    ${arch.length?`<div class="ghead">🗄️ مؤرشفة (${arch.length})</div>${arch.map(i=>libRow(i,true)).join('')}`:''}`}}
+  if(LARCH){const AR=Object.values(S.items).filter(i=>i.state==='archived').sort((a,b)=>ownerLabel(a).localeCompare(ownerLabel(b),'ar'));
+    return `<div class="btns" style="margin:0 0 10px"><button class="btn" onclick="LARCH=false;render()">↩️ رجوع للمستندات</button></div><div class="card small muted">🗄️ المستندات المؤرشفة (${AR.length}). افتح أي واحد واضغط <b>↩️ استرجاع</b> عشان يرجع مكانه.</div>${AR.map(i=>libRow(i)).join('')||'<div class="card empty">ما فيه مؤرشف</div>'}`}
+  const all=Object.values(S.items).filter(i=>i.state!=='archived');let A=all;
   if(LQ){const q=norm(LQ);A=A.filter(i=>norm([tLabel(i),ownerLabel(i),i.number,i.provider,i.notes,i.phone,catById(catOf(i)).name].join(' ')).includes(q))}
   const C=cats();const cnt={};all.forEach(i=>{const c=catOf(i);cnt[c]=(cnt[c]||0)+1});
   const shownCats=C.filter(c=>cnt[c.id]||!c.auto);
@@ -1010,14 +1026,15 @@ function vLib(){const all=Object.values(S.items).filter(i=>i.state!=='archived')
   <div class="btns" style="margin:0 0 10px"><button class="btn" onclick="startScan({type:'ref'})">📸 صوّر مستند مرجعي</button><button class="btn sec2" onclick="quickAdd('ref','none','')">📝 مرجعي يدوي</button><button class="btn ghost" onclick="editCat()">🗂️ تصنيف جديد</button><button class="btn ghost" onclick="LEDIT=!LEDIT;render()">${LEDIT?'✅ تم الترتيب':'↕️ ترتيب التصنيفات'}</button></div>
   <div class="seg"><button class="${LCAT==='all'?'on':''}" onclick="LCAT='all';render()">الكل ${all.length}</button>${shownCats.map(c=>`<button class="${LCAT===c.id?'on':''}" onclick="LCAT='${c.id}';render()">${c.ic} ${esc(c.name)} ${cnt[c.id]||0}</button>`).join('')}</div>
   <div class="filters"><input id="lq" placeholder="🔍 ابحث باسم المستند أو صاحبه أو رقمه أو المحل" value="${esc(LQ)}" oninput="LQ=this.value;clearTimeout(window._lq);window._lq=setTimeout(()=>{render();const e=$('#lq');e.focus();e.setSelectionRange(e.value.length,e.value.length)},350)"></div>
-  ${secs||'<div class="card empty">لا توجد نتائج</div>'}`}
+  ${secs||'<div class="card empty">لا توجد نتائج</div>'}
+  ${(()=>{const n=Object.values(S.items).filter(i=>i.state==='archived').length;return n?`<div class="btns" style="justify-content:center;margin-top:16px"><button class="btn ghost" onclick="LARCH=true;render();window.scrollTo({top:0})">🗄️ المؤرشفة (${n})</button></div>`:''})()}`}
 function ownerGroups(L){const g=new Map();L.forEach(i=>{const k=i.ownerKind&&i.ownerKind!=='none'&&ownerOf(i)?i.ownerKind+':'+i.ownerId:'none';if(!g.has(k))g.set(k,[]);g.get(k).push(i)});
   const keys=[...g.keys()].sort((a,b)=>a==='none'?1:b==='none'?-1:ownerLabel(g.get(a)[0]).localeCompare(ownerLabel(g.get(b)[0]),'ar'));
   const tord=i=>{const k=TYPE_ORDER.indexOf(i.type);return isRef(i)?999:k<0?500:k};
   return keys.map(k=>{const A=g.get(k).sort((a,b)=>tord(a)-tord(b)||String(dueDate(a)||'9').localeCompare(String(dueDate(b)||'9')));
     if(k==='none')return (keys.length>1?`<div class="og"><span class="oav">📌</span><b>بدون صاحب</b><span class="chip st-info">${A.length}</span></div>`:'')+A.map(libRow).join('');
     const o=ownerOf(A[0]);const isCar=A[0].ownerKind==='vehicle';const worst=A.filter(i=>!isRef(i)).map(status);const bad=worst.includes('expired')?'expired':worst.includes('soon')?'soon':'';
-    return `<div class="og" onclick="${isCar?`openCar('${o._id}')`:`openPerson('${o._id}')`}"><span class="oav">${o.photo?`<img src="${o.photo}">`:isCar?'🚗':(REL[o.rel]||REL.other).ic}</span><b>${esc(isCar?vName(o):o.name)}</b><span class="chip st-info">${A.length}</span>${bad?`<span class="chip st-${bad}">${bad==='expired'?'فيه منتهي':'فيه قريب'}</span>`:''}</div>
+    return `<div class="og" onclick="${isCar?`openCar('${o._id}')`:`openPerson('${o._id}')`}"><span class="oav">${o.photo?`<img src="${o.photo}">`:isCar?'🚗':(REL[o.rel]||REL.other).ic}</span><b>${esc(isCar?vName(o):o.name)}</b><span class="chip st-info">${A.length}</span>${bad?`<span class="chip st-${bad}">${bad==='expired'?'فيه منتهي':'فيه قريب'}</span>`:''}<button class="btn sm ghost" style="margin-inline-start:auto" onclick="event.stopPropagation();${isCar?`goCar('${o._id}')`:`goPersonTab('${o._id}')`}">${isCar?'🚗 السيارة ↗':'👤 الملف ↗'}</button></div>
     <div class="ogl">${A.map(i=>libRow(i,true)).join('')}</div>`}).join('')}
 function editCat(id){const c=id?(ST().cats||[]).find(x=>x.id===id):{ic:'📁',name:''};window._cic=c.ic;
   openModal(`<h3>${id?'تعديل تصنيف':'تصنيف جديد'}<button class="x" onclick="closeModal()">×</button></h3><div class="form"><label class="full">الاسم<input id="cN" value="${esc(c.name)}" placeholder="مثلاً: كروت المحلات، الضمانات، شهادات"></label></div>
