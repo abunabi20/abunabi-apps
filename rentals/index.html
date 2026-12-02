@@ -290,7 +290,8 @@ function elecStatus(n){
     else if(r.type==='restored'){state={kind:'ok',restored:true}}
     events.push({...r,_bal:bal,_charge:charge})}
   const bills=events.filter(e=>e.type==='bill');const pays=events.filter(e=>e.type==='paid');
-  return{events,outstanding:r2(bal),state,billed:r2(billed),paid:r2(paid),lastBill:bills[bills.length-1],lastPay:pays[pays.length-1]};
+  const off=+(unit(n).elec.monitorOffAt||0);const monitored=!off||rows.some(r=>(+r.at||0)>off);
+  return{monitored,offAt:off,events,outstanding:r2(bal),state,billed:r2(billed),paid:r2(paid),lastBill:bills[bills.length-1],lastPay:pays[pays.length-1]};
 }
 function stateChip(e){if(e.state.kind==='cut')return'<span class="chip st-late">🔌 الخدمة مفصولة</span>';if(e.state.kind==='warn')return`<span class="chip st-late">⚠️ إنذار فصل ${esc(e.state.date)}</span>`;return''}
 
@@ -361,7 +362,7 @@ function vHome(){
   const late=ins.filter(i=>['late','partial'].includes(iStatus(i)));
   const soon=ins.filter(i=>i.due>t&&dBetween(t,i.due)<=30&&iStatus(i)!=='paid');
   const expiring=allContracts().filter(c=>c.active&&dBetween(t,cEnd(c.contract))<=60);
-  const elecOut=sum(UNITS,n=>elecStatus(n).outstanding);
+  const elecOut=sum(UNITS,n=>{const e=elecStatus(n);return e.monitored?e.outstanding:0});
   const potential=sum(UNITS,n=>{const u=unit(n);return occupied(u)?cTot(u.contract):0});
   let h=`<section class="kpis">
    ${kpi('🏠','الشقق المؤجرة',occ+' من 6','pri')}
@@ -379,7 +380,7 @@ function vHome(){
   late.forEach(i=>al.push(['late','⏰',`شقة ${i.unit}: قسط متأخر ${money(remain(i))}`,`${esc(i.tenant.name||'')} · كان مستحقاً ${fd(i.due)} (منذ ${dBetween(i.due,t)} يوم)`,`payModal('${i.id}')`]));
   soon.forEach(i=>al.push(['soon','📅',`شقة ${i.unit}: قسط قادم ${money(remain(i))}`,`${esc(i.tenant.name||'')} · يستحق ${fd(i.due)} (بعد ${dBetween(t,i.due)} يوم)`,`payModal('${i.id}')`]));
   expiring.forEach(c=>{const d=dBetween(t,cEnd(c.contract));al.push([d<0?'late':'soon','📄',`شقة ${c.unit}: العقد ${d<0?'منتهٍ منذ '+(-d)+' يوم':'ينتهي بعد '+d+' يوم'}`,`${esc(c.tenant.name||'')} · نهاية العقد ${fd(cEnd(c.contract))}، رتّب التجديد أو الإخلاء`,`unitModal(${c.unit})`])});
-  UNITS.forEach(n=>{const e=elecStatus(n);if(e.state.kind==='cut')al.push(['late','🔌',`شقة ${n}: الكهرباء مفصولة`,`المستحق ${money(e.outstanding)}`,`go('elec')`]);else if(e.state.kind==='warn')al.push(['late','⚠️',`شقة ${n}: إنذار فصل الكهرباء بتاريخ ${e.state.date}`,`المستحق ${money(e.outstanding)}`,`go('elec')`]);else if(e.outstanding>0)al.push(['soon','⚡',`شقة ${n}: كهرباء غير مسددة ${money(e.outstanding)}`,'حسب آخر رسالة من الشركة',`go('elec')`])});
+  UNITS.forEach(n=>{const e=elecStatus(n);if(!e.monitored)return;if(e.state.kind==='cut')al.push(['late','🔌',`شقة ${n}: الكهرباء مفصولة`,`المستحق ${money(e.outstanding)}`,`go('elec')`]);else if(e.state.kind==='warn')al.push(['late','⚠️',`شقة ${n}: إنذار فصل الكهرباء بتاريخ ${e.state.date}`,`المستحق ${money(e.outstanding)}`,`go('elec')`]);else if(e.outstanding>0)al.push(['soon','⚡',`شقة ${n}: كهرباء غير مسددة ${money(e.outstanding)}`,'حسب آخر رسالة من الشركة',`go('elec')`])});
   UNITS.forEach(n=>{const u=unit(n);if(!occupied(u))al.push(['vacant','🚪',`شقة ${n} شاغرة`,loc(u),`unitModal(${n})`]);else{
     if(!u.contract.start||!cTot(u.contract))al.push(['soon','📝',`شقة ${n}: أكمل بيانات العقد`,'تاريخ البداية وقيمة الإيجار ونظام الدفع',`unitModal(${n})`]);
     else if(!u.contract.ejarNo)al.push(['vacant','🔖',`شقة ${n}: لم يُسجل رقم عقد إيجار`,'التوثيق في منصة إيجار يحمي حقك',`unitModal(${n})`]);}
@@ -453,7 +454,7 @@ async function saveUnit(n){
   const tenant={name:v('f_name'),idNo:v('f_idNo'),idType:v('f_idType'),dob:v('f_dob'),phone:v('f_phone'),phone2:v('f_phone2'),work:v('f_work'),nationality:v('f_nat'),family:v('f_family'),idExp:v('f_idExp')};
   Object.assign(c,{start:v('f_start'),end:v('f_end'),annualRent:+v('f_rent').replace(/,/g,'')||0,waterFee:+v('f_water').replace(/,/g,'')||0,installmentAmount:+v('f_inst').replace(/,/g,'')||0,cycle:v('f_cycle')||'annual',deposit:+v('f_deposit')||0,ejarNo:v('f_ejar'),notes:v('f_cnotes')});
   if(c.start&&!c.id)c.id=uid('c');
-  const elec={subscription:v('f_sub'),account:v('f_acc'),meter:v('f_meter'),meterLabel:v('f_mlabel'),moveInReading:v('f_mread')};
+  const elec={...unit(n).elec,subscription:v('f_sub'),account:v('f_acc'),meter:v('f_meter'),meterLabel:v('f_mlabel'),moveInReading:v('f_mread')};
   try{await dbSet('units/'+n,{no:n,side:u.side,floor:u.floor,tenant,contract:c,elec,notes:v('f_notes'),updatedAt:Date.now()});closeModal();toast('تم الحفظ ✓')}catch(e){}
 }
 function endModal(n){const u=unit(n);openModal(`<h3>إنهاء عقد شقة ${n}<button class="x" onclick="closeModal()">×</button></h3>
@@ -569,6 +570,9 @@ function vElec(){
       <td class="small muted" style="max-width:340px">${esc(p.raw.replace(/\s+/g,' ').slice(0,140))}${p.acct&&!p.unit?`<div>حساب <span class="num">${esc(p.acct)}</span></div>`:''}</td></tr>`).join('')}</table></div>`;
   }
   h+=`<h2 class="sec">⚡ حالة الكهرباء لكل شقة</h2><div class="grid g2">`+UNITS.map(n=>{const u=unit(n);const e=elecStatus(n);
+    if(!e.monitored)return`<div class="card" style="opacity:.75"><div class="uhead"><div style="display:flex;gap:10px;align-items:center"><div class="ubadge">${n}</div><div><b>${occupied(u)?esc(u.tenant.name):'شاغرة'}</b><div class="small muted num">حساب ${esc(u.elec.account||'-')}</div></div></div><span class="chip st-vacant">⏸️ غير مراقب</span></div>
+    <p class="small muted">أوقفت المراقبة بتاريخ ${fd(iso(new Date(e.offAt)))}، غالباً لأن المستأجر نقل العداد باسمه. ما تطلع لها تنبيهات ولا تدخل في التقييم. أول ما تلصق رسالة جديدة لهذا الحساب ترجع المراقبة تلقائياً.</p>
+    <div class="btns"><button class="btn sm sec2" onclick="setMonitor(${n},true)">▶️ إرجاع المراقبة</button><button class="btn sm ghost" onclick="elecLog(${n})">📜 السجل</button></div></div>`;
     const st=e.state.kind==='cut'||e.outstanding>0?'late':e.events.length?'paid':'vacant';
     const lbl=e.outstanding>0?'مستحق '+money(e.outstanding):e.events.length?'لا يوجد مستحقات':'لا توجد رسائل';
     const recent=e.events.filter(x=>['bill','paid','due','cut','restored'].includes(x.type)).slice(-6).reverse();
@@ -576,7 +580,7 @@ function vElec(){
     ${stateChip(e)}
     <dl class="kv small" style="margin-top:6px"><dt>آخر فاتورة</dt><dd>${e.lastBill?money(e.lastBill.amount)+(e.lastBill.arrears?' (مع متأخرات)':''):'-'}</dd><dt>آخر سداد</dt><dd>${e.lastPay?money(e.lastPay.amount):'-'}</dd><dt>إجمالي المسدد</dt><dd>${money(e.paid)}</dd></dl>
     ${recent.length?`<div class="tbl" style="margin-top:10px"><table><tr><th>الحركة</th><th>المبلغ</th><th>الرصيد بعدها</th></tr>${recent.map(x=>`<tr><td><span class="chip ${ETCLS[x.type]}">${ETYPE[x.type]}</span></td><td>${x.amount?nf(x.amount):'-'}</td><td>${nf(x._bal)}</td></tr>`).join('')}</table></div>`:''}
-    <div class="btns"><button class="btn sm sec2" onclick="elecLog(${n})">📜 السجل الكامل</button>${e.outstanding>0&&u.tenant.phone?`<a class="btn sm wa" target="_blank" rel="noopener" href="${waLink(u.tenant.phone,`السلام عليكم ${u.tenant.name}\nنفيدكم بوجود مبلغ مستحق على كهرباء شقة رقم ${n} بقيمة ${money(e.outstanding)} (رقم الحساب ${u.elec.account||''}).${e.state.kind==='warn'?`\nوحسب رسالة الشركة سيتم إيقاف الخدمة بتاريخ ${e.state.date}.`:''}\nنأمل سرعة السداد عبر تطبيق السعودية للطاقة.\nشاكرين تعاونكم.`)}">💬 تذكير</a>`:''}</div></div>`}).join('')+`</div>`;
+    <div class="btns"><button class="btn sm sec2" onclick="elecLog(${n})">📜 السجل الكامل</button><button class="btn sm ghost" onclick="setMonitor(${n},false)">⏸️ إيقاف المراقبة</button>${e.outstanding>0&&u.tenant.phone?`<a class="btn sm wa" target="_blank" rel="noopener" href="${waLink(u.tenant.phone,`السلام عليكم ${u.tenant.name}\nنفيدكم بوجود مبلغ مستحق على كهرباء شقة رقم ${n} بقيمة ${money(e.outstanding)} (رقم الحساب ${u.elec.account||''}).${e.state.kind==='warn'?`\nوحسب رسالة الشركة سيتم إيقاف الخدمة بتاريخ ${e.state.date}.`:''}\nنأمل سرعة السداد عبر تطبيق السعودية للطاقة.\nشاكرين تعاونكم.`)}">💬 تذكير</a>`:''}</div></div>`}).join('')+`</div>`;
   return h;
 }
 function doParse(){const t=pasteDraft.trim();if(!t){toast('الصق رسالة أولاً');return}
@@ -585,6 +589,10 @@ function doParse(){const t=pasteDraft.trim();if(!t){toast('الصق رسالة �
   parsed=splitMsgs(t).map(parseMsg).map(p=>{const key=p.raw.replace(/\s+/g,' ').trim();return{...p,dup:raws.has(key)}});
   parsed.forEach((p,i)=>{if(!p.unit&&!p.skip&&(p.type==='restored'||/إعادة الخدمة|اعادة الخدمة/.test(p.raw))){for(const q of [parsed[i+1],parsed[i-1]]){if(q&&q.unit&&/إعادة الخدمة|اعادة الخدمة/.test(q.raw)){p.unit=q.unit;p.by='رسالة طلب الإعادة المرتبطة';break}}}});
   render();toast(`تم تحليل ${parsed.length} رسالة`)}
+async function setMonitor(n,on){const u=unit(n);
+  if(!on&&!await ask(`إيقاف مراقبة كهرباء شقة ${n}؟ تفيد إذا المستأجر نقل العداد باسمه. ما تنحذف أي بيانات، وترجع المراقبة تلقائياً إذا لصقت رسالة جديدة لهذا الحساب.`,'إيقاف'))return;
+  const elec={...u.elec,monitorOffAt:on?0:Date.now()};
+  try{await dbSet('units/'+n,{no:n,side:u.side,floor:u.floor,tenant:u.tenant,contract:u.contract,elec,notes:u.notes,updatedAt:Date.now()});toast(on?'رجعت المراقبة ✓':'تم إيقاف المراقبة')}catch(e){}}
 async function saveParsed(){
   const list=parsed.map((p,i)=>({...p,i})).filter(p=>p.unit&&!p.skip&&!p.dup);if(!list.length){toast('ما فيه رسائل جديدة للحفظ');return}
   const N=parsed.length,base=Date.now()*100;
@@ -617,15 +625,18 @@ function rentScore(n){const u=unit(n);const ins=schedule(u.contract,n);const t=t
   const onTime=delays.length?delays.filter(d=>d<=GRACE).length/delays.length:null;
   const open=ins.filter(i=>i.due<=t&&iStatus(i)!=='paid');const cur=open[0];const curLate=cur?dBetween(cur.due,t):0;
   const next=ins.find(i=>i.due>t&&iStatus(i)!=='paid');
-  let sc=100;if(avg!==null)sc-=Math.min(35,avg*2);if(onTime!==null)sc-=(1-onTime)*25;sc-=Math.min(30,Math.max(0,curLate-GRACE));if(open.length>1)sc-=10*(open.length-1);
+  const sd=delays.length>1?Math.sqrt(sum(delays,d=>(d-avg)**2)/delays.length):0;
+  const typ0=Math.max(GRACE,avg===null?GRACE:Math.ceil(avg+Math.max(3,sd*1.5)));
+  let sc=100;if(avg!==null){sc-=Math.min(15,Math.max(0,avg-GRACE)*0.5);sc-=Math.min(25,sd*2)}
+  if(cur&&curLate>typ0)sc-=Math.min(40,(curLate-typ0)*2);if(open.length>1)sc-=10*(open.length-1);
   sc=Math.max(0,Math.round(sc));
-  const typical=Math.max(GRACE,avg===null?GRACE:Math.ceil(avg+3),mx===null?0:Math.min(mx,(avg||0)+10));
+  const typical=typ0;const steady=delays.length?(sd<=4?'منتظم جداً على عادته':sd<=8?'منتظم غالباً':'غير منتظم، أوقاته متقلبة'):'-';
   let adv,cls;
   if(!cur){adv=next?`لا يوجد متأخر · القسط القادم ${fd(next.due)} (${money(remain(next))})`:'كل الأقساط مسددة';cls='ok'}
   else if(curLate<=typical&&open.length===1){adv=`متأخر ${curLate} يوم، وهذا ضمن عادته (يسدد عادة خلال ${typical} يوم). انتظر.`;cls='soon'}
   else{adv=`متأخر ${curLate} يوم${open.length>1?` وعليه ${open.length} أقساط`:''}، وهذا أكثر من عادته (${typical} يوم). كلّمه.`;cls='late'}
-  return{n,u,hist,avg,mx,onTime,open,cur,curLate,typical,sc,adv,cls,owed:r2(sum(open,remain)),noData:!hist.length}}
-function elecScore(n){const e=elecStatus(n);const ev=e.events;
+  return{n,u,hist,avg,mx,onTime,sd,steady,open,cur,curLate,typical,sc,adv,cls,owed:r2(sum(open,remain)),noData:!hist.length}}
+function elecScore(n){const e=elecStatus(n);if(!e.monitored)return{e,bills:0,pays:0,rem:0,warns:0,cuts:0,cover:null,sc:0,adv:'غير مراقب (العداد باسم المستأجر)',cls:'ok',noData:true,off:true};const ev=e.events;
   const bills=ev.filter(x=>x.type==='bill').length,pays=ev.filter(x=>x.type==='paid').length,rem=ev.filter(x=>x.type==='due').length,
     warns=ev.filter(x=>x.cutDate).length,cuts=ev.filter(x=>x.type==='cut').length;
   const cover=e.billed?Math.min(1,e.paid/e.billed):null;
@@ -639,7 +650,7 @@ function elecScore(n){const e=elecStatus(n);const ev=e.events;
 function vScore(){
   const R=UNITS.filter(n=>occupied(unit(n))).map(n=>({r:rentScore(n),el:elecScore(n)}));
   const need=R.filter(x=>x.r.cls==='late'||x.el.cls==='late');
-  let h=`<p class="muted small" style="margin:0 4px 12px">التقييم مبني على دفعاته المسجلة: كم يوم يتأخر عادة بعد الاستحقاق، وانتظامه في الكهرباء. الأقساط المسجلة كـ"رصيد افتتاحي" ما تدخل في حساب العادة لأن تاريخها غير حقيقي. يعتبر السداد في وقته إذا كان خلال ${GRACE} أيام من الاستحقاق.</p>
+  let h=`<p class="muted small" style="margin:0 4px 12px">التقييم يقيس التزام كل مستأجر بعادته هو: إذا كان يسدد عادة بعد 10 أيام وملتزم فيها، يطلع تقييمه عالي. ينقص التقييم إذا كانت أوقاته متقلبة، أو تعدى عادته الحين، أو تراكمت عليه أقساط. الأقساط المسجلة كـ"رصيد افتتاحي" ما تدخل في حساب العادة لأن تاريخها غير حقيقي. </p>
   <div class="kpis" style="margin-bottom:12px">${kpi('📞','يحتاجون اتصال',need.length,need.length?'red':'green')}${kpi('⏳','متأخر ضمن عادته',R.filter(x=>x.r.cls==='soon').length,'amber')}${kpi('✅','منتظمين',R.filter(x=>x.r.cls==='ok'&&x.el.cls!=='late').length,'green')}</div>`;
   const ord=[...R].sort((a,b)=>({late:0,soon:1,ok:2}[a.r.cls]-{late:0,soon:1,ok:2}[b.r.cls])||a.r.sc-b.r.sc);
   h+=`<div class="grid g2">`+ord.map(({r,el})=>{const g=grade(r.sc),ge=grade(el.sc);const u=r.u;
@@ -647,9 +658,9 @@ function vScore(){
     return`<div class="card"><div class="uhead"><div style="display:flex;gap:10px;align-items:center"><div class="ubadge">${r.n}</div><div><b>${esc(u.tenant.name)}</b><div class="small muted">${CYC_SHORT[u.contract.cycle]||''} · ${r.hist.length} قسط مسدد مسجل</div></div></div></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
      <div style="background:var(--${g[2]==='green'?'greenSoft':g[2]==='amber'?'amberSoft':'redSoft'});border-radius:14px;padding:10px"><div class="small muted">💰 الإيجار</div><div style="font-size:22px;font-weight:700">${r.noData?'-':r.sc}<span class="small muted">/100</span></div><div class="small">${r.noData?'لا توجد بيانات كافية':g[1]+' '+g[0]}</div></div>
-     <div style="background:var(--${ge[2]==='green'?'greenSoft':ge[2]==='amber'?'amberSoft':'redSoft'});border-radius:14px;padding:10px"><div class="small muted">⚡ الكهرباء</div><div style="font-size:22px;font-weight:700">${el.noData?'-':el.sc}<span class="small muted">/100</span></div><div class="small">${el.noData?'لا توجد رسائل':ge[1]+' '+ge[0]}</div></div></div>
-    <dl class="kv small" style="margin-top:10px"><dt>متوسط التأخير</dt><dd>${r.avg===null?'-':r.avg+' يوم'}</dd><dt>أطول تأخير</dt><dd>${r.mx===null?'-':r.mx+' يوم'}</dd><dt>سدد في وقته</dt><dd>${r.onTime===null?'-':Math.round(r.onTime*100)+'%'}</dd><dt>عادته</dt><dd>يسدد خلال ${r.typical} يوم من الاستحقاق</dd>
-     <dt>الكهرباء</dt><dd>${el.bills} فاتورة · ${el.pays} سداد · ${el.rem} تذكير · ${el.warns} إنذار فصل · ${el.cuts} فصل${el.cover!==null?` · غطى ${Math.round(el.cover*100)}% من الفواتير`:''}</dd></dl>
+     <div style="background:var(--${ge[2]==='green'?'greenSoft':ge[2]==='amber'?'amberSoft':'redSoft'});border-radius:14px;padding:10px"><div class="small muted">⚡ الكهرباء</div><div style="font-size:22px;font-weight:700">${el.noData?'-':el.sc}<span class="small muted">/100</span></div><div class="small">${el.off?'⏸️ غير مراقب':el.noData?'لا توجد رسائل':ge[1]+' '+ge[0]}</div></div></div>
+    <dl class="kv small" style="margin-top:10px"><dt>متوسط التأخير</dt><dd>${r.avg===null?'-':r.avg+' يوم'}</dd><dt>أطول تأخير</dt><dd>${r.mx===null?'-':r.mx+' يوم'}</dd><dt>انتظامه</dt><dd>${r.steady}</dd><dt>خلال ${GRACE} أيام</dt><dd>${r.onTime===null?'-':Math.round(r.onTime*100)+'% من الأقساط'}</dd><dt>عادته</dt><dd>يسدد خلال ${r.typical} يوم من الاستحقاق</dd>
+     ${el.off?'':`<dt>الكهرباء</dt><dd>${el.bills} فاتورة · ${el.pays} سداد · ${el.rem} تذكير · ${el.warns} إنذار فصل · ${el.cuts} فصل${el.cover!==null?` · غطى ${Math.round(el.cover*100)}% من الفواتير`:''}</dd>`}</dl>
     <div class="alert st-${r.cls}" style="margin:10px 0 6px;box-shadow:none"><div class="ic">💰</div><div class="small"><b>${r.adv}</b>${r.cur?`<br>المستحق ${money(r.owed)} منذ ${fd(r.cur.due)}`:''}</div></div>
     <div class="alert st-${el.cls}" style="margin:0;box-shadow:none"><div class="ic">⚡</div><div class="small"><b>${el.adv}</b></div></div>
     <div class="btns">${(r.cls==='late'||r.cls==='soon')&&u.tenant.phone?`<a class="btn sm wa" target="_blank" rel="noopener" href="${waLink(u.tenant.phone,msg)}">💬 تذكير الإيجار</a>`:''}${u.tenant.phone?`<a class="btn sm ghost" href="tel:${esc(u.tenant.phone)}">📞 ${esc(u.tenant.phone)}</a>`:''}<button class="btn sm sec2" onclick="payFilter={unit:'${r.n}',status:'all'};go('pay')">الدفعات</button></div></div>`}).join('')+`</div>`;
@@ -767,7 +778,7 @@ function buildReport(){
     body=tbl(['شقة','المستأجر','البداية','النهاية','الأيام المتبقية','الإيجار السنوي','الدفع','التأمين','عقد إيجار'],rows,['','الإجمالي','','','',nf(sum(C,c=>cTot(c.contract))),'',nf(sum(C,c=>c.contract.deposit)),'']);
     csv=[['شقة','المستأجر','البداية','النهاية','الأيام المتبقية','الإيجار السنوي','الدفع','التأمين','عقد إيجار'],...C.map(c=>[c.unit,c.tenant.name,c.contract.start,cEnd(c.contract),dBetween(t,cEnd(c.contract)),cTot(c.contract),CYC_SHORT[c.contract.cycle],c.contract.deposit,c.contract.ejarNo])];}
   else if(repType==='elec'){title='تقرير الكهرباء';
-    const rows=UNITS.map(n=>{const u=unit(n);const e=elecStatus(n);return[n,occupied(u)?u.tenant.name:'شاغرة',u.elec.account||'',e.billed,e.paid,e.outstanding,e.state.kind==='cut'?'مفصولة':e.state.kind==='warn'?'إنذار فصل '+e.state.date:'متصلة',e.events.filter(x=>x.type==='bill').length]});
+    const rows=UNITS.map(n=>{const u=unit(n);const e=elecStatus(n);return[n,occupied(u)?u.tenant.name:'شاغرة',u.elec.account||'',e.billed,e.paid,e.outstanding,!e.monitored?'غير مراقب':e.state.kind==='cut'?'مفصولة':e.state.kind==='warn'?'إنذار فصل '+e.state.date:'متصلة',e.events.filter(x=>x.type==='bill').length]});
     body=`<div class="kpis" style="margin-bottom:12px">${kpi('🧾','إجمالي الفواتير المسجلة',money(sum(rows,r=>r[3])),'blue')}${kpi('✅','إجمالي المسدد',money(sum(rows,r=>r[4])),'green')}${kpi('⏰','المستحق حالياً',money(sum(rows,r=>r[5])),'red')}</div>`+
       tbl(['شقة','المستأجر','رقم الحساب','الفواتير','المسدد','المستحق الآن','حالة الخدمة','عدد الفواتير'],rows.map(r=>[r[0],esc(r[1]),`<span class="num">${esc(r[2])}</span>`,nf(r[3]),nf(r[4]),r[5]>0?`<b style="color:var(--red)">${nf(r[5])}</b>`:nf(r[5]),r[6],r[7]]),['','الإجمالي','',nf(sum(rows,r=>r[3])),nf(sum(rows,r=>r[4])),nf(sum(rows,r=>r[5])),'','']);
     csv=[['شقة','المستأجر','رقم الحساب','الفواتير','المسدد','المستحق الآن','حالة الخدمة','عدد الفواتير'],...rows];}
