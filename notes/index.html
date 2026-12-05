@@ -196,6 +196,14 @@ input[type=checkbox]{width:auto}
 .rec .dot{width:12px;height:12px;border-radius:50%;background:var(--red);animation:bl 1s infinite}
 @keyframes bl{50%{opacity:.25}}
 .mic.on{background:var(--red)!important;color:#fff!important;animation:bl 1.2s infinite}
+.icd{display:flex;gap:12px;background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:12px;cursor:pointer;border-right:5px solid var(--c);align-items:flex-start}
+.iim{width:104px;height:104px;border-radius:14px;overflow:hidden;flex:0 0 auto;background:var(--card2);display:grid;place-items:center;font-size:40px;border:1px solid var(--line)}
+.iim img{width:100%;height:100%;object-fit:cover}
+.ibd{flex:1;min-width:0}.ibd b{display:block;font-size:16px;margin:1px 0 3px}.ibd p{margin:0;font-size:13.5px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}
+.ifl{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:5px;font-size:12.5px}.ifl small{color:var(--muted)}
+.iview{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}.ivim{display:flex;flex-direction:column;gap:8px;width:min(46%,260px)}
+.ivim img{width:100%;border-radius:14px;cursor:zoom-in;border:1px solid var(--line)}
+@media(max-width:520px){.ivim{width:100%;flex-direction:row;overflow-x:auto}.ivim img{width:78%;flex:0 0 auto}}
 /* الإنجازات */
 .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
 .bdg{background:var(--card);border-radius:16px;padding:12px;text-align:center;box-shadow:var(--sh)}
@@ -321,12 +329,12 @@ const PRI={3:{l:'عاجل',ic:'🔥'},2:{l:'عادي',ic:''},1:{l:'غير مست
 const REPEAT={'':'بدون تكرار',d:'يومي',w:'أسبوعي',m:'شهري',y:'سنوي'};
 const NCOL=['#ffffff','#fff3bf','#ffe0d4','#ddf4d5','#d6eaff','#ece0ff','#ffdcee','#e9e8ef'];
 const PAL=['#5443d1','#0e9bd8','#16a34a','#db2777','#e09310','#0d9488','#dc2626','#7c3aed','#2563eb','#65a30d'];
-const COLS=['people','tasks','notes','settings'];
-const TABS=[['home','اليوم','🏠'],['people','الطلبات','👥'],['tasks','كل المهام','✅'],['notes','الملاحظات','📝'],['wins','إنجازاتي','🏆'],['rep','التقارير','📊'],['set','الإعدادات','⚙️']];
+const COLS=['people','tasks','notes','info','settings'];
+const TABS=[['home','اليوم','🏠'],['people','الطلبات','👥'],['tasks','كل المهام','✅'],['notes','الملاحظات','📝'],['info','معلوماتي','📚'],['wins','إنجازاتي','🏆'],['rep','التقارير','📊'],['set','الإعدادات','⚙️']];
 const MOTIV=['ابدأ بأصغر خطوة، الباقي يجي ورا بعض 💪','مهمة وحدة الحين أحسن من عشر بكرة','عشر دقايق تركيز تخلص اللي أجّلته أسبوع','كل مهمة تخلصها تريح بالك وتكسبك نقاط ⭐','المتأخر ما ينحل بالتفكير، ينحل بأول حركة','قسّمها لين تصير سهلة، وبعدها ابدأ','أنت قدها، خلنا نشيل واحدة من القائمة الحين'];
 
 /* ================= الحالة ================= */
-const S={people:{},tasks:{},notes:{},settings:{}};
+const S={people:{},tasks:{},notes:{},info:{},settings:{}};
 let base=null,fbUser=null,unsubs=[],tab='home',loaded=false,PERSON=null,AIK=null;
 let F={st:'open',sort:'near',type:'all',pp:'all',q:''},PF={sort:'type',showDone:false},NF={q:'',tag:''};
 let repType='summary',repDays=30,repPerson='',repFrom='',repTo='';
@@ -557,7 +565,7 @@ function render(){
   if(!fbUser)return;
   const late=openT().filter(t=>stOf(t)==='late').length;
   $('#tabbar').innerHTML=TABS.map(([k,l,i])=>`<button class="tab ${tab===k?'on':''}" onclick="go('${k}')">${i} ${l}${k==='home'&&late?`<span class="bd">${late}</span>`:''}</button>`).join('');
-  const f={home:vHome,people:vPeople,tasks:vTasks,notes:vNotes,wins:vWins,rep:vRep,set:vSet}[tab];
+  const f={home:vHome,people:vPeople,tasks:vTasks,notes:vNotes,info:vInfo,wins:vWins,rep:vRep,set:vSet}[tab];
   const keep={};document.querySelectorAll('#main textarea[id^=pp_]').forEach(t=>{if(t.value)keep[t.id]=t.value});
   $('#main').innerHTML=f();Object.entries(keep).forEach(([k,x])=>{const e=document.getElementById(k);if(e)e.value=x});
   const p=totalPts(),L=levelOf(p);$('#ptsPill').textContent=`⭐ ${p} · مستوى ${L.L}`;
@@ -892,9 +900,9 @@ function shrink(file,max=1400,q=.8){return new Promise((res,rej)=>{const fr=new 
 async function onImgs(files){files=[...files];if(!files.length)return;
   if(imgTarget==='person'){const d=await shrink(files[0],320,.82);editN.photo=d;$('#pphoto').innerHTML=`<div class="pav"><img src="${d}"></div>`;return}
   toast('⏳ جاري حفظ الصور...');
-  for(const f of files){try{const full=await shrink(f);const th=await shrink(f,260,.7);const id=await blobPut(full);const a={id,k:'img',th,at:Date.now()};
-    if(imgTarget==='task'){const t=S.tasks[editT];t.atts=[...(t.atts||[]),a];await saveT(t)}else if(imgTarget==='note'){editN.atts=[...(editN.atts||[]),a]}}catch(e){toast('تعذر حفظ صورة')}}
-  if(imgTarget==='task')openTask(editT);else if(imgTarget==='note')$('#nAtt').innerHTML=(editN.atts||[]).map(a=>attHTML(a,'n')).join('');toast('✓ انحفظت')}
+  for(const f of files){try{const full=await shrink(f);const th=await shrink(f,imgTarget==='info'?420:260,.72);const id=await blobPut(full);const a={id,k:'img',th,at:Date.now()};
+    if(imgTarget==='task'){const t=S.tasks[editT];t.atts=[...(t.atts||[]),a];await saveT(t)}else if(imgTarget==='note'||imgTarget==='info'){editN.atts=[...(editN.atts||[]),a]}}catch(e){toast('تعذر حفظ صورة')}}
+  if(imgTarget==='task')openTask(editT);else if(imgTarget==='note'||imgTarget==='info')$('#nAtt').innerHTML=(editN.atts||[]).map(a=>attHTML(a,'n')).join('');toast('✓ انحفظت')}
 $('#imgCam').addEventListener('change',e=>onImgs(e.target.files));$('#imgGal').addEventListener('change',e=>onImgs(e.target.files));
 function attHTML(a,kind,tid){const del=kind==='t'?`delAtt('${tid}','${a.id}')`:`editN.atts=editN.atts.filter(x=>x.id!=='${a.id}');blobDel('${a.id}');this.closest('.a').remove()`;
   return `<div class="a" onclick="viewAtt('${a.id}','${a.k}')">${a.k==='img'?`<img src="${a.th||''}">`:`🎙️<small>${a.dur?fmtDur(a.dur):'صوت'}</small>`}<button class="del" onclick="event.stopPropagation();${del}">×</button></div>`}
@@ -957,6 +965,64 @@ async function noteToTask(){const d=noteData();const title=d.title||d.body.split
   await dbSet('tasks/'+nid,{title,details:d.title?d.body:d.body.split('\n').slice(1).join('\n'),personId:d.personId||'me',type:detectType(d.title+' '+d.body),pri:detectPri(d.body),due:detectDate(d.body)||defaultDue(2),status:'open',createdAt:Date.now(),steps:d.check.map(c=>({id:uid('s'),t:c.t,d:c.d})),atts:d.atts});
   toast('➡️ صارت مهمة');openTask(nid)}
 function shareNote(){const d=noteData();const txt=[d.title,d.body,...d.check.map(c=>(c.d?'✅ ':'▫️ ')+c.t)].filter(Boolean).join('\n');if(navigator.share)navigator.share({text:txt}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank')}
+
+/* ================= معلوماتي ================= */
+const ICATS={med:{l:'أدوية وعلاجات',ic:'💊',c:'#16a34a',f:['الاسم التجاري','استخدمته لـ','الجرعة','من وين أشتريه','السعر','تنبيه']},
+  shop:{l:'محلات وفنيين',ic:'🔧',c:'#e09310',f:['التخصص','الجوال','الموقع','الأسعار','ليش مميز']},
+  size:{l:'مقاسات',ic:'📏',c:'#0e9bd8',f:['الثوب','القميص','البنطلون','الحذاء','الغترة/الشماغ']},
+  prod:{l:'منتجات أعجبتني',ic:'🛍️',c:'#db2777',f:['الماركة/الموديل','من وين','السعر','ليش أعجبني']},
+  num:{l:'أرقام ومعلومات مهمة',ic:'📇',c:'#5443d1',f:['الرقم','الجهة','ملاحظة']},
+  other:{l:'أخرى',ic:'📌',c:'#64748b',f:[]}};
+let IF={cat:'all',q:''};
+const icat=k=>ICATS[k]||{...ICATS.other,l:k||'أخرى'};
+function infoCats(){const used=[...new Set(Object.values(S.info).map(i=>i.cat).filter(c=>c&&!ICATS[c]))];return [...Object.keys(ICATS),...used]}
+function infoCard(i){const c=icat(i.cat);const img=(i.atts||[]).find(a=>a.k==='img');const fl=(i.fields||[]).filter(f=>f.v).slice(0,4);
+  return `<div class="icd" style="--c:${c.c}" onclick="openInfo('${i._id}')">
+   <div class="iim">${img?`<img src="${img.th}" alt="">`:`<span>${c.ic}</span>`}</div>
+   <div class="ibd"><div class="small" style="color:var(--c);font-weight:600">${c.ic} ${esc(c.l)}${i.pin?' · 📌':''}</div><b>${esc(i.title||'بدون عنوان')}</b>
+    ${i.body?`<p>${esc(i.body)}</p>`:''}${fl.length?`<div class="ifl">${fl.map(f=>`<span><small>${esc(f.k)}:</small> ${esc(f.v)}</span>`).join('')}</div>`:''}</div></div>`}
+function vInfo(){const q=norm(IF.q);let a=Object.values(S.info).filter(i=>(IF.cat==='all'||i.cat===IF.cat)&&(!q||norm([i.title,i.body,icat(i.cat).l,...(i.fields||[]).flatMap(f=>[f.k,f.v])].join(' ')).includes(q)));
+  a.sort((x,y)=>(y.pin?1:0)-(x.pin?1:0)||(y.at||0)-(x.at||0));const cnt=k=>Object.values(S.info).filter(i=>i.cat===k).length;
+  return `<h2 class="sec">📚 معلوماتي <button class="btn sm" onclick="openInfo()">＋ إضافة</button></h2>
+  <p class="small muted" style="margin:-4px 4px 10px">مرجعك الدائم: دواء استفدت منه، محل مميز، مقاساتك ومقاسات أهلك، أي شي تبي ترجع له.</p>
+  <div class="filters"><input placeholder="🔍 دوّر: اسم دواء، محل، مقاس..." value="${esc(IF.q)}" oninput="IF.q=this.value;clearTimeout(window._iq);window._iq=setTimeout(()=>{render();const e=document.querySelector('.filters input');e.focus();e.setSelectionRange(e.value.length,e.value.length)},350)"></div>
+  <div class="seg"><button class="${IF.cat==='all'?'on':''}" onclick="IF.cat='all';render()">الكل (${Object.keys(S.info).length})</button>${infoCats().map(k=>`<button class="${IF.cat===k?'on':''}" onclick="IF.cat='${esc(k)}';render()">${icat(k).ic} ${esc(icat(k).l)}${cnt(k)?' ('+cnt(k)+')':''}</button>`).join('')}</div>
+  <div class="btns" style="margin:0 0 12px">${['med','shop','size','prod'].map(k=>`<button class="btn sm sec2" onclick="openInfo(null,'${k}',true)">📷 ${ICATS[k].ic} ${ICATS[k].l}</button>`).join('')}</div>
+  ${a.length?`<div class="grid g2">${a.map(infoCard).join('')}</div>`:'<div class="card empty"><div class="e">📚</div>صوّر الدواء أو المحل أو اكتب مقاساتك، واكتب جنبها نبذة قصيرة. ترجع لها متى ما احتجت.</div>'}`}
+function openInfo(id,cat,cam){const i=id?S.info[id]:{cat:cat||(IF.cat!=='all'?IF.cat:'med'),fields:(icat(cat||(IF.cat!=='all'?IF.cat:'med')).f||[]).map(k=>({k,v:''})),atts:[]};
+  editN={...clean(i),_id:id||'',atts:[...(i.atts||[])],fields:(i.fields||[]).map(f=>({...f}))};
+  if(id){const c=icat(i.cat);const imgs=(i.atts||[]).filter(a=>a.k==='img');const fl=(i.fields||[]).filter(f=>f.v);
+    const ph=fl.find(f=>/جوال|رقم|هاتف/.test(f.k)&&/\d{6,}/.test(toEn(f.v)));const loc=fl.find(f=>/موقع|عنوان|لوكيشن/.test(f.k));
+    openModal(`<h3><span>${c.ic} ${esc(i.title||'')}</span><button class="x" onclick="closeModal()">×</button></h3>
+    <div class="iview">${imgs.length?`<div class="ivim">${imgs.map(a=>`<img src="${a.th}" onclick="viewAtt('${a.id}','img')">`).join('')}</div>`:''}
+     <div style="flex:1;min-width:0"><span class="chip" style="--c:${c.c};--s:${c.c}22">${c.ic} ${esc(c.l)}</span>${i.body?`<p style="white-space:pre-wrap;margin:8px 0">${esc(i.body)}</p>`:''}
+     ${fl.length?`<div class="tbl" style="margin-top:8px"><table>${fl.map(f=>`<tr><th style="width:40%">${esc(f.k)}</th><td><b>${esc(f.v)}</b></td></tr>`).join('')}</table></div>`:''}</div></div>
+    ${(i.atts||[]).some(a=>a.k==='aud')?`<div class="att" style="margin-top:10px">${i.atts.filter(a=>a.k==='aud').map(a=>`<div class="a" onclick="viewAtt('${a.id}','aud')">🎙️<small>${a.dur?fmtDur(a.dur):''}</small></div>`).join('')}</div>`:''}
+    <div class="small muted" style="margin-top:10px">آخر تحديث ${fd(tsDate(i.at))}</div>
+    <div class="btns">${ph?`<a class="btn sec2" href="tel:${esc(toEn(ph.v).replace(/[^\d+]/g,''))}">📞 اتصال</a><a class="btn wa" target="_blank" href="https://wa.me/${toEn(ph.v).replace(/\D/g,'').replace(/^0/,'966')}">💬 واتساب</a>`:''}
+     ${loc?`<a class="btn sec2" target="_blank" href="${/^https?:/.test(loc.v)?esc(loc.v):'https://maps.google.com/?q='+encodeURIComponent(loc.v)}">📍 الموقع</a>`:''}
+     <button class="btn ghost" onclick="shareInfo('${id}')">📤 مشاركة</button><button class="btn" onclick="editInfo()">✏️ تعديل</button></div>`);return}
+  editInfo();if(cam)setTimeout(()=>pickImg('info','cam'),200)}
+function editInfo(){const i=editN;const id=i._id;
+  openModal(`<h3>${id?'✏️ تعديل':'＋ معلومة جديدة'}<button class="x" onclick="closeModal()">×</button></h3>
+  <div class="form"><label>التصنيف<input id="icat" list="icats" value="${esc(ICATS[i.cat]?ICATS[i.cat].l:(i.cat||''))}" onchange="infoCatChange(this.value)"></label><datalist id="icats">${infoCats().map(k=>`<option value="${esc(icat(k).l)}">`).join('')}</datalist>
+  <label>العنوان<input id="ititle" value="${esc(i.title||'')}" placeholder="${{med:'اسم الدواء',shop:'اسم المحل أو الفني',size:'مقاسات مين؟ مثال: مقاساتي',prod:'اسم المنتج'}[i.cat]||'العنوان'}"></label>
+  <label class="full">نبذة<div style="position:relative"><textarea id="ibody" placeholder="اكتب بإيجاز: وش هو، ليش مفيد، متى ترجع له...">${esc(i.body||'')}</textarea><button class="mini mic" id="mic_i" style="position:absolute;left:6px;bottom:8px" onclick="dictate('ibody','mic_i')">🎤</button></div></label></div>
+  <div class="fsec" style="margin:12px 0 6px">📋 التفاصيل</div><div id="iFl"></div><button class="btn sm ghost" onclick="syncFl();editN.fields.push({k:'',v:''});drawFl()">＋ حقل</button>
+  <div class="fsec" style="margin:12px 0 6px">📷 الصور والصوت</div><div class="att" id="nAtt">${(i.atts||[]).map(a=>attHTML(a,'n')).join('')}</div>
+  <div class="btns"><button class="btn sm ghost" onclick="pickImg('info','cam')">📷 تصوير</button><button class="btn sm ghost" onclick="pickImg('info','gal')">🖼️ الاستديو</button><button class="btn sm ghost" id="nRecB" onclick="toggleRec('note')">🎙️ تسجيل</button></div><div id="nRec"></div>
+  <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="ipin" ${i.pin?'checked':''}> 📌 تثبيت في الأعلى</label>
+  <div class="btns" style="margin-top:14px"><button class="btn big" onclick="saveInfo()">💾 حفظ</button>${id?`<button class="btn warn" onclick="delInfo('${id}')">🗑️ حذف</button>`:''}</div>`);drawFl()}
+function infoCatChange(lbl){const k=Object.keys(ICATS).find(x=>ICATS[x].l===lbl)||lbl;syncFl();editN.cat=k;
+  if(!editN.fields.some(f=>f.v)){editN.fields=(icat(k).f||[]).map(x=>({k:x,v:''}));drawFl()}}
+function drawFl(){$('#iFl').innerHTML=editN.fields.map((f,i)=>`<div style="display:grid;grid-template-columns:1fr 1.4fr auto;gap:6px;margin-bottom:6px"><input data-k="${i}" value="${esc(f.k)}" placeholder="الحقل"><input data-v="${i}" value="${esc(f.v)}" placeholder="القيمة"><button class="mini" onclick="syncFl();editN.fields.splice(${i},1);drawFl()">×</button></div>`).join('')}
+function syncFl(){document.querySelectorAll('#iFl [data-k]').forEach(e=>editN.fields[+e.dataset.k].k=e.value.trim());document.querySelectorAll('#iFl [data-v]').forEach(e=>editN.fields[+e.dataset.v].v=e.value.trim())}
+async function saveInfo(){syncFl();const lbl=v('icat');const cat=Object.keys(ICATS).find(x=>ICATS[x].l===lbl)||lbl||'other';
+  const d={cat,title:v('ititle'),body:$('#ibody').value.trim(),fields:editN.fields.filter(f=>f.k||f.v),atts:editN.atts||[],pin:$('#ipin').checked,at:Date.now(),createdAt:editN.createdAt||Date.now()};
+  if(!d.title&&!d.body&&!d.atts.length&&!d.fields.some(f=>f.v)){toast('فاضية');return}
+  const id=editN._id||uid('i');await dbSet('info/'+id,d);toast('تم الحفظ ✓');render();openInfo(id)}
+async function delInfo(id){if(!await ask('حذف هذي المعلومة؟','حذف'))return openInfo(id);for(const a of S.info[id].atts||[])blobDel(a.id);await dbDel('info/'+id);closeModal();render()}
+function shareInfo(id){const i=S.info[id];const txt=[icat(i.cat).ic+' '+(i.title||''),i.body,...(i.fields||[]).filter(f=>f.v).map(f=>f.k+': '+f.v)].filter(Boolean).join('\n');if(navigator.share)navigator.share({text:txt}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank')}
 
 /* ================= الإنجازات ================= */
 function vWins(){const p=totalPts(),L=levelOf(p),sk=streak(),bs=bestStreak();const done=allT().filter(t=>t.status==='done');const B=badges();
@@ -1110,6 +1176,7 @@ function addMenu(){openModal(`<h3>＋ إضافة<button class="x" onclick="close
   <button class="opt" onclick="openPaste();setTimeout(()=>dictate('gtxt','mic_g'),300)"><span class="e">🎤</span><div>طلبات بالصوت<small>تكلم وأنا أكتب وأرتب</small></div></button>
   <button class="opt" onclick="editPerson()"><span class="e">👤</span><div>شخص جديد</div></button>
   <button class="opt" onclick="openNote()"><span class="e">📝</span><div>ملاحظة</div></button>
+  <button class="opt" onclick="openInfo()"><span class="e">📚</span><div>معلومة مرجعية<small>دواء، محل مميز، مقاسات...</small></div></button>
   <button class="opt" onclick="openNote(null,'cam')"><span class="e">📷</span><div>صوّر واحفظ<small>ورقة، سبورة، فاتورة، أي شي</small></div></button>
   <button class="opt" onclick="openNote(null,'rec')"><span class="e">🎙️</span><div>ملاحظة صوتية</div></button></div>`)}
 function openModal(html){$('#sheet').innerHTML=html;$('#modal').classList.remove('hidden');document.body.style.overflow='hidden';$('#sheet').scrollTop=0}
