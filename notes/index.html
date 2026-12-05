@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ذاكرتي">
+<meta name="theme-color" content="#4b3cc4">
+<title>ذاكرتي · الطلبات والملاحظات</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="../shared/firebase-config.js"></script>
+<style>
+:root{
+  --bg:#f5f3fb;--card:#ffffff;--card2:#faf9fe;--ink:#25223b;--muted:#78748f;--line:#e8e4f3;
+  --pri:#5443d1;--pri2:#8b7bf2;--priSoft:#eeebfd;
+  --gold:#c98a0c;--goldSoft:#fdf3da;
+  --green:#15803d;--greenSoft:#e4f5ea;
+  --red:#d03b2f;--redSoft:#fdeae7;
+  --orange:#d9670b;--orangeSoft:#fff0e1;
+  --blue:#2563eb;--blueSoft:#e6eefc;
+  --pink:#c0287a;--pinkSoft:#fde8f3;
+  --grey:#8a879c;--greySoft:#efeef4;
+  --r:18px;--sh:0 6px 22px rgba(46,36,110,.07);--fs:15px;
+}
+[data-theme=dark]{
+  --bg:#12111b;--card:#1b1a28;--card2:#22202f;--ink:#ebe9f5;--muted:#9c98b3;--line:#2e2c40;
+  --pri:#a499ff;--pri2:#7c6cf0;--priSoft:#2a2550;
+  --gold:#f3c14f;--goldSoft:#3a2f14;--green:#4ade80;--greenSoft:#153222;
+  --red:#ff8a7a;--redSoft:#3d1c1a;--orange:#ffab5e;--orangeSoft:#3b2614;
+  --blue:#7aa7ff;--blueSoft:#18264a;--pink:#ff8cc6;--pinkSoft:#3a1a2d;--grey:#a19eb4;--greySoft:#262435;
+  --sh:0 6px 22px rgba(0,0,0,.35);
+}
+[data-fs=l]{--fs:16.5px}[data-fs=xl]{--fs:18px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;font-size:var(--fs);line-height:1.6}
+body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font-family:inherit;font-size:var(--fs)}
+.hidden{display:none!important}
+.top{background:linear-gradient(125deg,#3a2ea3,#5443d1 50%,#8a5cf0);color:#fff;padding:calc(16px + env(safe-area-inset-top)) 18px 56px;position:relative;overflow:hidden}
+.top:before{content:"";position:absolute;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.07);left:-80px;top:-120px}
+.top:after{content:"";position:absolute;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.06);right:30%;bottom:-110px}
+[data-theme=dark] .top{background:linear-gradient(125deg,#221b63,#3a2ea3 55%,#5b3db8)}
+.top .row{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1100px;margin:auto;position:relative;z-index:1}
+.brand{display:flex;gap:12px;align-items:center;min-width:0}
+.logo{width:48px;height:48px;border-radius:15px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:26px;flex:0 0 auto}
+.brand h1{margin:0;font-size:20px;font-weight:700}.brand p{margin:0;opacity:.88;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tops{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.pill{font-size:12px;background:rgba(255,255,255,.18);padding:6px 10px;border-radius:999px;white-space:nowrap;cursor:pointer;border:0;color:#fff}
+.pill.gold{background:rgba(255,214,102,.25)}
+.ibtn{border:0;background:rgba(255,255,255,.18);color:#fff;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:16px}
+nav#tabs{position:sticky;top:0;z-index:20;max-width:1100px;margin:-40px auto 0;padding:0 12px}
+.tabbar{display:flex;gap:4px;overflow-x:auto;background:var(--card);border-radius:18px;padding:6px;box-shadow:var(--sh);scrollbar-width:none}
+.tabbar::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;border:0;background:transparent;padding:9px 13px;border-radius:13px;color:var(--muted);font-weight:600;cursor:pointer;display:flex;gap:6px;align-items:center;position:relative}
+.tab.on{background:var(--priSoft);color:var(--pri)}
+.tab .bd{background:var(--red);color:#fff;font-size:10.5px;border-radius:999px;padding:0 6px;line-height:17px;min-width:17px;text-align:center}
+main{max-width:1100px;margin:auto;padding:14px 12px}
+h2.sec{font-size:17px;margin:22px 4px 10px;display:flex;align-items:center;gap:8px;justify-content:space-between}
+h2.sec .r{font-size:13px;font-weight:500}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:16px;margin-bottom:12px}
+.grid{display:grid;gap:12px}.g2{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}.g3{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+.kpi{background:var(--card);border-radius:var(--r);padding:10px 12px;box-shadow:var(--sh);border-top:4px solid var(--c);cursor:pointer;transition:.15s}
+.kpi:active{transform:scale(.97)}
+.kpi .i{font-size:17px}.kpi .l{color:var(--muted);font-size:12px;line-height:1.3}.kpi .v{font-size:22px;font-weight:700;color:var(--c);line-height:1.2}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;background:var(--s,var(--greySoft));color:var(--c,var(--muted));white-space:nowrap}
+.btn{border:0;border-radius:13px;padding:10px 15px;font-weight:600;cursor:pointer;background:var(--pri);color:#fff;display:inline-flex;gap:6px;align-items:center;justify-content:center;text-decoration:none;font-size:14px;transition:.12s}
+.btn:active{transform:scale(.97)}
+[data-theme=dark] .btn{color:#14102e}
+.btn.sec2{background:var(--priSoft);color:var(--pri)}
+.btn.ghost{background:var(--greySoft);color:var(--ink)}
+.btn.warn{background:var(--redSoft);color:var(--red)}
+.btn.ok{background:var(--greenSoft);color:var(--green)}
+.btn.gold{background:var(--goldSoft);color:var(--gold)}
+.btn.wa{background:#e3f6e8;color:#128c4a}
+.btn.sm{padding:6px 11px;font-size:13px;border-radius:10px}
+.btn.big{padding:14px 18px;font-size:16px;border-radius:16px}
+.btn:disabled{opacity:.5}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.muted{color:var(--muted)}.small{font-size:13px}.num{direction:ltr;unicode-bidi:embed}
+.divider{height:1px;background:var(--line);margin:12px 0}
+select,input,textarea{border:1.5px solid var(--line);border-radius:12px;padding:9px 11px;background:var(--card);color:var(--ink);width:100%;outline:none}
+select:focus,input:focus,textarea:focus{border-color:var(--pri2);box-shadow:0 0 0 3px var(--priSoft)}
+textarea{resize:vertical;min-height:80px;line-height:1.7}
+input[type=checkbox]{width:auto}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.filters select,.filters input{width:auto;flex:1 1 140px}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);font-weight:500}
+.form .full{grid-column:1/-1}
+.fsec{grid-column:1/-1;font-weight:700;color:var(--pri);margin-top:8px;font-size:15px}
+.hint{font-size:12px;color:var(--muted)}
+.seg{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:0 0 auto;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:7px 12px;font-weight:600;cursor:pointer;font-size:13px}
+.seg button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+[data-theme=dark] .seg button.on{color:#14102e}
+.empty{text-align:center;color:var(--muted);padding:26px 10px}
+.empty .e{font-size:42px}
+/* البطل والعد التنازلي */
+.hero{background:linear-gradient(135deg,#4a3bc9,#7b5cf0);color:#fff;border-radius:24px;padding:18px;box-shadow:0 14px 34px rgba(84,67,209,.33);position:relative;overflow:hidden;cursor:pointer}
+.hero.late{background:linear-gradient(135deg,#c2352b,#ec6b3c)}
+.hero.today{background:linear-gradient(135deg,#d0650a,#f2a33a)}
+.hero:after{content:"";position:absolute;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.08);left:-60px;bottom:-90px}
+.hero .lb{font-size:13px;opacity:.9}.hero h3{margin:2px 0 4px;font-size:19px;line-height:1.4}
+.hero .who{font-size:13px;opacity:.92}
+.cdn{display:flex;gap:8px;margin-top:14px;direction:rtl}
+.cdn div{flex:1;background:rgba(255,255,255,.16);border-radius:15px;padding:8px 4px;text-align:center;backdrop-filter:blur(4px)}
+.cdn b{display:block;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+.cdn small{font-size:11.5px;opacity:.9}
+.hero .acts{display:flex;gap:8px;margin-top:12px;position:relative;z-index:1;flex-wrap:wrap}
+.hero .acts button{border:0;background:rgba(255,255,255,.22);color:#fff;border-radius:12px;padding:8px 12px;font-weight:600;cursor:pointer;font-size:13px}
+.lateBar{display:flex;align-items:center;gap:10px;background:var(--redSoft);color:var(--red);border-radius:16px;padding:12px 14px;margin-bottom:12px;font-weight:600;cursor:pointer}
+.lateBar .n{font-size:24px;font-weight:700}
+.duo{display:grid;grid-template-columns:1.6fr 1fr;gap:12px;margin-top:12px}
+@media(max-width:700px){.duo{grid-template-columns:1fr}}
+.ringw{display:flex;gap:14px;align-items:center}
+.ring{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c,var(--pri)) calc(var(--p)*1%),var(--greySoft) 0);flex:0 0 auto}
+.ring div{width:72px;height:72px;border-radius:50%;background:var(--card);display:grid;place-items:center;text-align:center;line-height:1.1}
+.ring b{font-size:20px}.ring small{font-size:11px;color:var(--muted)}
+.lvl{height:10px;border-radius:6px;background:var(--greySoft);overflow:hidden;margin-top:6px}.lvl i{display:block;height:100%;background:linear-gradient(90deg,#f6c445,#e0920f);border-radius:6px}
+.coach{display:flex;gap:12px;align-items:flex-start;background:linear-gradient(135deg,var(--priSoft),var(--card));border:1.5px solid var(--line)}
+.coach .av{font-size:30px;width:52px;height:52px;border-radius:16px;background:var(--card);display:grid;place-items:center;box-shadow:var(--sh);flex:0 0 auto}
+/* صف المهمة */
+.trow{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;background:var(--card);border-radius:16px;padding:11px 12px;box-shadow:var(--sh);margin-bottom:9px;border-right:5px solid var(--c);transition:.2s;position:relative}
+.trow .ck{width:32px;height:32px;border-radius:50%;border:2.5px solid var(--c);background:transparent;cursor:pointer;display:grid;place-items:center;font-size:16px;color:#fff;transition:.15s}
+.trow .ck:hover{background:var(--s)}
+.trow.done .ck{background:var(--green);border-color:var(--green)}
+.trow.done .tt{text-decoration:line-through;color:var(--muted)}
+.trow .mid{min-width:0;cursor:pointer}
+.trow .tt{font-weight:600;line-height:1.45;word-break:break-word;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.trow .meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px;align-items:center;font-size:12px;color:var(--muted)}
+.trow .cdb{text-align:center;min-width:62px;cursor:pointer;background:var(--s);border-radius:13px;padding:6px 4px}
+.trow .cdb b{display:block;font-size:22px;line-height:1.1;color:var(--c);font-variant-numeric:tabular-nums}
+.trow .cdb small{font-size:10.5px;color:var(--c);font-weight:600}
+.trow.gone{opacity:0;transform:translateX(-40px)}
+.sbar{height:5px;border-radius:4px;background:var(--greySoft);overflow:hidden;margin-top:6px;max-width:220px}.sbar i{display:block;height:100%;background:var(--green)}
+.s-late{--c:var(--red);--s:var(--redSoft)}
+.s-today{--c:var(--orange);--s:var(--orangeSoft)}
+.s-soon{--c:var(--gold);--s:var(--goldSoft)}
+.s-ok{--c:var(--pri);--s:var(--priSoft)}
+.s-wait{--c:var(--pink);--s:var(--pinkSoft)}
+.s-done,.s-cancel{--c:var(--green);--s:var(--greenSoft)}
+.s-cancel{--c:var(--grey);--s:var(--greySoft)}
+.grp{display:flex;align-items:center;gap:8px;margin:16px 4px 8px;font-weight:700;font-size:15px}
+.grp .ic{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--s,var(--priSoft))}
+.grp .n{font-size:12px;color:var(--muted);font-weight:500}
+.mav{width:20px;height:20px;border-radius:7px;display:inline-grid;place-items:center;font-size:10px;color:#fff;font-weight:700;overflow:hidden;vertical-align:middle}
+.mav img{width:100%;height:100%;object-fit:cover}
+/* الأشخاص */
+.pc{background:var(--card);border-radius:20px;box-shadow:var(--sh);padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:10px;transition:.15s;border:1.5px solid transparent}
+.pc:hover{border-color:var(--line)}
+.pc .hd{display:flex;gap:12px;align-items:center}
+.pav{width:52px;height:52px;border-radius:17px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:20px;overflow:hidden;flex:0 0 auto}
+.pav img{width:100%;height:100%;object-fit:cover}
+.pc .nm{font-weight:700;font-size:16.5px}.pc .sb{font-size:12.5px;color:var(--muted)}
+.pc .cnt{display:flex;gap:6px;flex-wrap:wrap}
+.ph{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.ph .pav{width:66px;height:66px;font-size:26px;border-radius:21px}
+.paste{border:2px dashed var(--pri2);background:var(--priSoft);border-radius:20px;padding:12px}
+.paste textarea{background:var(--card);border-color:transparent;min-height:96px}
+.prev{background:var(--card);border-radius:14px;padding:10px;margin-bottom:8px;border-right:4px solid var(--c,var(--pri));display:grid;gap:8px}
+.prev .r1{display:flex;gap:6px;align-items:flex-start}
+.prev .r2{display:grid;grid-template-columns:1.3fr 1fr auto;gap:6px}
+.prev select,.prev input{padding:7px 8px;font-size:13.5px}
+.mini{border:0;background:var(--greySoft);color:var(--ink);width:34px;height:34px;border-radius:10px;cursor:pointer;flex:0 0 auto;font-size:15px}
+.pr{display:flex;gap:4px}.pr button{border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:6px 8px;cursor:pointer;font-size:13px;color:var(--ink)}
+.pr button.on{background:var(--orangeSoft);border-color:var(--orange);color:var(--orange)}
+/* الخطوات */
+.step{display:flex;gap:10px;align-items:center;padding:8px 10px;background:var(--card);border-radius:12px;margin-bottom:6px;border:1.5px solid var(--line)}
+.step.nx{border-color:var(--pri2);background:var(--priSoft)}
+.step input[type=checkbox]{width:22px;height:22px;accent-color:var(--green);flex:0 0 auto}
+.step span{flex:1;word-break:break-word}.step.dn span{text-decoration:line-through;color:var(--muted)}
+/* الملاحظات */
+.notes{columns:2 230px;column-gap:12px}
+.nc{break-inside:avoid;background:var(--nc,#fff);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:var(--sh);cursor:pointer;border:1px solid rgba(0,0,0,.04);color:#25223b}
+[data-theme=dark] .nc{background:color-mix(in srgb,var(--nc) 16%,var(--card));color:var(--ink);border-color:var(--line)}
+.nc h4{margin:0 0 4px;font-size:15.5px}.nc p{margin:0;white-space:pre-wrap;word-break:break-word;font-size:14px;max-height:9.5em;overflow:hidden}
+.nc img{width:100%;border-radius:12px;margin-top:8px;max-height:180px;object-fit:cover}
+.nc .ft{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;font-size:12px;opacity:.8}
+.cols{display:flex;gap:8px;flex-wrap:wrap}.cols button{width:32px;height:32px;border-radius:50%;border:2px solid var(--line);cursor:pointer}
+.cols button.on{border-color:var(--pri);box-shadow:0 0 0 3px var(--priSoft)}
+.att{display:flex;gap:8px;flex-wrap:wrap}
+.att .a{position:relative;width:84px;height:84px;border-radius:14px;overflow:hidden;background:var(--card2);border:1px solid var(--line);display:grid;place-items:center;cursor:pointer;font-size:28px}
+.att .a img{width:100%;height:100%;object-fit:cover}
+.att .a .del{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:12px;cursor:pointer}
+.att .a small{position:absolute;bottom:3px;font-size:10px;color:var(--muted)}
+.rec{display:flex;align-items:center;gap:10px;background:var(--redSoft);color:var(--red);padding:10px 12px;border-radius:14px;font-weight:600}
+.rec .dot{width:12px;height:12px;border-radius:50%;background:var(--red);animation:bl 1s infinite}
+@keyframes bl{50%{opacity:.25}}
+.mic.on{background:var(--red)!important;color:#fff!important;animation:bl 1.2s infinite}
+/* الإنجازات */
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.bdg{background:var(--card);border-radius:16px;padding:12px;text-align:center;box-shadow:var(--sh)}
+.bdg .e{font-size:32px}.bdg b{display:block;font-size:13px}.bdg small{font-size:11px;color:var(--muted)}
+.bdg.lock{opacity:.4;filter:grayscale(1)}
+.flame{font-size:34px}
+/* المودال */
+.modal{position:fixed;inset:0;background:rgba(18,14,40,.5);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:740px;max-height:93vh;overflow:auto;border-radius:24px 24px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom));animation:up .22s ease}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+@media(min-width:760px){.modal{align-items:center}.sheet{border-radius:24px}}
+.sheet h3{margin:0 0 12px;font-size:18px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.x{border:0;background:var(--greySoft);color:var(--ink);width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer;flex:0 0 auto}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;cursor:pointer;text-align:right;color:var(--ink);font-weight:600;width:100%}
+.opt:hover{border-color:var(--pri2)}.opt .e{font-size:24px}.opt small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
+#toast{position:fixed;bottom:calc(92px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(220px);background:#25223b;color:#fff;padding:11px 16px;border-radius:15px;z-index:80;transition:.25s;font-size:14px;max-width:92vw;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+#toast.on{transform:translateX(-50%) translateY(0)}
+#toast button{border:0;background:#f6c445;color:#25223b;border-radius:10px;padding:6px 12px;font-weight:700;cursor:pointer;font-family:inherit}
+/* الأزرار العائمة */
+.fab{position:fixed;left:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:40;display:flex;gap:10px}
+.fab button{border:0;border-radius:19px;height:58px;padding:0 18px;font-weight:700;font-size:15px;cursor:pointer;box-shadow:0 12px 28px rgba(84,67,209,.38);display:flex;gap:8px;align-items:center}
+.fab .main{background:linear-gradient(135deg,#5443d1,#8a5cf0);color:#fff}
+.fab .plus{background:var(--card);color:var(--pri);width:58px;padding:0;justify-content:center;font-size:28px}
+/* التركيز */
+.focus{text-align:center}
+.fring{width:230px;height:230px;border-radius:50%;margin:10px auto;display:grid;place-items:center;background:conic-gradient(var(--pri) calc(var(--p)*1%),var(--greySoft) 0)}
+.fring div{width:196px;height:196px;border-radius:50%;background:var(--bg);display:grid;place-items:center}
+.fring b{font-size:46px;font-variant-numeric:tabular-nums;direction:ltr}
+/* التقارير */
+.rcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.rc{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px;cursor:pointer;text-align:right;color:var(--ink)}
+.rc.on{border-color:var(--pri);background:var(--priSoft)}
+.rc .e{font-size:22px}.rc b{display:block;font-size:14px}.rc small{font-size:11.5px;color:var(--muted)}
+.rep{background:#fff;color:#1d1b2e;border-radius:20px;padding:22px;box-shadow:var(--sh)}
+[data-theme=dark] .rep{background:var(--card);color:var(--ink)}
+.rep .rh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:3px solid #5443d1;padding-bottom:12px;margin-bottom:14px}
+.rep .rh h2{margin:0;font-size:21px;color:#5443d1}.rep .rh p{margin:2px 0 0;font-size:12.5px;color:#78748f}
+.rep h4{margin:18px 0 8px;font-size:15px;color:#5443d1}
+.rk{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+.rk div{border:1px solid #e8e4f3;border-radius:12px;padding:9px 10px;background:#faf9fe}
+[data-theme=dark] .rk div{background:var(--card2);border-color:var(--line)}
+.rk b{display:block;font-size:19px}.rk small{font-size:11.5px;color:#78748f}
+table{width:100%;border-collapse:collapse;font-size:12.8px}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+th{color:var(--muted);font-weight:600;background:var(--card2)}
+.tbl{overflow-x:auto;border-radius:12px;border:1px solid var(--line)}
+tfoot td{font-weight:700;background:var(--card2)}
+.hbars{display:flex;flex-direction:column;gap:7px}
+.hb{display:grid;grid-template-columns:120px 1fr 70px;gap:8px;align-items:center;font-size:12.5px}
+.hb .tr{height:12px;border-radius:6px;background:var(--greySoft);overflow:hidden}.hb .tr i{display:block;height:100%;background:linear-gradient(90deg,var(--pri2),var(--pri));border-radius:6px}
+.hb .tr i.red{background:linear-gradient(90deg,#fb923c,#d03b2f)}.hb .tr i.green{background:linear-gradient(90deg,#4ade80,#15803d)}
+.vbars{display:flex;gap:5px;align-items:flex-end;height:140px;padding-top:10px}
+.vb{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;height:100%;justify-content:flex-end;font-size:10px;color:var(--muted);min-width:0}
+.vb i{width:100%;max-width:30px;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,var(--pri2),var(--pri));min-height:2px}
+.vb i.today{background:linear-gradient(180deg,#f6c445,#e0920f)}
+.vb b{font-size:10px;color:var(--ink)}
+.sign{display:flex;justify-content:space-between;margin-top:26px;font-size:12px;color:#78748f}
+/* الدخول */
+#login{position:fixed;inset:0;z-index:100;background:linear-gradient(150deg,#3a2ea3,#6d4fe0 55%,#f5f3fb);display:flex;align-items:center;justify-content:center;padding:20px}
+.lbox{background:#fff;color:#25223b;border-radius:26px;padding:26px;width:100%;max-width:380px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.25)}
+.lbox .logo{margin:0 auto 8px;background:#eeebfd;width:64px;height:64px;font-size:34px;border-radius:20px}
+.lbox h2{margin:4px 0}.lbox p{color:#78748f;margin:0 0 14px;font-size:14px}
+.lbox input{margin-bottom:10px;background:#fff;color:#25223b}.lbox .btn{width:100%;padding:12px}
+.lerr{color:#d03b2f;font-size:13px;min-height:18px;margin-bottom:6px}
+/* احتفال */
+.cf{position:fixed;top:40%;left:50%;width:9px;height:14px;z-index:90;pointer-events:none;border-radius:2px;animation:cf 1.3s ease-out forwards}
+@keyframes cf{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+.pop{position:fixed;top:34%;left:50%;transform:translateX(-50%);z-index:91;font-size:30px;font-weight:700;color:#e0920f;text-shadow:0 2px 10px rgba(0,0,0,.15);pointer-events:none;animation:pop 1.3s ease-out forwards}
+@keyframes pop{0%{transform:translate(-50%,10px) scale(.6);opacity:0}25%{transform:translate(-50%,0) scale(1.1);opacity:1}100%{transform:translate(-50%,-60px) scale(1);opacity:0}}
+@media print{
+  body{background:#fff;padding:0}
+  .top,nav,.fab,#toast,.noprint,.modal{display:none!important}
+  main{padding:0;max-width:none}.rep{box-shadow:none;padding:0;border-radius:0}
+  .tbl{border:0;overflow:visible}tr{break-inside:avoid}h4{break-after:avoid}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="row">
+  <div class="brand"><div class="logo">🧠</div><div style="min-width:0"><h1>ذاكرتي</h1><p id="bSub">الطلبات والمهام والملاحظات</p></div></div>
+  <div class="tops"><button class="pill gold" id="ptsPill" onclick="go('wins')">⭐ 0</button><span class="pill" id="sync">⏳</span><button class="ibtn" onclick="toggleTheme()" title="الوضع الليلي">🌓</button><button class="ibtn" onclick="logout()" title="خروج">⎋</button></div>
+</div></header>
+<nav id="tabs"><div class="tabbar" id="tabbar"></div></nav>
+<main id="main"><div class="empty">جاري تحميل البيانات...</div></main>
+<div class="fab noprint" id="fab"><button class="plus" onclick="addMenu()" title="إضافة">＋</button><button class="main" onclick="openPaste()">📋 الصق طلبات</button></div>
+<input type="file" id="imgCam" accept="image/*" capture="environment" hidden>
+<input type="file" id="imgGal" accept="image/*" multiple hidden>
+<input type="file" id="restoreFile" accept=".json,application/json" hidden>
+<div id="modal" class="modal hidden" onclick="if(event.target===this)closeModal()"><div class="sheet" id="sheet"></div></div>
+<div id="toast"></div>
+
+<div id="login"><div class="lbox"><div class="logo">🧠</div><h2>ذاكرتي</h2><p>سجّل دخولك بإيميلك وكلمة المرور</p>
+<form id="lform"><input id="lemail" type="email" autocomplete="username" placeholder="الإيميل" dir="ltr" required>
+<input id="lpass" type="password" autocomplete="current-password" placeholder="كلمة المرور" dir="ltr" required>
+<div class="lerr" id="lerr"></div><button class="btn" type="submit" id="lbtn">دخول</button></form>
+<p style="margin:14px 0 0"><a href="#" id="lreset" style="color:#5443d1;font-size:13px">نسيت كلمة المرور؟</a></p></div></div>
+<script>
+/* ================= الأنواع الافتراضية (قابلة للتعديل من الإعدادات) ================= */
+const BASE_TYPES={
+  buy:{l:'شراء ومشتريات',ic:'🛒',c:'#0e9bd8',kw:['اشتر','اشتري','شراء','جيب','جب لي','جيب لي','احضر','أحضر','اطلب لي','مقاضي','أغراض','اغراض','غرض']},
+  pay:{l:'فلوس ومدفوعات',ic:'💳',c:'#16a34a',kw:['حول','حوّل','تحويل','سدد','سداد','ادفع','دفع','فاتورة','فلوس','مبلغ','ريال','قسط','سلفة','رسوم']},
+  call:{l:'اتصال ومتابعة',ic:'📞',c:'#8b5cf6',kw:['كلم','اتصل','تواصل','راسل','رسالة','واتس','ذكّر','ذكر','بلغ','بلّغ','قل له','قول له','رد على','تابع','اسأل']},
+  docs:{l:'أوراق ومعاملات',ic:'📄',c:'#e09310',kw:['معاملة','ورق','أوراق','اوراق','توقيع','وقع','طباعة','اطبع','نسخة','ملف','ايميل','إيميل','ارسل','أرسل','خطاب','شهادة','تجديد','أبشر','ابشر','منصة','نموذج','تقرير']},
+  appt:{l:'مواعيد ومشاوير',ic:'📅',c:'#db2777',kw:['موعد','زيارة','زور','مستشفى','عيادة','مشوار','وصل','وصّل','روح','اجتماع','مقابلة','حجز','احجز']},
+  fix:{l:'صيانة وإصلاح',ic:'🔧',c:'#dc2626',kw:['صلح','صلّح','صيانة','تصليح','خربان','عطل','فني','سباك','كهربائي','مكيف','تسريب','ركّب','ركب']},
+  work:{l:'شغل ودوام',ic:'💼',c:'#2563eb',kw:['sap','dilip','عقد','مقاول','invoice','اعتماد','مراجعة','review','approve','الدوام','القسم','المدير','الموظف','اجتماع عمل']},
+  farm:{l:'المزرعة والحلال',ic:'🐑',c:'#65a30d',kw:['غنم','الغنم','ماعز','علف','شعير','برسيم','الحلال','مزرعة','العزبة','بيطري','تطعيم','نعيمي']},
+  home:{l:'البيت والعائلة',ic:'🏠',c:'#0d9488',kw:['البيت','العيال','المدرسة','مدرسة','الأهل','الاهل','الأولاد']},
+  other:{l:'أخرى',ic:'📌',c:'#64748b',kw:[]}
+};
+const STEP_TPL={
+  buy:['حدد المطلوب بالضبط (النوع والكمية)','اختر المحل أو اطلب أونلاين','اشترِ وادفع','سلّم الغرض وبلّغ صاحب الطلب'],
+  pay:['تأكد من المبلغ والمستفيد','حوّل أو سدد','احفظ الإيصال','بلّغ صاحب الطلب'],
+  call:['جهز وش بتقول في نقطتين','اتصل أو أرسل رسالة','سجّل الرد هنا','حدد الخطوة الجاية إن وجدت'],
+  docs:['اجمع الأوراق المطلوبة','عبّي النموذج أو جهز الملف','قدّم أو أرسل','تابع النتيجة'],
+  appt:['حدد الوقت المناسب','احجز أو أكد الموعد','حط تذكير قبلها','روح وخلّص'],
+  fix:['حدد المشكلة وصوّرها','كلم فني أو جيب القطعة','نفذ الإصلاح','تأكد إنه اشتغل'],
+  _:['حدد أول خطوة صغيرة (5 دقايق)','خلّص الجزء الأساسي','راجع وتأكد','بلّغ صاحب الطلب إنه انتهى']
+};
+const PRI={3:{l:'عاجل',ic:'🔥'},2:{l:'عادي',ic:''},1:{l:'غير مستعجل',ic:'🐢'}};
+const REPEAT={'':'بدون تكرار',d:'يومي',w:'أسبوعي',m:'شهري',y:'سنوي'};
+const NCOL=['#ffffff','#fff3bf','#ffe0d4','#ddf4d5','#d6eaff','#ece0ff','#ffdcee','#e9e8ef'];
+const PAL=['#5443d1','#0e9bd8','#16a34a','#db2777','#e09310','#0d9488','#dc2626','#7c3aed','#2563eb','#65a30d'];
+const COLS=['people','tasks','notes','settings'];
+const TABS=[['home','اليوم','🏠'],['people','الطلبات','👥'],['tasks','كل المهام','✅'],['notes','الملاحظات','📝'],['wins','إنجازاتي','🏆'],['rep','التقارير','📊'],['set','الإعدادات','⚙️']];
+const MOTIV=['ابدأ بأصغر خطوة، الباقي يجي ورا بعض 💪','مهمة وحدة الحين أحسن من عشر بكرة','عشر دقايق تركيز تخلص اللي أجّلته أسبوع','كل مهمة تخلصها تريح بالك وتكسبك نقاط ⭐','المتأخر ما ينحل بالتفكير، ينحل بأول حركة','قسّمها لين تصير سهلة، وبعدها ابدأ','أنت قدها، خلنا نشيل واحدة من القائمة الحين'];
+
+/* ================= الحالة ================= */
+const S={people:{},tasks:{},notes:{},settings:{}};
+let base=null,fbUser=null,unsubs=[],tab='home',loaded=false,PERSON=null,AIK=null;
+let F={st:'open',sort:'near',type:'all',pp:'all',q:''},PF={sort:'type',showDone:false},NF={q:'',tag:''};
+let repType='summary',repDays=30,repPerson='',repFrom='',repTo='';
+let pasteState=null,editT=null,editN=null,focusT=null,rec=null,lastUndo=null;
+const BLOB={};
+
+/* ================= أدوات ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r2=n=>Math.round((+n||0)*100)/100;
+const nf=n=>r2(n).toLocaleString('en-US',{maximumFractionDigits:2});
+const money=n=>nf(n)+' ر.س';
+const pd=s=>{if(!s)return null;const[y,m,d]=String(s).slice(0,10).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>iso(new Date());
+const addDays=(d,n)=>{const r=new Date(d);r.setDate(r.getDate()+n);return r};
+const addMonths=(d,n)=>{const r=new Date(d.getFullYear(),d.getMonth()+n,1);const last=new Date(r.getFullYear(),r.getMonth()+1,0).getDate();r.setDate(Math.min(d.getDate(),last));return r};
+const plus=n=>iso(addDays(new Date(),n));
+const fd=s=>{if(!s)return '-';const d=pd(s);return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()};
+const DAYN=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const fdl=s=>s?DAYN[pd(s).getDay()]+' '+fd(s):'-';
+const dBetween=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const sum=(a,f=x=>x)=>a.reduce((s,x)=>s+(+f(x)||0),0);
+const clean=o=>{const r={...o};delete r._id;return r};
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const v=id=>{const e=document.getElementById(id);return e?e.value.trim():''};
+const toEn=s=>String(s??'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+const norm=s=>toEn(s).toLowerCase().replace(/[إأآا]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[ًٌٍَُِّْـ]/g,'');
+const dayWord=n=>{n=Math.abs(n);return n===1?'يوم':n===2?'يومين':n<=10?'أيام':'يوم'};
+const dtx=n=>{n=Math.abs(n);return n===1?'يوم واحد':n===2?'يومين':n+' '+dayWord(n)};
+const tsDate=ms=>ms?iso(new Date(ms)):'';
+function toast(m,undo){const t=$('#toast');t.innerHTML=`<span>${m}</span>`+(undo?'<button id="undoB">تراجع ↩︎</button>':'');t.classList.add('on');clearTimeout(t._h);
+  if(undo)$('#undoB').onclick=()=>{t.classList.remove('on');undo()};t._h=setTimeout(()=>t.classList.remove('on'),undo?6500:2800)}
+const ST=()=>S.settings.main||{};
+const ownerName=()=>ST().ownerName||'محمد نبي الهاجري';
+const HF=(()=>{try{return new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric',year:'numeric'})}catch(e){return null}})();
+function g2hParts(d){if(!HF)return null;const p={};HF.formatToParts(d).forEach(x=>{if(x.type==='year')p.y=parseInt(x.value);if(x.type==='month')p.m=parseInt(x.value);if(x.type==='day')p.d=parseInt(x.value)});return p}
+const hijS=s=>{const p=s&&g2hParts(pd(s));return p?`${p.d}/${p.m}/${p.y}هـ`:''};
+function h2g(y,m,d){y=+y;m=+m;d=+d;if(!HF||!y||!m||!d)return null;
+  const approx=new Date(622,6,16);approx.setDate(approx.getDate()+Math.round((y-1)*354.367+(m-1)*29.5306+d-1));
+  for(let k=-25;k<=25;k++){const t=addDays(approx,k);const p=g2hParts(t);if(p.y===y&&p.m===m&&p.d===d)return iso(t)}
+  if(d===30)return h2g(y,m,29);return null}
+
+/* ================= الأنواع ================= */
+function TYPES(){const o=ST().types||{};const r={};
+  Object.keys(BASE_TYPES).forEach(k=>{if(!(o[k]&&o[k].hidden))r[k]={...BASE_TYPES[k],...(o[k]||{})}});
+  Object.keys(o).forEach(k=>{if(!BASE_TYPES[k]&&!o[k].hidden&&o[k].l)r[k]={kw:[],c:'#64748b',ic:'📌',...o[k]}});
+  if(!r.other)r.other=BASE_TYPES.other;return r}
+const TY=k=>TYPES()[k]||TYPES().other;
+const tyStyle=k=>{const c=TY(k).c;return `--c:${c};--s:${c}22`};
+
+/* ================= قاعدة البيانات ================= */
+function ref(path){const[c,id]=path.split('/');return base.collection(c).doc(id)}
+async function dbSet(path,data){if(!base){toast('سجّل الدخول أولاً');throw new Error('nodb')}
+  const [c,id]=path.split('/');if(S[c])S[c][id]={...JSON.parse(JSON.stringify(data)),_id:id};
+  try{await ref(path).set(JSON.parse(JSON.stringify(data)))}catch(e){toast('تعذر الحفظ: '+(e.code||e.message||'خطأ'));throw e}}
+async function dbDel(path){if(!base)return;const [c,id]=path.split('/');if(S[c])delete S[c][id];try{await ref(path).delete()}catch(e){toast('تعذر الحذف')}}
+const saveT=t=>dbSet('tasks/'+t._id,clean(t));
+// تخزين الصور والصوت مقسّم (حد المستند في Firestore 1MB)
+async function blobPut(data){const id=uid('b');const CH=700000;const n=Math.ceil(data.length/CH);
+  for(let i=0;i<n;i++)await base.collection('blobs').doc(id+'_'+i).set({d:data.slice(i*CH,(i+1)*CH)});
+  await base.collection('blobs').doc(id).set({n,at:Date.now()});BLOB[id]=data;return id}
+async function blobGet(id){if(BLOB[id])return BLOB[id];try{const m=await base.collection('blobs').doc(id).get();if(!m.exists)return '';const n=m.data().n||0;let s='';
+  for(let i=0;i<n;i++){const p=await base.collection('blobs').doc(id+'_'+i).get();s+=p.exists?p.data().d:''}BLOB[id]=s;return s}catch(e){return ''}}
+async function blobDel(id){try{const m=await base.collection('blobs').doc(id).get();const n=m.exists?m.data().n:0;for(let i=0;i<n;i++)await base.collection('blobs').doc(id+'_'+i).delete();await base.collection('blobs').doc(id).delete()}catch(e){}delete BLOB[id]}
+
+let rq=0;function schedule_render(){cancelAnimationFrame(rq);rq=requestAnimationFrame(render)}
+
+/* ================= منطق المهام ================= */
+const isOpen=t=>t.status==='open'||t.status==='waiting';
+const allT=()=>Object.values(S.tasks);
+const openT=()=>allT().filter(isOpen);
+const daysTo=t=>t.due?dBetween(today(),t.due):null;
+function stOf(t){if(t.status==='done')return 'done';if(t.status==='cancel')return 'cancel';if(t.status==='waiting')return 'wait';
+  const d=daysTo(t);if(d==null)return 'ok';if(d<0)return 'late';if(d===0)return 'today';if(d<=2)return 'soon';return 'ok'}
+const lateDays=t=>{if(!isOpen(t)){if(t.status==='done'&&t.due&&t.doneAt){const x=dBetween(t.due,tsDate(t.doneAt));return x>0?x:0}return 0}const d=daysTo(t);return d!=null&&d<0?-d:0};
+const ageDays=t=>dBetween(tsDate(t.createdAt||Date.now()),isOpen(t)?today():tsDate(t.doneAt||Date.now()));
+function dueMs(t){if(!t.due)return null;const d=pd(t.due);if(t.time){const[h,m]=t.time.split(':').map(Number);d.setHours(h||0,m||0,0,0)}else d.setHours(23,59,59,0);return d.getTime()}
+function cdBox(t){const st=stOf(t);if(t.status==='done')return{n:'✓',u:fd(tsDate(t.doneAt))};if(t.status==='cancel')return{n:'—',u:'ملغي'};
+  const d=daysTo(t);if(d==null)return{n:'∞',u:'بدون موعد'};
+  if(d<0)return{n:-d,u:dayWord(d)+' تأخير'};
+  if(d===0){if(t.time){const ms=dueMs(t)-Date.now();if(ms<0)return{n:'!',u:'فات الوقت'};const h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4);return{n:h?h+'س':m+'د',u:'باقي اليوم'}}return{n:'اليوم',u:'آخر موعد'}}
+  return{n:d,u:dayWord(d)+' باقي'}}
+function defaultDue(pri){const D=ST().defDays||{};const n=+({3:D.h??1,2:D.n??3,1:D.l??7}[pri||2]);return plus(isNaN(n)?3:n)}
+function personOf(t){return S.people[t.personId]||null}
+const pName=t=>{const p=personOf(t);return p?p.name:(t.personId==='me'||!t.personId?'مهامي':'—')};
+function initials(n){const w=String(n||'?').trim().split(/\s+/);return (w[0]||'?').slice(0,1)+((w[1]||'').slice(0,1)||'')}
+const colorOf=s=>{let h=0;for(const c of String(s||''))h=(h*31+c.charCodeAt(0))>>>0;return PAL[h%PAL.length]};
+function pav(p,cls='pav'){if(!p)return `<div class="${cls}" style="background:var(--pri)">🙋</div>`;
+  return `<div class="${cls}" style="background:${p.color||colorOf(p.name)}">${p.photo?`<img src="${p.photo}" alt="">`:esc(initials(p.name))}</div>`}
+function stepsInfo(t){const s=t.steps||[];return{n:s.length,d:s.filter(x=>x.d).length}}
+function sortTasks(a,mode){const key={
+  near:t=>(t.status==='done'?2e9-(t.doneAt||0)/1e4:0)+(t.due?dueMs(t)/1e5:9e8)-(t.pri||2),
+  type:t=>Object.keys(TYPES()).indexOf(t.type)*1e9+(t.due?dueMs(t)/1e5:9e8),
+  person:t=>pName(t),
+  pri:t=>-(t.pri||2)*1e10+(t.due?dueMs(t)/1e5:9e8),
+  late:t=>-lateDays(t)*1e6+(t.due?dueMs(t)/1e5:9e8),
+  old:t=>t.createdAt||0,new:t=>-(t.createdAt||0)}[mode]||(t=>0);
+  return a.slice().sort((x,y)=>{const p=key(x),q=key(y);return typeof p==='string'?p.localeCompare(q,'ar')||((x.due?dueMs(x):9e15)-(y.due?dueMs(y):9e15)):p-q})}
+function taskRow(t,o={}){const st=stOf(t),cb=cdBox(t),si=stepsInfo(t),ty=TY(t.type),p=personOf(t);
+  const nx=(t.steps||[]).find(s=>!s.d);
+  const meta=[!o.noPerson?`<span>${p?pav(p,'mav'):'🙋'} ${esc(pName(t))}</span>`:'',
+    `<span class="chip" style="${tyStyle(t.type)}">${ty.ic} ${esc(ty.l)}</span>`,
+    t.pri==3?'<span class="chip" style="--c:var(--red);--s:var(--redSoft)">🔥 عاجل</span>':'',
+    t.status==='waiting'?`<span class="chip s-wait">⏳ بانتظار ${esc(t.waitFor||'')}</span>`:'',
+    t.due&&isOpen(t)?`<span>📅 ${fdl(t.due)}${t.time?' '+t.time:''}</span>`:'',
+    t.repeat?`<span>🔁 ${REPEAT[t.repeat]}</span>`:'',
+    (t.atts||[]).some(a=>a.k==='img')?'<span>📷</span>':'',(t.atts||[]).some(a=>a.k==='aud')?'<span>🎙️</span>':'',
+    +t.cost?`<span>💰 ${money(t.cost)}</span>`:'',
+    (t.postponed||0)>1?`<span title="مرات التأجيل">↪︎${t.postponed}</span>`:''].filter(Boolean).join('');
+  return `<div class="trow s-${st} ${t.status==='done'?'done':''}" id="r_${t._id}">
+   <button class="ck" onclick="${isOpen(t)?`completeTask('${t._id}')`:`reopenTask('${t._id}')`}" title="${isOpen(t)?'تم الإنجاز':'إرجاع'}">${t.status==='done'?'✓':''}</button>
+   <div class="mid" onclick="openTask('${t._id}')"><div class="tt">${esc(t.title)}</div><div class="meta">${meta}</div>
+   ${si.n?`<div class="small muted" style="margin-top:4px">🧩 ${si.d}/${si.n}${nx&&isOpen(t)?' · التالي: '+esc(nx.t):''}</div><div class="sbar"><i style="width:${si.d/si.n*100}%"></i></div>`:''}</div>
+   <div class="cdb" onclick="openTask('${t._id}')"><b>${cb.n}</b><small>${cb.u}</small></div></div>`}
+
+/* ================= النقاط والإنجازات ================= */
+function ptsForDone(t){let p=10;if(t.pri==3)p+=5;const ld=lateDays(t);
+  if(t.due&&ld===0)p+=5; // في الوقت
+  if(ld>0)p+=Math.min(ld,10)*2; // حافز إنقاذ المتأخر
+  return p}
+function totalPts(){let p=0;allT().forEach(t=>{if(t.status==='done')p+=+t.pts||0;p+=stepsInfo(t).d*2;p+=Math.floor((+t.focusMin||0)/5)});
+  p+=Object.keys(ST().bonusDays||{}).length*5;return p}
+function levelOf(p){const L=Math.floor(Math.sqrt(p/40))+1;const a=(L-1)**2*40,b=L**2*40;return{L,a,b,pct:Math.round((p-a)/(b-a)*100)}}
+const LVLN=['مبتدئ','منظّم','ملتزم','منجز','محترف','بطل الإنجاز','أسطورة','ما يفوته شي'];
+const doneOn=d=>allT().filter(t=>t.status==='done'&&tsDate(t.doneAt)===d);
+function streak(){let s=0;let d=new Date();if(!doneOn(iso(d)).length)d=addDays(d,-1);while(doneOn(iso(d)).length){s++;d=addDays(d,-1)}return s}
+function bestStreak(){const days=[...new Set(allT().filter(t=>t.status==='done').map(t=>tsDate(t.doneAt)))].sort();let b=0,c=0,prev=null;
+  days.forEach(d=>{c=prev&&dBetween(prev,d)===1?c+1:1;b=Math.max(b,c);prev=d});return b}
+function badges(){const done=allT().filter(t=>t.status==='done');const rescued=done.filter(t=>lateDays(t)>0).length;const splits=allT().filter(t=>(t.steps||[]).length).length;
+  const fm=sum(allT(),t=>t.focusMin);const bs=bestStreak();const ontime=done.filter(t=>t.due&&lateDays(t)===0).length;const notes=Object.keys(S.notes).length;
+  return [['🌱','أول إنجاز','خلّص أول مهمة',done.length>=1],['✋','عشرة','10 مهام منجزة',done.length>=10],['🚀','خمسين','50 مهمة',done.length>=50],['💯','المية','100 مهمة',done.length>=100],['👑','الخمسمية','500 مهمة',done.length>=500],
+   ['🛟','المنقذ','أنجزت 5 متأخرات',rescued>=5],['🦸','سوبر منقذ','أنجزت 25 متأخرة',rescued>=25],['⏱️','دقيق','20 مهمة في وقتها',ontime>=20],
+   ['🔥','3 أيام','إنجاز 3 أيام ورا بعض',bs>=3],['🔥🔥','أسبوع','7 أيام ورا بعض',bs>=7],['☄️','شهر','30 يوم ورا بعض',bs>=30],
+   ['🧩','المقسّم','قسّمت 5 مهام',splits>=5],['🎯','مركّز','ساعتين تركيز',fm>=120],['🧘','الصبور','10 ساعات تركيز',fm>=600],['📝','كاتب','20 ملاحظة',notes>=20],
+   ['🧹','صفر متأخرات','ما عندك ولا متأخرة',loaded&&openT().length>0&&!openT().some(t=>stOf(t)==='late')]]}
+
+/* ================= التحليل الذكي للنص الملصوق ================= */
+const GREET=/^(السلام عليكم.*|وعليكم السلام.*|هلا.*|مرحبا.*|اهلين.*|أهلين.*|شكرا.*|شكراً.*|يعطيك العافية.*|الله يعطيك العافية.*|تمام|ok|okay|اوكي|أوكي|حاضر|ابشر|أبشر|👍|🙏|طيب|صباح الخير.*|مساء الخير.*)$/i;
+const WA=/^\s*\[?\d{1,4}[\/.\-]\d{1,2}[\/.\-]\d{1,4},?\s*\d{1,2}:\d{2}(?::\d{2})?\s*(?:[AaPp]\.?[Mm]\.?|ص|م)?\]?\s*(?:-\s*)?(?:([^:\n]{1,40}):\s*)?/;
+const BUL=/^\s*(?:[-–—•●▪◦·*✓✔☐□▫️➖➤→>]+|\(?\d{1,3}\s*[-.)\/:]|\(?[a-zA-Zأ-ي]\s*[).-])\s*/;
+const MON={'يناير':1,'فبراير':2,'مارس':3,'ابريل':4,'أبريل':4,'مايو':5,'يونيو':6,'يوليو':7,'اغسطس':8,'أغسطس':8,'سبتمبر':9,'اكتوبر':10,'أكتوبر':10,'نوفمبر':11,'ديسمبر':12};
+function nextDow(i){const t=new Date();let d=(i-t.getDay()+7)%7;if(d===0)d=7;return iso(addDays(t,d))}
+function detectDate(s){const t=toEn(s),n=norm(s);let m;
+  if((m=t.match(/(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})/))){const y=+m[1];return y>1300&&y<1600?h2g(y,+m[2],+m[3]):iso(new Date(y,m[2]-1,+m[3]))}
+  if((m=t.match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/))){let y=+m[3];if(y<100)y+=2000;return y>1300&&y<1600?h2g(y,+m[2],+m[1]):iso(new Date(y,m[2]-1,+m[1]))}
+  if((m=t.match(/(?:^|\s)(\d{1,2})[\/](\d{1,2})(?:\s|$)/))){const d=new Date(new Date().getFullYear(),m[2]-1,+m[1]);if(d<addDays(new Date(),-30))d.setFullYear(d.getFullYear()+1);return iso(d)}
+  for(const k in MON){const re=new RegExp('(\\d{1,2})\\s*'+k);if((m=t.match(re))){const d=new Date(new Date().getFullYear(),MON[k]-1,+m[1]);if(d<addDays(new Date(),-30))d.setFullYear(d.getFullYear()+1);return iso(d)}}
+  if(/بعد بكر|بعد غد|بعد باكر/.test(n))return plus(2);
+  if(/(^|\s)(بكره|بكرا|غدا|غدوه|باكر|tomorrow)/.test(n))return plus(1);
+  if(/(^|\s)(اليوم|الحين|الان|حالا|today|asap|فورا)/.test(n))return plus(0);
+  if((m=n.match(/(?:خلال|بعد|في)\s*(\d+)\s*(يوم|ايام|اسبوع|اسابيع|شهر|اشهر|ساع)/))){const k=+m[1];return m[2].startsWith('ساع')?plus(0):plus(k*(m[2].startsWith('اسب')?7:m[2].includes('شهر')?30:1))}
+  if(/(خلال|بعد)\s*(يومين)/.test(n))return plus(2);
+  if(/(خلال|بعد)\s*(اسبوعين)/.test(n))return plus(14);
+  if(/(خلال|بعد)\s*(اسبوع)/.test(n))return plus(7);
+  if(/(خلال|بعد)\s*(شهر)/.test(n))return plus(30);
+  if(/(نهايه|اخر|آخر)\s*(الاسبوع|الاسبوع)/.test(n)){const t2=new Date();return iso(addDays(t2,(4-t2.getDay()+7)%7||7))}
+  if(/(نهايه|اخر)\s*الشهر/.test(n)){const d=new Date();return iso(new Date(d.getFullYear(),d.getMonth()+1,0))}
+  if(/(الاسبوع|الاسبوع)\s*(الجاي|القادم|الياي|الجاي)/.test(n))return nextDow(0);
+  if(/الشهر\s*(الجاي|القادم)/.test(n))return plus(30);
+  const dn=[['الاحد',0],['الاثنين',1],['الثلاثاء',2],['الثلاثا',2],['الاربعاء',3],['الاربعا',3],['الخميس',4],['الجمعه',5],['السبت',6]];
+  for(const[w,i]of dn)if(n.includes(w))return nextDow(i);
+  return ''}
+function detectTime(s){const t=toEn(s);let m=t.match(/(\d{1,2}):(\d{2})\s*(ص|م|am|pm)?/i);let h,mi=0;
+  if(m){h=+m[1];mi=+m[2];if(/م|pm/i.test(m[3]||'')&&h<12)h+=12}
+  else if((m=norm(s).match(/الساعه\s*(\d{1,2})\s*(الصبح|صباحا|ص|الظهر|العصر|المغرب|العشا|مساء|الليل|م)?/))){h=+m[1];if(/العصر|المغرب|العشا|مساء|الليل|م$|الظهر/.test(m[2]||'')&&h<12)h+=12;else if(!m[2]&&h<7)h+=12}
+  else return '';if(h>23||mi>59)return '';return String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0')}
+function detectPri(s){const n=norm(s);if(/عاجل|ضروري|مستعجل|بسرعه|ضرورى|urgent|asap|فورا|حالا|مهم جدا|لا تنسي|لا تنسى|اهم شي/.test(n))return 3;if(/مو مستعجل|مب مستعجل|غير مستعجل|على راحتك|وقت فراغك|اذا فضيت|لاحقا/.test(n))return 1;return 2}
+function detectCost(s){const m=toEn(s).replace(/,/g,'').match(/(\d+(?:\.\d+)?)\s*(?:ريال|ر\.?س|sar|rs)/i);return m?+m[1]:''}
+function detectType(s){const n=norm(s);const TT=TYPES();const L=(ST().learn||{});let best='other',bs=0;
+  Object.entries(TT).forEach(([k,t])=>{let sc=0;(t.kw||[]).forEach(w=>{const nw=norm(w);if(nw&&n.includes(nw))sc+=nw.length>3?2:1.5});
+    Object.entries(L[k]||{}).forEach(([w,c])=>{if(n.includes(w))sc+=Math.min(c,3)*0.8});if(sc>bs){bs=sc;best=k}});return best}
+function parsePaste(raw){let lines=String(raw||'').replace(/\r/g,'').split('\n');let sender='';
+  lines=lines.map(l=>{const m=l.match(WA);if(m&&m[0].trim().length>4){if(m[1]&&!sender)sender=m[1].trim();return l.slice(m[0].length)}return l});
+  const hasBul=lines.some(l=>BUL.test(l)&&l.replace(BUL,'').trim().length>1);
+  const items=[];
+  lines.forEach(l=>{let s=l.trim();if(!s)return;const isB=BUL.test(s);s=s.replace(BUL,'').trim();if(!s||s.length<2)return;
+    if(GREET.test(s)&&s.length<40)return;
+    if(hasBul&&!isB&&items.length&&!items[items.length-1].closed){items[items.length-1].details+=(items[items.length-1].details?'\n':'')+s;return}
+    items.push({title:s,details:''})});
+  // سطر واحد طويل فيه أرقام أو فواصل: نقسّمه
+  if(items.length===1){const s=items[0].title;let parts=s.split(/\s(?=\d{1,2}\s*[-.)]\s)/);if(parts.length<2&&s.length>70)parts=s.split(/[،,؛;]\s*|\s+(?:وبعدين|وكمان|وبعد|ثم)\s+/).filter(x=>x.trim().split(/\s+/).length>=2);
+    if(parts.length>1)items.splice(0,1,...parts.map(x=>({title:x.replace(BUL,'').trim(),details:''})))}
+  return {sender,items:items.map(it=>{const full=it.title+' '+it.details;const pri=detectPri(full);const due=detectDate(full);
+    let title=it.title;if(title.length>140){it.details=title.slice(140)+(it.details?'\n'+it.details:'');title=title.slice(0,140)+'…'}
+    return{title,details:it.details,type:detectType(full),due:due||defaultDue(pri),autoDue:!due,time:detectTime(full),pri,cost:detectCost(full),src:full.trim()}})}}
+function learnFrom(text,type){const L={...(ST().learn||{})};const words=norm(text).split(/[^\p{L}\p{N}]+/u).filter(w=>w.length>=3&&!STOP.has(w));if(!words.length)return null;
+  const m={...(L[type]||{})};words.slice(0,6).forEach(w=>m[w]=(m[w]||0)+1);L[type]=m;return L}
+const STOP=new Set(['الله','يعطيك','العافيه','لو','سمحت','ممكن','تكفى','تكفي','عشان','علشان','حق','حقت','اللي','الي','هذا','هذي','بعد','قبل','على','الى','الي','من','في','عن','مع','كمان','بس','اذا','لما','ابي','ابغى','ابغي','نبي','تبي','وش','ايش','شي','شيء','عند','لنا','لي','له','لها','انا','انت','يا','ان','او','ولا','لا','الحين','اليوم','بكره','بكرا','غدا']);
+</script>
+<script>
+/* ================= الدخول والمزامنة ================= */
+const fb=firebase.initializeApp(window.FIREBASE_CONFIG);
+const auth=firebase.auth();const fs=firebase.firestore();
+try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
+auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});
+const AUTH_ERR={'auth/invalid-credential':'الإيميل أو كلمة المرور غير صحيحة','auth/wrong-password':'كلمة المرور غير صحيحة','auth/user-not-found':'الإيميل غير مسجل','auth/invalid-email':'صيغة الإيميل غير صحيحة','auth/too-many-requests':'محاولات كثيرة، انتظر قليلاً وحاول مرة ثانية','auth/network-request-failed':'تأكد من اتصال الإنترنت'};
+$('#lform').addEventListener('submit',async e=>{e.preventDefault();$('#lerr').textContent='';$('#lbtn').disabled=true;$('#lbtn').textContent='جاري الدخول...';
+  try{await auth.signInWithEmailAndPassword(v('lemail'),$('#lpass').value)}catch(err){$('#lerr').textContent=AUTH_ERR[err.code]||('تعذر الدخول: '+err.code)}
+  $('#lbtn').disabled=false;$('#lbtn').textContent='دخول'});
+$('#lreset').addEventListener('click',async e=>{e.preventDefault();const em=v('lemail');if(!em){$('#lerr').textContent='اكتب إيميلك أولاً';return}
+  try{await auth.sendPasswordResetEmail(em);$('#lerr').style.color='#15803d';$('#lerr').textContent='أرسلنا رابط تغيير كلمة المرور على إيميلك'}catch(err){$('#lerr').textContent=AUTH_ERR[err.code]||err.code}});
+async function logout(){if(await ask('تسجيل الخروج من هذا الجهاز؟','خروج'))auth.signOut()}
+auth.onAuthStateChanged(u=>{
+  fbUser=u;unsubs.forEach(f=>f());unsubs=[];
+  if(!u){base=null;COLS.forEach(c=>S[c]={});$('#login').classList.remove('hidden');$('#sync').textContent='🔒';return}
+  $('#login').classList.add('hidden');$('#sync').textContent='⏳ تحميل';
+  base=fs.collection('apps').doc('notes');
+  const ok=new Set();
+  const timer=setTimeout(()=>{if(ok.size<COLS.length)$('#sync').textContent='⚠️ بدون اتصال'},10000);
+  COLS.forEach(c=>{unsubs.push(base.collection(c).onSnapshot({includeMetadataChanges:true},snap=>{
+      S[c]=Object.fromEntries(snap.docs.map(d=>[d.id,{...d.data(),_id:d.id}]));
+      if(!snap.metadata.fromCache)ok.add(c);
+      if(ok.size===COLS.length){clearTimeout(timer);$('#sync').textContent=snap.metadata.hasPendingWrites?'⏳ حفظ':'✅ متزامن';
+        if(!loaded){loaded=true;setTimeout(onFirstLoad,800)}}
+      applyTheme();schedule_render();
+    },err=>{clearTimeout(timer);$('#sync').textContent=err.code==='permission-denied'?'⛔ بدون صلاحية':'⚠️ خطأ اتصال';schedule_render()}))});
+  // مفتاح الذكاء الاصطناعي: نستخدم نفس مفتاح برنامج الانتهاءات إذا ما فيه مفتاح هنا
+  fs.collection('apps').doc('renewals').collection('settings').doc('main').get().then(d=>{const a=d.exists&&d.data().ai;if(a&&a.key)AIK=a}).catch(()=>{});
+});
+function onFirstLoad(){dailyNotify();checkRecurring();
+  const h=location.hash;if(h.startsWith('#t=')&&S.tasks[h.slice(3)]){openTask(h.slice(3));return}
+  if(ST().coach!==false&&localStorage.getItem('nt_coach')!==today()&&openT().some(t=>stOf(t)==='late')){localStorage.setItem('nt_coach',today());setTimeout(()=>coach(),600)}}
+
+/* ================= العرض ================= */
+function go(t){tab=t;PERSON=null;window.scrollTo(0,0);render()}
+function render(){
+  if(!fbUser)return;
+  const late=openT().filter(t=>stOf(t)==='late').length;
+  $('#tabbar').innerHTML=TABS.map(([k,l,i])=>`<button class="tab ${tab===k?'on':''}" onclick="go('${k}')">${i} ${l}${k==='home'&&late?`<span class="bd">${late}</span>`:''}</button>`).join('');
+  const f={home:vHome,people:vPeople,tasks:vTasks,notes:vNotes,wins:vWins,rep:vRep,set:vSet}[tab];
+  const keep={};document.querySelectorAll('#main textarea[id^=pp_]').forEach(t=>{if(t.value)keep[t.id]=t.value});
+  $('#main').innerHTML=f();Object.entries(keep).forEach(([k,x])=>{const e=document.getElementById(k);if(e)e.value=x});
+  const p=totalPts(),L=levelOf(p);$('#ptsPill').textContent=`⭐ ${p} · مستوى ${L.L}`;
+  const td=openT().filter(t=>stOf(t)==='today').length;
+  $('#bSub').textContent=late?`${late} متأخرة · ${td} اليوم`:td?`${td} مطلوبة اليوم`:'ما عليك شي متأخر 👌';
+  tick();
+}
+function heroTask(){const o=openT().filter(t=>t.status==='open'&&t.due);if(!o.length)return null;
+  const nl=o.filter(t=>stOf(t)!=='late');return sortTasks(nl.length?nl:o,'near')[0]}
+function vHome(){const O=openT();const late=O.filter(t=>stOf(t)==='late'),tod=O.filter(t=>stOf(t)==='today'),wk=O.filter(t=>{const d=daysTo(t);return d!=null&&d>0&&d<=7}),wait=O.filter(t=>t.status==='waiting');
+  const dToday=doneOn(today()).length,goal=+ST().goal||3,sk=streak(),p=totalPts(),L=levelOf(p);
+  const h=heroTask();let hero='';
+  if(h){const st=stOf(h),p2=personOf(h);hero=`<div class="hero ${st==='late'?'late':st==='today'?'today':''}" onclick="openTask('${h._id}')">
+    <div class="lb">${st==='late'?'⏰ متأخر عن موعده':'⏳ أقرب موعد انتهاء'} · ${TY(h.type).ic} ${esc(TY(h.type).l)}</div>
+    <h3>${esc(h.title)}</h3><div class="who">${p2?'لـ '+esc(p2.name)+' · ':''}${fdl(h.due)}${h.time?' الساعة '+h.time:''}</div>
+    <div class="cdn" data-cd="${dueMs(h)}"><div><b class="cdD">0</b><small>يوم</small></div><div><b class="cdH">0</b><small>ساعة</small></div><div><b class="cdM">0</b><small>دقيقة</small></div><div><b class="cdS">0</b><small>ثانية</small></div></div>
+    <div class="acts" onclick="event.stopPropagation()"><button onclick="completeTask('${h._id}')">✅ تم</button><button onclick="startFocus('${h._id}')">▶️ ابدأ الحين</button><button onclick="splitTask('${h._id}')">🧩 قسّمها</button><button onclick="postpone('${h._id}')">📅 أجّل</button></div></div>`}
+  else hero=`<div class="hero" onclick="openPaste()"><div class="lb">ما فيه مواعيد قادمة</div><h3>القائمة فاضية، الصق أول طلب وخلني أرتبه لك 📋</h3></div>`;
+  const kp=(c,i,l,n,act)=>`<div class="kpi" style="--c:${c}" onclick="${act}"><div class="i">${i}</div><div class="l">${l}</div><div class="v">${n}</div></div>`;
+  const msg=MOTIV[new Date().getDate()%MOTIV.length];
+  const top=sortTasks(late,'late').slice(0,3);
+  const soon=sortTasks(O.filter(t=>t.status==='open'&&t.due&&daysTo(t)<=1),'near').slice(0,12);
+  const pins=Object.values(S.notes).filter(n=>n.pin).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,4);
+  return `${late.length?`<div class="lateBar" onclick="coach()"><span class="n">${late.length}</span><div style="flex:1">طلبات متأخرة تنتظرك<div class="small" style="font-weight:500">مجموع التأخير ${sum(late,lateDays)} يوم · اضغط وخل المساعد يرتبها معك</div></div><span>🤖</span></div>`:''}
+  ${hero}
+  <div class="kpis" style="margin-top:12px">${kp('var(--red)','⏰','متأخرة',late.length,"F.st='late';go('tasks')")}${kp('var(--orange)','📍','اليوم',tod.length,"F.st='today';go('tasks')")}${kp('var(--pri)','🗓️','خلال أسبوع',wk.length,"F.st='week';go('tasks')")}${kp('var(--pink)','⏳','بانتظار غيري',wait.length,"F.st='waiting';go('tasks')")}${kp('var(--green)','✅','أنجزت اليوم',dToday,"F.st='done';go('tasks')")}</div>
+  <div class="duo"><div class="card coach"><div class="av">🤖</div><div style="flex:1;min-width:0"><b>المساعد</b><div class="muted small" style="margin:2px 0 8px">${esc(msg)}</div>
+    ${top.length?top.map(t=>`<div class="small" style="margin-bottom:6px;cursor:pointer" onclick="openTask('${t._id}')">🔴 <b>${esc(t.title.slice(0,60))}</b> <span class="muted">· ${esc(pName(t))} · متأخر ${dtx(lateDays(t))}</span></div>`).join('')+`<div class="btns"><button class="btn sm" onclick="coach()">🤖 رتب المتأخرات معي</button><button class="btn sm sec2" onclick="startFocus('${top[0]._id}')">▶️ 10 دقايق على أهمها</button></div>`
+     :`<div class="small">${O.length?'ولا شي متأخر، كمل كذا 👏':'ابدأ بلصق طلبات أي شخص وأنا أرتبها وأتابعها معك.'}</div>`}</div></div>
+   <div class="card"><div class="ringw"><div class="ring" style="--p:${Math.min(100,dToday/goal*100)};--c:${dToday>=goal?'var(--green)':'var(--pri)'}"><div><b>${dToday}/${goal}</b><small>هدف اليوم</small></div></div>
+    <div style="flex:1"><div><span class="flame" style="font-size:22px">🔥</span> <b>${sk}</b> <span class="muted small">${sk===1?'يوم':'أيام'} متتالية</span></div>
+    <div class="small" style="margin-top:6px">⭐ ${p} نقطة · <b>${LVLN[Math.min(L.L-1,LVLN.length-1)]}</b> (مستوى ${L.L})</div><div class="lvl"><i style="width:${L.pct}%"></i></div><div class="hint">باقي ${L.b-p} نقطة للمستوى الجاي</div></div></div></div></div>
+  <h2 class="sec">📍 المتأخر واليوم وبكرة <span class="r"><a href="#" onclick="F.st='open';F.sort='near';go('tasks');return false" style="color:var(--pri)">الكل ←</a></span></h2>
+  ${soon.length?soon.map(t=>taskRow(t)).join(''):'<div class="card empty"><div class="e">🌤️</div>ما فيه شي مطلوب اليوم أو بكرة</div>'}
+  ${wait.length?`<h2 class="sec">⏳ بانتظار غيري</h2>${sortTasks(wait,'near').slice(0,6).map(t=>taskRow(t)).join('')}`:''}
+  ${pins.length?`<h2 class="sec">📌 ملاحظات مثبتة</h2><div class="notes">${pins.map(noteCard).join('')}</div>`:''}`}
+
+/* ----- الأشخاص ----- */
+function personStats(id){const T=allT().filter(t=>t.personId===id);const O=T.filter(isOpen);
+  return{all:T.length,open:O.length,late:O.filter(t=>stOf(t)==='late').length,done:T.filter(t=>t.status==='done').length,lateSum:sum(O,lateDays),next:sortTasks(O.filter(t=>t.due),'near')[0]}}
+function vPeople(){if(PERSON)return vPerson(PERSON);
+  const P=Object.values(S.people).map(p=>({p,s:personStats(p._id)}));const me=personStats('me');
+  P.sort((a,b)=>b.s.late-a.s.late||b.s.open-a.s.open||a.p.name.localeCompare(b.p.name,'ar'));
+  const card=(p,s,id)=>`<div class="pc" onclick="openPerson('${id}')"><div class="hd">${pav(p)}<div style="min-width:0;flex:1"><div class="nm">${esc(p?p.name:'مهامي الخاصة')}</div><div class="sb">${esc(p?(p.rel||''):'أشياء لنفسي')}</div></div>${s.late?`<span class="chip s-late" style="font-size:13px">⏰ ${s.late}</span>`:''}</div>
+    <div class="cnt"><span class="chip s-ok">مفتوحة ${s.open}</span><span class="chip s-done">منجزة ${s.done}</span>${s.lateSum?`<span class="chip s-late">تأخير ${s.lateSum} يوم</span>`:''}</div>
+    ${s.next?`<div class="small muted">⏳ أقرب: ${esc(s.next.title.slice(0,50))} · <b style="color:var(--c)" class="s-${stOf(s.next)}">${cdBox(s.next).n} ${cdBox(s.next).u}</b></div>`:''}
+    ${s.all?`<div class="sbar" style="max-width:none"><i style="width:${s.done/s.all*100}%"></i></div>`:''}</div>`;
+  return `<h2 class="sec">👥 الأشخاص وطلباتهم <button class="btn sm" onclick="editPerson()">＋ شخص</button></h2>
+  <div class="grid g3">${card(null,me,'me')}${P.map(x=>card(x.p,x.s,x.p._id)).join('')}</div>
+  ${!P.length?'<div class="card empty" style="margin-top:12px"><div class="e">👤</div>أضف الأشخاص اللي يطلبون منك (الأهل، المدير، الزملاء، العمال...) وبعدها الصق طلباتهم تحت اسم كل واحد</div>':''}`}
+function openPerson(id){tab='people';PERSON=id;window.scrollTo(0,0);render()}
+function vPerson(id){const p=id==='me'?null:S.people[id];if(id!=='me'&&!p){PERSON=null;return vPeople()}
+  const T=allT().filter(t=>(t.personId||'me')===id);const O=T.filter(isOpen),D=T.filter(t=>!isOpen(t)).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));const s=personStats(id);
+  let list='';const mode=PF.sort;
+  if(mode==='type'){const g={};sortTasks(O,'near').forEach(t=>(g[t.type]=g[t.type]||[]).push(t));
+    list=Object.keys(TYPES()).filter(k=>g[k]).map(k=>`<div class="grp" style="${tyStyle(k)}"><span class="ic">${TY(k).ic}</span>${esc(TY(k).l)} <span class="n">(${g[k].length})</span></div>${g[k].map(t=>taskRow(t,{noPerson:1})).join('')}`).join('')
+     +Object.keys(g).filter(k=>!TYPES()[k]).map(k=>g[k].map(t=>taskRow(t,{noPerson:1})).join('')).join('')}
+  else list=sortTasks(O,mode).map(t=>taskRow(t,{noPerson:1})).join('');
+  const nm=p?p.name:'مهامي';
+  return `<div class="noprint" style="margin-bottom:10px"><button class="btn sm ghost" onclick="PERSON=null;render()">→ كل الأشخاص</button></div>
+  <div class="card"><div class="ph">${pav(p)}<div style="flex:1;min-width:0"><h2 style="margin:0;font-size:21px">${esc(nm)}</h2><div class="muted small">${esc(p?(p.rel||''):'أشياء لنفسي')}${p&&p.phone?' · <span class="num">'+esc(p.phone)+'</span>':''}</div>
+    <div class="chips2" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><span class="chip s-ok">مفتوحة ${s.open}</span><span class="chip s-late">متأخرة ${s.late}</span><span class="chip s-done">منجزة ${s.done}</span></div></div></div>
+   <div class="btns">${p&&p.phone?`<a class="btn sm sec2" href="tel:${esc(p.phone)}">📞 اتصال</a><button class="btn sm wa" onclick="waPerson('${id}')">💬 أرسل له الحالة</button>`:p?`<button class="btn sm wa" onclick="waPerson('${id}')">💬 نص الحالة</button>`:''}
+    <button class="btn sm ghost" onclick="repType='person';repPerson='${id}';go('rep')">🖨️ تقرير</button>${p?`<button class="btn sm ghost" onclick="editPerson('${id}')">✏️ تعديل</button>`:''}<button class="btn sm ghost" onclick="quickTask('${id}')">＋ مهمة يدوي</button></div></div>
+  <div class="paste"><b>📋 الصق طلبات ${esc(nm)} هنا</b><div class="hint" style="margin-bottom:6px">الصق رسالة واتساب أو قائمة أو كلام عادي، وأنا أفصلها وأصنفها وأحط لها مواعيد. تقدر تتكلم بالمايك 🎤</div>
+   <textarea id="pp_${id}" placeholder="مثال:\n- جيب علف للغنم بكرة\n- حوّل 500 ريال للعامل\n- كلم الفني عن المكيف عاجل"></textarea>
+   <div class="btns"><button class="btn" onclick="analyzePaste('${id}',$('#pp_${id}').value)">✨ حلّل وأضف</button><button class="btn sec2 mic" id="mic_pp" onclick="dictate('pp_${id}','mic_pp')">🎤</button><button class="btn ghost" onclick="pasteClip('pp_${id}')">📥 لصق</button></div></div>
+  <div class="seg" style="margin-top:14px">${[['type','حسب النوع'],['near','الأقرب انتهاءً'],['late','الأكثر تأخيراً'],['pri','الأولوية'],['old','الأقدم']].map(([k,l])=>`<button class="${mode===k?'on':''}" onclick="PF.sort='${k}';render()">${l}</button>`).join('')}</div>
+  ${list||'<div class="card empty"><div class="e">🎉</div>ما عليه ولا طلب مفتوح</div>'}
+  ${D.length?`<h2 class="sec" style="cursor:pointer" onclick="PF.showDone=!PF.showDone;render()">✅ المنجزة والملغية (${D.length}) <span class="r">${PF.showDone?'إخفاء ▲':'عرض ▼'}</span></h2>${PF.showDone?D.slice(0,80).map(t=>taskRow(t,{noPerson:1})).join(''):''}`:''}`}
+function editPerson(id){const p=id?S.people[id]:{};editN={photo:p.photo||''};
+  openModal(`<h3>${id?'تعديل شخص':'إضافة شخص'}<button class="x" onclick="closeModal()">×</button></h3>
+  <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px"><div id="pphoto">${pav(id?p:{name:'؟',color:'var(--pri)'})}</div><button class="btn sm sec2" onclick="pickImg('person')">📷 صورة</button></div>
+  <div class="form"><label class="full">الاسم<input id="pn" value="${esc(p.name||'')}" placeholder="مثال: أم نبي، المدير فؤاد، العامل راجو"></label>
+  <label>الصلة / الجهة<input id="prel" value="${esc(p.rel||'')}" list="rels" placeholder="عائلة، شغل، المزرعة..."></label><datalist id="rels">${['العائلة','الشغل','المزرعة','العمارة','صديق','عامل','جهة حكومية'].map(x=>`<option>${x}</option>`).join('')}</datalist>
+  <label>الجوال<input id="pph" dir="ltr" value="${esc(p.phone||'')}" placeholder="05xxxxxxxx"></label>
+  <label class="full">ملاحظة عنه<input id="pnote" value="${esc(p.note||'')}"></label></div>
+  <div class="btns"><button class="btn" onclick="savePerson('${id||''}')">حفظ</button>${id?`<button class="btn warn" onclick="delPerson('${id}')">حذف</button>`:''}</div>`)}
+async function savePerson(id){const name=v('pn');if(!name){toast('اكتب الاسم');return}const o=id?clean(S.people[id]):{createdAt:Date.now(),color:PAL[Object.keys(S.people).length%PAL.length]};
+  Object.assign(o,{name,rel:v('prel'),phone:v('pph'),note:v('pnote'),photo:editN.photo||''});const nid=id||uid('p');await dbSet('people/'+nid,o);closeModal();toast('تم الحفظ ✓');if(!id)openPerson(nid);else render()}
+async function delPerson(id){const n=allT().filter(t=>t.personId===id).length;if(!await ask(`حذف ${esc(S.people[id].name)}؟ ${n?`طلباته (${n}) تنتقل لمهامي الخاصة.`:''}`,'حذف'))return;
+  for(const t of allT().filter(t=>t.personId===id)){t.personId='me';await saveT(t)}await dbDel('people/'+id);closeModal();PERSON=null;render()}
+function waPerson(id){const p=S.people[id];const O=sortTasks(allT().filter(t=>t.personId===id&&isOpen(t)),'near');const D=allT().filter(t=>t.personId===id&&t.status==='done'&&Date.now()-(t.doneAt||0)<7*864e5);
+  const txt=`هلا ${p?p.name.split(' ')[0]:''}، هذي حالة طلباتك:\n`+(D.length?`\n✅ خلصت:\n`+D.map(t=>'• '+t.title).join('\n')+'\n':'')+(O.length?`\n⏳ قيد التنفيذ:\n`+O.map(t=>'• '+t.title+(t.due?` (${fd(t.due)})`:'')).join('\n'):'\nما فيه شي معلق 👍');
+  const ph=p&&p.phone?toEn(p.phone).replace(/\D/g,'').replace(/^0/,'966'):'';window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(txt),'_blank')}
+
+/* ----- كل المهام ----- */
+function vTasks(){const all=allT();const q=norm(F.q);
+  let a=all.filter(t=>{const st=stOf(t);
+    if(F.st==='open'&&!isOpen(t))return false;if(F.st==='late'&&st!=='late')return false;if(F.st==='today'&&!(isOpen(t)&&(st==='today'||st==='late')))return false;
+    if(F.st==='week'&&!(isOpen(t)&&t.due&&daysTo(t)<=7))return false;if(F.st==='waiting'&&t.status!=='waiting')return false;if(F.st==='done'&&t.status!=='done')return false;if(F.st==='cancel'&&t.status!=='cancel')return false;
+    if(F.type!=='all'&&t.type!==F.type)return false;if(F.pp!=='all'&&(t.personId||'me')!==F.pp)return false;
+    if(q&&!norm(t.title+' '+(t.details||'')+' '+pName(t)).includes(q))return false;return true});
+  a=sortTasks(a,F.st==='done'?'near':F.sort);
+  let body='';
+  if(F.sort==='type'&&F.st!=='done'){const g={};a.forEach(t=>(g[t.type]=g[t.type]||[]).push(t));body=Object.keys(g).map(k=>`<div class="grp" style="${tyStyle(k)}"><span class="ic">${TY(k).ic}</span>${esc(TY(k).l)} <span class="n">(${g[k].length})</span></div>${g[k].map(t=>taskRow(t)).join('')}`).join('')}
+  else if(F.sort==='person'){const g={};a.forEach(t=>(g[pName(t)]=g[pName(t)]||[]).push(t));body=Object.keys(g).map(k=>`<div class="grp">${pav(personOf(g[k][0]),'mav')} ${esc(k)} <span class="n">(${g[k].length})</span></div>${g[k].map(t=>taskRow(t,{noPerson:1})).join('')}`).join('')}
+  else if(F.sort==='near'&&F.st!=='done'){const G=[['late','⏰ متأخرة'],['today','📍 اليوم'],['tom','🌅 بكرة'],['week','🗓️ هالأسبوع'],['later','🔭 لاحقاً'],['none','∞ بدون موعد']];
+    const gk=t=>{if(!isOpen(t))return 'later';const d=daysTo(t);if(d==null)return 'none';if(d<0)return 'late';if(d===0)return 'today';if(d===1)return 'tom';if(d<=7)return 'week';return 'later'};
+    body=G.map(([k,l])=>{const x=a.filter(t=>gk(t)===k);return x.length?`<div class="grp">${l} <span class="n">(${x.length})</span></div>${x.map(t=>taskRow(t)).join('')}`:''}).join('')}
+  else body=a.map(t=>taskRow(t)).join('');
+  const SEG=[['open','المفتوحة'],['late','المتأخرة'],['today','اليوم'],['week','أسبوع'],['waiting','بانتظار'],['done','المنجزة'],['cancel','الملغية'],['all','الكل']];
+  return `<div class="seg" style="margin-top:4px">${SEG.map(([k,l])=>`<button class="${F.st===k?'on':''}" onclick="F.st='${k}';render()">${l}</button>`).join('')}</div>
+  <div class="filters"><input placeholder="🔍 بحث" value="${esc(F.q)}" oninput="F.q=this.value;clearTimeout(window._sq);window._sq=setTimeout(()=>{render();const e=document.querySelector('.filters input');e.focus();e.setSelectionRange(e.value.length,e.value.length)},350)">
+   <select onchange="F.sort=this.value;render()">${[['near','الأقرب انتهاءً'],['type','حسب النوع'],['person','حسب الشخص'],['pri','الأولوية'],['late','الأكثر تأخيراً'],['old','الأقدم'],['new','الأحدث']].map(([k,l])=>`<option value="${k}" ${F.sort===k?'selected':''}>ترتيب: ${l}</option>`).join('')}</select>
+   <select onchange="F.type=this.value;render()"><option value="all">كل الأنواع</option>${Object.entries(TYPES()).map(([k,t])=>`<option value="${k}" ${F.type===k?'selected':''}>${t.ic} ${esc(t.l)}</option>`).join('')}</select>
+   <select onchange="F.pp=this.value;render()"><option value="all">كل الأشخاص</option><option value="me" ${F.pp==='me'?'selected':''}>مهامي</option>${Object.values(S.people).sort((a,b)=>a.name.localeCompare(b.name,'ar')).map(p=>`<option value="${p._id}" ${F.pp===p._id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>
+  <div class="small muted" style="margin:0 4px 8px">${a.length} مهمة${a.length&&F.st!=='done'?' · مجموع التأخير '+sum(a,lateDays)+' يوم':''}</div>
+  ${body||'<div class="card empty"><div class="e">✨</div>ما فيه شي هنا</div>'}`}
+</script>
+<script>
+/* ================= إجراءات المهام ================= */
+async function completeTask(id){const t=S.tasks[id];if(!t)return;const prev=clean(t);
+  const row=document.getElementById('r_'+id);if(row)row.classList.add('gone');
+  t.status='done';t.doneAt=Date.now();t.pts=ptsForDone(t);
+  const ld=lateDays(t);celebrate('+'+t.pts+' ⭐');
+  let next=null;if(t.repeat&&t.due){const nd=t.repeat==='d'?addDays(pd(t.due),1):t.repeat==='w'?addDays(pd(t.due),7):t.repeat==='m'?addMonths(pd(t.due),1):addMonths(pd(t.due),12);
+    next={...clean(t),status:'open',due:iso(nd),doneAt:null,pts:0,focusMin:0,postponed:0,reasons:[],createdAt:Date.now(),steps:(t.steps||[]).map(s=>({...s,d:false})),atts:[]};}
+  setTimeout(async()=>{await saveT(t);let nid=null;if(next){nid=uid('t');await dbSet('tasks/'+nid,next)}
+    const g=+ST().goal||3,dn=doneOn(today()).length;
+    toast(ld>0?`🛟 أنقذت مهمة متأخرة ${dtx(ld)}! +${t.pts} نقطة`:dn===g?`🎯 حققت هدف اليوم (${g})! +${t.pts}`:`✅ تم · +${t.pts} نقطة${next?' · تكررت للموعد الجاي':''}`,
+      async()=>{await dbSet('tasks/'+id,prev);if(nid)await dbDel('tasks/'+nid);toast('رجعتها ↩︎');render()});
+    if(dn===g&&!(ST().bonusDays||{})[today()])await dbSet('settings/main',{...clean(ST()),bonusDays:{...(ST().bonusDays||{}),[today()]:1}});
+    if(!$('#modal').classList.contains('hidden')&&editT===id)closeModal();render()},row?260:0)}
+async function reopenTask(id){const t=S.tasks[id];if(!t)return;const prev=clean(t);t.status='open';t.doneAt=null;t.pts=0;await saveT(t);
+  toast('رجعت المهمة للقائمة ↩︎',async()=>{await dbSet('tasks/'+id,prev);render()});render()}
+async function setStatus(id,st,extra={}){const t=S.tasks[id];const prev=clean(t);Object.assign(t,{status:st},extra);await saveT(t);
+  toast(st==='cancel'?'تم الإلغاء':st==='waiting'?'⏳ صارت بانتظار '+(t.waitFor||'غيرك'):'تم',async()=>{await dbSet('tasks/'+id,prev);render()});render()}
+function logReason(t,r){t.reasons=[...(t.reasons||[]),{at:Date.now(),r}]}
+function postpone(id,days){const t=S.tasks[id];if(days==null){openModal(`<h3>📅 تأجيل: ${esc(t.title.slice(0,50))}<button class="x" onclick="closeModal()">×</button></h3>
+  <div class="opts">${[[0,'اليوم'],[1,'بكرة'],[2,'بعد بكرة'],[3,'بعد 3 أيام'],[7,'بعد أسبوع'],[14,'بعد أسبوعين'],[30,'بعد شهر']].map(([d,l])=>`<button class="opt" onclick="postpone('${id}',${d})"><span class="e">📆</span><div>${l}<small>${fdl(plus(d))}</small></div></button>`).join('')}
+  <label class="opt"><span class="e">🗓️</span><div style="flex:1">تاريخ محدد<input type="date" onchange="postpone('${id}',dBetween(today(),this.value))"></div></label></div>
+  ${(t.postponed||0)>=2?`<p class="small" style="color:var(--red);margin-top:12px">⚠️ هذي المرة رقم ${(t.postponed||0)+1} تأجلها. جرّب تقسمها لخطوات صغيرة بدل التأجيل.</p><button class="btn sec2" onclick="splitTask('${id}')">🧩 قسّمها</button>`:''}`);return}
+  if(!t.origDue)t.origDue=t.due||'';t.due=plus(days);t.postponed=(t.postponed||0)+1;logReason(t,'تأجيل إلى '+fd(t.due));saveT(t);closeModal();toast('📅 تأجلت إلى '+fdl(t.due));render()}
+
+/* ----- نافذة المهمة ----- */
+function quickTask(pid){editT=null;openTaskForm({personId:pid||'me',type:'other',pri:2,due:defaultDue(2),status:'open'})}
+function openTask(id){const t=S.tasks[id];if(!t)return;editT=id;openTaskForm(t)}
+function openTaskForm(t){const id=t._id||'';const isNew=!id;const st=id?stOf(t):'ok';
+  const steps=(t.steps||[]);const nxI=steps.findIndex(s=>!s.d);
+  openModal(`<h3><span>${isNew?'＋ مهمة جديدة':`${TY(t.type).ic} تفاصيل المهمة`}</span><button class="x" onclick="closeModal()">×</button></h3>
+  ${id?`<div class="trow s-${st}" style="margin-bottom:12px;grid-template-columns:1fr auto"><div><b>${isOpen(t)?(st==='late'?`⏰ متأخرة ${dtx(lateDays(t))}`:st==='wait'?'⏳ بانتظار '+esc(t.waitFor||''):'🟢 مفتوحة'):t.status==='done'?'✅ منجزة '+fd(tsDate(t.doneAt))+(t.pts?' · +'+t.pts+' ⭐':''):'⛔ ملغية'}</b><div class="small muted">انضافت ${fd(tsDate(t.createdAt))} · عمرها ${ageDays(t)} يوم${t.postponed?' · تأجلت '+t.postponed+' مرة':''}${t.origDue&&t.origDue!==t.due?' · الموعد الأصلي '+fd(t.origDue):''}</div></div><div class="cdb"><b>${cdBox(t).n}</b><small>${cdBox(t).u}</small></div></div>
+   <div class="btns" style="margin:0 0 12px">${isOpen(t)?`<button class="btn ok" onclick="completeTask('${id}')">✅ تم</button><button class="btn sec2" onclick="startFocus('${id}')">▶️ ابدأ تركيز</button><button class="btn ghost" onclick="postpone('${id}')">📅 أجّل</button>${t.status==='waiting'?`<button class="btn ghost" onclick="setStatus('${id}','open',{waitFor:''});closeModal()">▶️ رجعها لي</button>`:`<button class="btn ghost" onclick="askWait('${id}')">⏳ بانتظار أحد</button>`}`:`<button class="btn sec2" onclick="reopenTask('${id}');closeModal()">↩︎ رجعها مفتوحة</button>`}
+   <a class="btn ghost" target="_blank" href="${gcal(t)}">📆 تقويم</a><button class="btn wa" onclick="shareTask('${id}')">💬</button></div>`:''}
+  <div class="form">
+   <label class="full">المهمة / الطلب<textarea id="tt" style="min-height:60px">${esc(t.title||'')}</textarea></label>
+   <label>لمن<select id="tp"><option value="me">🙋 مهامي</option>${Object.values(S.people).sort((a,b)=>a.name.localeCompare(b.name,'ar')).map(p=>`<option value="${p._id}" ${t.personId===p._id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
+   <label>النوع<select id="tty">${Object.entries(TYPES()).map(([k,x])=>`<option value="${k}" ${t.type===k?'selected':''}>${x.ic} ${esc(x.l)}</option>`).join('')}</select></label>
+   <label>آخر موعد<input type="date" id="tdue" value="${t.due||''}"></label>
+   <label>الوقت (اختياري)<input type="time" id="ttime" value="${t.time||''}"></label>
+   <label>الأولوية<select id="tpri">${[3,2,1].map(k=>`<option value="${k}" ${(t.pri||2)==k?'selected':''}>${PRI[k].ic} ${PRI[k].l}</option>`).join('')}</select></label>
+   <label>التكرار<select id="trep">${Object.entries(REPEAT).map(([k,l])=>`<option value="${k}" ${(t.repeat||'')===k?'selected':''}>${l}</option>`).join('')}</select></label>
+   <label>التكلفة (ر.س)<input type="number" inputmode="decimal" id="tcost" value="${t.cost||''}" placeholder="0"></label>
+   <label>الوقت المتوقع (دقيقة)<input type="number" inputmode="numeric" id="test" value="${t.est||''}" placeholder="مثلاً 30"></label>
+   <label class="full">تفاصيل وملاحظات<div style="position:relative"><textarea id="tdet">${esc(t.details||'')}</textarea><button class="mini mic" id="mic_td" style="position:absolute;left:6px;bottom:8px" onclick="dictate('tdet','mic_td')">🎤</button></div></label>
+  </div>
+  <div class="fsec" style="margin-top:14px;display:flex;justify-content:space-between;align-items:center">🧩 الخطوات ${steps.length?`(${steps.filter(s=>s.d).length}/${steps.length})`:''}<button class="btn sm sec2" onclick="${id?`splitTask('${id}')`:"toast('احفظ المهمة أول')"}">🤖 قسّمها</button></div>
+  <div id="stepsBox" style="margin-top:8px">${steps.map((s,i)=>`<div class="step ${s.d?'dn':''} ${i===nxI&&isOpen(t)?'nx':''}"><input type="checkbox" ${s.d?'checked':''} onchange="toggleStep('${id}','${s.id}',this.checked)"><span>${i===nxI&&isOpen(t)?'👉 ':''}${esc(s.t)}</span><button class="mini" style="width:28px;height:28px" onclick="delStep('${id}','${s.id}')">×</button></div>`).join('')}</div>
+  ${id?`<div style="display:flex;gap:6px"><input id="nstep" placeholder="أضف خطوة صغيرة..." onkeydown="if(event.key==='Enter')addStep('${id}')"><button class="btn sm" onclick="addStep('${id}')">＋</button></div>`:''}
+  <div class="fsec" style="margin-top:14px">📎 صور وتسجيلات</div>
+  <div class="att" id="attBox" style="margin-top:8px">${(t.atts||[]).map(a=>attHTML(a,'t',id)).join('')}</div>
+  ${id?`<div class="btns"><button class="btn sm ghost" onclick="pickImg('task','cam')">📷 تصوير</button><button class="btn sm ghost" onclick="pickImg('task','gal')">🖼️ من الاستديو</button><button class="btn sm ghost" id="recB" onclick="toggleRec('task')">🎙️ تسجيل صوت</button></div><div id="recBox"></div>`:'<div class="hint">احفظ المهمة أول وبعدها تقدر تضيف صور وصوت</div>'}
+  ${(t.reasons||[]).length?`<div class="fsec" style="margin-top:14px">🗒️ سجل المتابعة</div>${t.reasons.slice().reverse().map(r=>`<div class="small muted">• ${fd(tsDate(r.at))}: ${esc(r.r)}</div>`).join('')}`:''}
+  ${t.src&&t.src!==t.title?`<details style="margin-top:12px"><summary class="small muted">النص الأصلي الملصوق</summary><div class="small" style="white-space:pre-wrap">${esc(t.src)}</div></details>`:''}
+  <div class="btns" style="margin-top:16px"><button class="btn big" onclick="saveTaskForm('${id}')">💾 حفظ</button>${id?`<button class="btn warn" onclick="setStatus('${id}','cancel');closeModal()">⛔ إلغاء الطلب</button><button class="btn ghost" onclick="delTask('${id}')">🗑️ حذف</button>`:''}</div>`);
+  history.replaceState(null,'',id?'#t='+id:location.pathname)}
+async function saveTaskForm(id){const title=v('tt');if(!title){toast('اكتب المهمة');return}
+  const t=id?clean(S.tasks[id]):{status:'open',createdAt:Date.now(),steps:[],atts:[]};
+  const nd=v('tdue');if(id&&t.due&&nd&&nd!==t.due&&!t.origDue)t.origDue=t.due;
+  Object.assign(t,{title,personId:v('tp'),type:v('tty'),due:nd,time:v('ttime'),pri:+v('tpri'),repeat:v('trep'),cost:v('tcost')?+v('tcost'):'',est:v('test')?+v('test'):'',details:v('tdet')});
+  if(id&&S.tasks[id].type!==t.type){const L=learnFrom(t.title,t.type);if(L)await dbSet('settings/main',{...clean(ST()),learn:L})}
+  const nid=id||uid('t');await dbSet('tasks/'+nid,t);toast('تم الحفظ ✓');if(!id){editT=nid;openTask(nid)}else closeModal();render()}
+async function delTask(id){if(!await ask('حذف المهمة نهائياً؟ (للإلغاء العادي استخدم زر إلغاء الطلب)','حذف'))return;const t=S.tasks[id];
+  for(const a of t.atts||[])blobDel(a.id);await dbDel('tasks/'+id);closeModal();toast('انحذفت');render()}
+function askWait(id){openModal(`<h3>⏳ بانتظار مين؟<button class="x" onclick="closeModal()">×</button></h3><input id="wf" placeholder="مثال: رد المدير، الفني، البنك"><div class="btns"><button class="btn" onclick="const t=S.tasks['${id}'];logReason(t,'بانتظار '+v('wf'));setStatus('${id}','waiting',{waitFor:v('wf')});closeModal()">حفظ</button></div>`)}
+async function toggleStep(tid,sid,on){const t=S.tasks[tid];const s=(t.steps||[]).find(x=>x.id===sid);if(!s)return;s.d=on;await saveT(t);
+  if(on){celebrate('+2');const left=t.steps.filter(x=>!x.d).length;toast(left?`👏 خطوة خلصت، باقي ${left}`:'🎉 خلصت كل الخطوات! تبي تقفل المهمة؟',left?null:null);
+    if(!left&&isOpen(t)){if(await ask('خلصت كل الخطوات 🎉 أقفل المهمة كمنجزة؟','✅ إي، تم')){completeTask(tid);return}}}
+  openTask(tid);render()}
+async function addStep(tid){const x=v('nstep');if(!x)return;const t=S.tasks[tid];t.steps=[...(t.steps||[]),{id:uid('s'),t:x,d:false}];await saveT(t);openTask(tid);setTimeout(()=>$('#nstep')&&$('#nstep').focus(),50)}
+async function delStep(tid,sid){const t=S.tasks[tid];t.steps=(t.steps||[]).filter(s=>s.id!==sid);await saveT(t);openTask(tid)}
+function gcal(t){const d=(t.due||today()).replace(/-/g,'');let dates;if(t.time){const s=d+'T'+t.time.replace(':','')+'00';const e=new Date(dueMs(t)+30*6e4);dates=s+'/'+iso(e).replace(/-/g,'')+'T'+String(e.getHours()).padStart(2,'0')+String(e.getMinutes()).padStart(2,'0')+'00'}else{dates=d+'/'+iso(addDays(pd(t.due||today()),1)).replace(/-/g,'')}
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(t.title)+'&dates='+dates+'&details='+encodeURIComponent((t.details||'')+'\n'+location.origin+location.pathname+'#t='+t._id)}
+function shareTask(id){const t=S.tasks[id];const txt=`${t.title}${t.details?'\n'+t.details:''}${t.due?'\n📅 '+fdl(t.due):''}${(t.steps||[]).length?'\n'+t.steps.map(s=>(s.d?'✅ ':'▫️ ')+s.t).join('\n'):''}`;
+  if(navigator.share)navigator.share({text:txt}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank')}
+
+/* ================= لصق وتحليل الطلبات ================= */
+function openPaste(){openModal(`<h3>📋 الصق طلبات<button class="x" onclick="closeModal()">×</button></h3>
+  <div class="form"><label class="full">لمن الطلبات؟<select id="gpp" onchange="$('#gnew').classList.toggle('hidden',this.value!=='new')"><option value="me">🙋 مهامي الخاصة</option>${Object.values(S.people).sort((a,b)=>a.name.localeCompare(b.name,'ar')).map(p=>`<option value="${p._id}" ${PERSON===p._id?'selected':''}>${esc(p.name)}</option>`).join('')}<option value="new">＋ شخص جديد...</option></select></label>
+  <label class="full hidden" id="gnew">اسم الشخص الجديد<input id="gname" placeholder="اكتب الاسم"></label>
+  <label class="full">النص<textarea id="gtxt" style="min-height:150px" placeholder="الصق رسالة الواتساب أو القائمة هنا..."></textarea></label></div>
+  <div class="btns"><button class="btn big" onclick="globalAnalyze()">✨ حلّل وأضف</button><button class="btn sec2 mic" id="mic_g" onclick="dictate('gtxt','mic_g')">🎤</button><button class="btn ghost" onclick="pasteClip('gtxt')">📥 لصق من الحافظة</button></div>`);
+  setTimeout(()=>$('#gtxt')&&$('#gtxt').focus(),150)}
+async function pasteClip(el){try{const t=await navigator.clipboard.readText();if(t){$('#'+el).value=($('#'+el).value?$('#'+el).value+'\n':'')+t;toast('انلصق ✓')}}catch(e){toast('اضغط مطولاً في المربع واختر لصق')}}
+async function globalAnalyze(){let pid=v('gpp');const txt=$('#gtxt').value;if(!txt.trim()){toast('الصق النص أول');return}
+  if(pid==='new'){const name=v('gname');if(!name){toast('اكتب اسم الشخص');return}pid=uid('p');await dbSet('people/'+pid,{name,createdAt:Date.now(),color:PAL[Object.keys(S.people).length%PAL.length]})}
+  analyzePaste(pid,txt)}
+async function analyzePaste(pid,txt){if(!String(txt||'').trim()){toast('الصق الطلبات أول');return}
+  let r=parsePaste(txt);const ai=aiCfg();let eng='local';
+  if(ai&&ai.key&&ST().aiParse!==false){openModal('<div class="empty"><div class="e">🤖</div>جاري فهم الطلبات وترتيبها...</div>');
+    try{const x=await aiParse(txt);if(x&&x.length){r.items=x;eng='ai'}}catch(e){console.warn(e)}}
+  if(!r.items.length){toast('ما لقيت طلبات في النص');closeModal();return}
+  pasteState={pid,items:r.items.map(it=>({...it,guess:it.type})),sender:r.sender,eng,txt};renderPreview()}
+function renderPreview(){const P=pasteState;const p=P.pid==='me'?null:S.people[P.pid];
+  openModal(`<h3>✨ لقيت ${P.items.length} ${P.items.length===1?'طلب':'طلبات'} لـ ${esc(p?p.name:'مهامي')}<button class="x" onclick="closeModal()">×</button></h3>
+  <p class="small muted" style="margin-top:-6px">${P.eng==='ai'?'🤖 رتبها الذكاء الاصطناعي':'🧠 رتبتها بالتحليل الذكي'}. راجع بسرعة وعدّل اللي تبي، أو اضغط إضافة على طول.</p>
+  ${P.items.map((it,i)=>`<div class="prev" style="${tyStyle(it.type)}"><div class="r1"><textarea style="min-height:44px;padding:7px 9px" oninput="pasteState.items[${i}].title=this.value">${esc(it.title)}</textarea>
+    <div style="display:flex;flex-direction:column;gap:4px">${i?`<button class="mini" title="ادمج مع اللي قبله" onclick="mergeUp(${i})">⤴︎</button>`:''}<button class="mini" title="حذف" onclick="pasteState.items.splice(${i},1);renderPreview()">✕</button></div></div>
+    <div class="r2"><select onchange="pasteState.items[${i}].type=this.value;renderPreview()">${Object.entries(TYPES()).map(([k,x])=>`<option value="${k}" ${it.type===k?'selected':''}>${x.ic} ${esc(x.l)}</option>`).join('')}</select>
+    <input type="date" value="${it.due||''}" onchange="pasteState.items[${i}].due=this.value;pasteState.items[${i}].autoDue=false">
+    <div class="pr"><button class="${it.pri==3?'on':''}" onclick="pasteState.items[${i}].pri=pasteState.items[${i}].pri==3?2:3;renderPreview()">🔥</button></div></div>
+    ${it.details?`<div class="small muted" style="white-space:pre-wrap">${esc(it.details)}</div>`:''}<div class="hint">${it.autoDue?'📅 موعد افتراضي':'📅 فهمت الموعد من النص'}${it.time?' · ⏰ '+it.time:''}${it.cost?' · 💰 '+money(it.cost):''}</div></div>`).join('')}
+  <div class="btns"><button class="btn big" onclick="commitPaste()">✅ إضافة ${P.items.length} ${P.items.length===1?'طلب':'طلبات'}</button><button class="btn ghost" onclick="closeModal()">إلغاء</button></div>`)}
+function mergeUp(i){const a=pasteState.items;a[i-1].title+=' '+a[i].title;if(a[i].details)a[i-1].details=(a[i-1].details?a[i-1].details+'\n':'')+a[i].details;a.splice(i,1);renderPreview()}
+async function commitPaste(){const P=pasteState;if(!P)return;let L=null;const now=Date.now();
+  for(const[i,it]of P.items.entries()){if(!String(it.title).trim())continue;
+    if(it.type!==it.guess){const x=learnFrom(it.title,it.type);if(x){L=x;S.settings.main={...ST(),learn:x}}}
+    await dbSet('tasks/'+uid('t'),{title:String(it.title).trim(),details:it.details||'',personId:P.pid,type:it.type,pri:+it.pri||2,due:it.due||'',time:it.time||'',cost:it.cost||'',status:'open',createdAt:now+i,steps:(it.steps||[]).map(s=>({id:uid('s'),t:s,d:false})),atts:[],src:it.src||''})}
+  if(L)await dbSet('settings/main',{...clean(ST()),learn:L});
+  const n=P.items.length;pasteState=null;closeModal();toast(`✅ انضاف ${n} ${n===1?'طلب':'طلبات'}`);
+  const ta=document.getElementById('pp_'+P.pid);if(ta)ta.value='';openPerson(P.pid)}
+
+/* ================= الذكاء الاصطناعي (اختياري) ================= */
+const aiCfg=()=>{const a=ST().ai;return a&&a.key?a:AIK};
+const cleanKey=k=>String(k||'').replace(/[^\x21-\x7E]/g,'');
+const GEM_MODELS=['gemini-flash-latest','gemini-2.5-flash','gemini-2.0-flash','gemini-flash-lite-latest'];
+async function gemini(ai,body){const key=cleanKey(ai.key);if(!key)throw new Error('NOKEY');const models=ai.model?[ai.model,...GEM_MODELS]:GEM_MODELS;let last;
+  for(const m of [...new Set(models)]){let r;
+    const url=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(key)}`;
+    for(let a=0;a<2&&!r;a++){const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),25000);
+      try{r=await fetch(url,{method:'POST',body:JSON.stringify(body),signal:ac.signal})}catch(e){if(a)throw new Error('NET');await new Promise(z=>setTimeout(z,1200))}finally{clearTimeout(tm)}}
+    const j=await r.json().catch(()=>({}));if(r.ok)return j;
+    last=new Error((j.error&&j.error.message)||('HTTP '+r.status));
+    if(![404,429,500,503].includes(r.status))throw last}
+  throw last}
+async function aiText(prompt){const ai=aiCfg();if(!ai||!ai.key)throw new Error('NOKEY');let txt='';
+  if((ai.provider||'gemini')==='gemini'){const j=await gemini(ai,{contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:0.2}});txt=((j.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||'').join('')}
+  else{const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':cleanKey(ai.key),'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:ai.model||'claude-haiku-5-5',max_tokens:2000,messages:[{role:'user',content:prompt+'\nأرجع JSON فقط.'}]})});
+    const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||r.status);txt=(j.content||[]).map(c=>c.text||'').join('')}
+  const m=txt.match(/[\[{][\s\S]*[\]}]/);if(!m)throw new Error('nojson');return JSON.parse(m[0])}
+async function aiParse(txt){const TT=TYPES();const t0=today();
+  const o=await aiText(`أنت مساعد يرتب الطلبات. اليوم ${t0} (${DAYN[new Date().getDay()]}). الأسبوع في السعودية يبدأ الأحد.
+النص التالي ملصوق من رسالة أو قائمة طلبات من شخص. استخرج كل طلب/مهمة مستقلة، وتجاهل التحيات والكلام اللي مو طلب.
+الأنواع المتاحة: ${Object.entries(TT).map(([k,x])=>k+'='+x.l).join('، ')}.
+أرجع JSON: {"items":[{"title":"صياغة قصيرة وواضحة للطلب بنفس لهجة النص","details":"تفاصيل إضافية إن وجدت","type":"مفتاح النوع","due":"YYYY-MM-DD إذا ذُكر موعد أو كلمة مثل بكرة/الأحد/نهاية الأسبوع وإلا فارغ","time":"HH:MM إن ذُكر","pri":3 للعاجل و2 للعادي و1 لغير المستعجل,"cost":رقم المبلغ إن ذُكر وإلا ""}]}
+النص:
+"""${txt.slice(0,6000)}"""`);
+  return (o.items||[]).filter(x=>x&&x.title).map(x=>{const pri=[1,2,3].includes(+x.pri)?+x.pri:2;const due=/^\d{4}-\d{2}-\d{2}$/.test(x.due||'')?x.due:'';
+    return{title:String(x.title).slice(0,200),details:x.details||'',type:TT[x.type]?x.type:detectType(x.title),due:due||defaultDue(pri),autoDue:!due,time:/^\d{2}:\d{2}$/.test(x.time||'')?x.time:'',pri,cost:+x.cost||'',src:x.title}})}
+function aiErrAr(e){const m=String(e&&e.message||e);
+  if(m==='NET'||/failed to fetch|load failed|networkerror/i.test(m))return 'ما قدر يوصل لخوادم Google. جرب بيانات الجوال بدل الواي فاي.';
+  if(m==='NOKEY')return 'ما فيه مفتاح ذكاء اصطناعي، تقدر تضيفه من الإعدادات';
+  if(/API key not valid|API_KEY_INVALID/i.test(m))return 'المفتاح غير صحيح';if(/quota|RESOURCE_EXHAUSTED/i.test(m))return 'خلصت الحصة المجانية لليوم';return m}
+
+/* ================= التقسيم والمساعد ================= */
+function splitTask(id){const t=S.tasks[id];editT=id;const tpl=STEP_TPL[t.type]||STEP_TPL._;
+  openModal(`<h3>🧩 نصغّرها لين تصير سهلة<button class="x" onclick="openTask('${id}')">×</button></h3>
+  <div class="card" style="padding:12px"><b>${esc(t.title)}</b></div>
+  <p class="small muted">القاعدة: كل خطوة لازم تنسوى في أقل من 20 دقيقة. أول خطوة تكون سهلة جداً عشان تبدأ على طول.</p>
+  ${aiCfg()?`<button class="btn sec2" id="aiSp" onclick="aiSplit('${id}')">🤖 اقترح لي خطوات ذكية</button>`:''}
+  <div class="fsec" style="margin:12px 0 6px">اقتراحات جاهزة (اختر اللي يناسب)</div>
+  <div id="spl">${tpl.map((s,i)=>`<label class="step"><input type="checkbox" checked data-s="${esc(s)}"><span>${esc(s)}</span></label>`).join('')}</div>
+  <label class="small muted" style="display:block;margin-top:10px">أو اكتب خطواتك (كل خطوة بسطر)<textarea id="spt" placeholder="مثال:\nأدور رقم الفني\nأرسل له صورة المكيف"></textarea></label>
+  <div class="btns"><button class="btn big" onclick="saveSplit('${id}')">✅ اعتمد الخطوات</button></div>`)}
+async function aiSplit(id){const t=S.tasks[id];$('#aiSp').textContent='⏳ أفكر...';
+  try{const o=await aiText(`قسّم هذه المهمة إلى 3 إلى 6 خطوات صغيرة جداً وعملية بالعربي (لهجة سعودية بسيطة)، كل خطوة تنجز في أقل من 20 دقيقة، وأول خطوة سهلة جداً تبدأ فيها فوراً. المهمة: "${t.title}". ${t.details?'تفاصيل: '+t.details:''} أرجع JSON: {"steps":["..."]}`);
+    const st=(o.steps||[]).filter(Boolean);if(!st.length)throw new Error('empty');$('#spl').innerHTML=st.map(s=>`<label class="step"><input type="checkbox" checked data-s="${esc(s)}"><span>${esc(s)}</span></label>`).join('');$('#aiSp').textContent='🤖 اقترح غيرها'}
+  catch(e){$('#aiSp').textContent='❌ '+aiErrAr(e)}}
+async function saveSplit(id){const t=S.tasks[id];const a=[...document.querySelectorAll('#spl input:checked')].map(x=>x.dataset.s);
+  v('spt').split('\n').map(x=>x.trim()).filter(Boolean).forEach(x=>a.push(x));if(!a.length){toast('اختر أو اكتب خطوة');return}
+  t.steps=[...(t.steps||[]),...a.map(x=>({id:uid('s'),t:x,d:false}))];logReason(t,'تقسيم إلى '+a.length+' خطوات');await saveT(t);toast('🧩 صارت '+t.steps.length+' خطوات، ابدأ بأولها');openTask(id);render()}
+let coachQ=[],coachDone=0;
+function coach(){coachQ=sortTasks(openT().filter(t=>stOf(t)==='late'&&t.status==='open'),'late').map(t=>t._id);coachDone=0;
+  if(!coachQ.length){openModal(`<h3>🤖 المساعد<button class="x" onclick="closeModal()">×</button></h3><div class="empty"><div class="e">🏆</div>ما عندك ولا مهمة متأخرة. كفو!</div>`);return}coachStep()}
+function coachStep(){while(coachQ.length&&!(S.tasks[coachQ[0]]&&stOf(S.tasks[coachQ[0]])==='late'))coachQ.shift();
+  if(!coachQ.length){openModal(`<h3>🤖 المساعد<button class="x" onclick="closeModal()">×</button></h3><div class="empty"><div class="e">🎉</div><b>رتبنا ${coachDone} ${coachDone===1?'مهمة':'مهام'}</b><p>كذا الصورة أوضح. ابدأ بأول خطوة الحين وخلك على الهدف 💪</p></div><div class="btns"><button class="btn" onclick="closeModal();go('home')">تمام</button></div>`);render();return}
+  const t=S.tasks[coachQ[0]];const ld=lateDays(t);const p=personOf(t);
+  const q=ld>=14?'هذي صار لها فترة طويلة 😅 وش السالفة معها؟':(t.postponed||0)>=2?`أجلتها ${t.postponed} مرات. وش اللي معطلها فعلاً؟`:'وش اللي أخّرها؟';
+  openModal(`<h3>🤖 المساعد <span class="small muted">باقي ${coachQ.length}</span><button class="x" onclick="closeModal()">×</button></h3>
+  <div class="trow s-late" style="grid-template-columns:1fr auto"><div><b>${esc(t.title)}</b><div class="small muted">${p?'طلب '+esc(p.name)+' · ':''}${TY(t.type).ic} ${esc(TY(t.type).l)}</div></div><div class="cdb"><b>${ld}</b><small>${dayWord(ld)} تأخير</small></div></div>
+  <p style="font-weight:600;margin:14px 2px 10px">${q}</p>
+  <div class="opts">
+   <button class="opt" onclick="coachAct('done')"><span class="e">✅</span><div>سويتها خلاص<small>أقفلها وخذ نقاط الإنقاذ +${10+Math.min(ld,10)*2}</small></div></button>
+   <button class="opt" onclick="coachAct('big')"><span class="e">🧩</span><div>كبيرة ومو عارف من وين أبدأ<small>نقسمها لخطوات صغيرة</small></div></button>
+   <button class="opt" onclick="coachAct('time')"><span class="e">🕐</span><div>ما لقيت وقت<small>نبدأ 10 دقايق الحين أو نحدد موعد واقعي</small></div></button>
+   <button class="opt" onclick="coachAct('wait')"><span class="e">⏳</span><div>أنتظر أحد ثاني<small>تنتقل لقائمة الانتظار</small></div></button>
+   <button class="opt" onclick="coachAct('forgot')"><span class="e">😶</span><div>نسيتها<small>نحطها اليوم وأذكّرك</small></div></button>
+   <button class="opt" onclick="coachAct('drop')"><span class="e">🗑️</span><div>ما عادت مطلوبة<small>تنلغي وتطلع من القائمة</small></div></button>
+  </div><div class="btns"><button class="btn ghost sm" onclick="coachQ.push(coachQ.shift());coachStep()">تخطي ←</button></div>`)}
+async function coachAct(a){const id=coachQ[0];const t=S.tasks[id];coachDone++;
+  if(a==='done'){coachQ.shift();await completeTask(id);setTimeout(coachStep,400);return}
+  if(a==='big'){logReason(t,'سبب التأخير: كبيرة ومو واضحة');t.due=today();await saveT(t);coachQ.shift();splitTask(id);return}
+  if(a==='time'){logReason(t,'سبب التأخير: ما فيه وقت');await saveT(t);openModal(`<h3>🕐 خلنا نلقى لها وقت<button class="x" onclick="coachStep()">×</button></h3>
+    <div class="opts"><button class="opt" onclick="coachQ.shift();startFocus('${id}',10)"><span class="e">▶️</span><div>أبدأ 10 دقايق الحين<small>أحياناً البداية هي كل اللي نحتاجه</small></div></button>
+    ${[[0,'اليوم'],[1,'بكرة'],[3,'بعد 3 أيام'],[7,'الأسبوع الجاي']].map(([d,l])=>`<button class="opt" onclick="coachPost('${id}',${d})"><span class="e">📆</span><div>${l}<small>${fdl(plus(d))}</small></div></button>`).join('')}</div>`);return}
+  if(a==='wait'){openModal(`<h3>⏳ تنتظر مين؟<button class="x" onclick="coachStep()">×</button></h3><input id="wf" placeholder="مثال: رد المدير، الفني"><div class="btns"><button class="btn" onclick="coachWait('${id}')">حفظ</button></div>`);return}
+  if(a==='forgot'){logReason(t,'سبب التأخير: نسيان');t.due=today();t.pri=3;await saveT(t);coachQ.shift();toast('📍 صارت لليوم وعاجلة');coachStep();return}
+  if(a==='drop'){logReason(t,'ألغيت: ما عادت مطلوبة');t.status='cancel';await saveT(t);coachQ.shift();toast('انشالت من القائمة');coachStep();return}}
+async function coachPost(id,d){const t=S.tasks[id];if(!t.origDue)t.origDue=t.due;t.due=plus(d);t.postponed=(t.postponed||0)+1;await saveT(t);coachQ.shift();toast('📅 '+fdl(t.due));coachStep()}
+async function coachWait(id){const t=S.tasks[id];logReason(t,'سبب التأخير: بانتظار '+v('wf'));t.status='waiting';t.waitFor=v('wf');await saveT(t);coachQ.shift();coachStep()}
+
+/* ================= وضع التركيز ================= */
+let FT={left:0,total:0,run:false,h:null,start:0};
+function startFocus(id,mins){focusT=id;const t=S.tasks[id];const nx=(t.steps||[]).find(s=>!s.d);
+  if(!mins){openModal(`<h3>▶️ وضع التركيز<button class="x" onclick="closeModal()">×</button></h3><div class="card" style="padding:12px"><b>${esc(t.title)}</b>${nx?`<div class="small" style="margin-top:4px">👉 الخطوة الجاية: ${esc(nx.t)}</div>`:''}</div>
+   <p class="small muted">اختر مدة قصيرة، وطفّ الإشعارات. المهم تبدأ.</p><div class="opts">${[[5,'5 دقايق','للبداية بس'],[10,'10 دقايق','بداية مريحة'],[15,'15 دقيقة','جلسة قصيرة'],[25,'25 دقيقة','جلسة كاملة'],[45,'45 دقيقة','شغل عميق']].map(([m,l,s])=>`<button class="opt" onclick="startFocus('${id}',${m})"><span class="e">⏱️</span><div>${l}<small>${s}</small></div></button>`).join('')}</div>`);return}
+  clearInterval(FT.h);FT={left:mins*60,total:mins*60,run:true,start:Date.now(),h:null,mins,logged:false};drawFocus();FT.h=setInterval(()=>{if(!FT.run)return;FT.left--;if(FT.left<=0){clearInterval(FT.h);focusEnd(true)}else updFocus()},1000)}
+function drawFocus(){const t=S.tasks[focusT];const nx=(t.steps||[]).find(s=>!s.d);
+  openModal(`<div class="focus"><h3 style="justify-content:center">🎯 ${esc(t.title.slice(0,60))}</h3>${nx?`<div class="small muted">👉 ${esc(nx.t)}</div>`:''}
+  <div class="fring" id="fr" style="--p:0"><div><b id="fclock">--:--</b></div></div>
+  <div class="btns" style="justify-content:center"><button class="btn" id="fpause" onclick="FT.run=!FT.run;this.textContent=FT.run?'⏸️ إيقاف مؤقت':'▶️ كمّل'">⏸️ إيقاف مؤقت</button><button class="btn ok" onclick="clearInterval(FT.h);focusEnd(false)">✅ خلصت</button><button class="btn ghost" onclick="clearInterval(FT.h);focusLog();closeModal()">إنهاء</button></div>
+  <p class="small muted">كل 5 دقايق تركيز = نقطة ⭐</p></div>`);updFocus()}
+function updFocus(){const m=Math.floor(FT.left/60),s=FT.left%60;const c=$('#fclock');if(c)c.textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');const r=$('#fr');if(r)r.style.setProperty('--p',(1-FT.left/FT.total)*100)}
+async function focusLog(){const t=S.tasks[focusT];if(!t||FT.logged)return FT.usedLast||0;FT.logged=true;const used=Math.round((FT.total-FT.left)/60);FT.usedLast=used;if(used>0){t.focusMin=(+t.focusMin||0)+used;logReason(t,'تركيز '+used+' دقيقة');await saveT(t)}return used}
+async function focusEnd(timeUp){const used=await focusLog();beep();const t=S.tasks[focusT];const nx=(t.steps||[]).find(s=>!s.d);
+  openModal(`<div class="focus"><div class="empty"><div class="e">${timeUp?'⏰':'👏'}</div><b>${timeUp?'خلص الوقت!':'كفو!'} اشتغلت ${used} دقيقة</b></div>
+  <div class="opts">${nx?`<button class="opt" onclick="toggleStep('${t._id}','${nx.id}',true)"><span class="e">☑️</span><div>خلصت الخطوة: ${esc(nx.t)}</div></button>`:''}
+  <button class="opt" onclick="completeTask('${t._id}');closeModal()"><span class="e">✅</span><div>خلصت المهمة كلها</div></button>
+  <button class="opt" onclick="startFocus('${t._id}',${FT.mins||10})"><span class="e">🔁</span><div>جلسة ثانية</div></button>
+  <button class="opt" onclick="closeModal();render()"><span class="e">☕</span><div>استراحة، أكمل بعدين</div></button></div></div>`)}
+function beep(){if(ST().sound===false)return;try{const c=new (window.AudioContext||window.webkitAudioContext)();[0,.18,.36].forEach((d,i)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=[660,880,1100][i];o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.18,c.currentTime+d);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+d+.25);o.start(c.currentTime+d);o.stop(c.currentTime+d+.3)})}catch(e){}if(navigator.vibrate)navigator.vibrate([120,60,120])}
+function celebrate(txt){if(ST().sound!==false){try{const c=new (window.AudioContext||window.webkitAudioContext)();const o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.setValueAtTime(700,c.currentTime);o.frequency.exponentialRampToValueAtTime(1400,c.currentTime+.15);o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.12,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.3);o.start();o.stop(c.currentTime+.32)}catch(e){}}
+  const cols=['#f6c445','#5443d1','#16a34a','#db2777','#0e9bd8','#ff8a3d'];for(let i=0;i<22;i++){const s=document.createElement('i');s.className='cf';s.style.background=cols[i%6];s.style.setProperty('--x',(Math.random()*360-180)+'px');s.style.setProperty('--y',(Math.random()*-260+60)+'px');s.style.setProperty('--r',(Math.random()*720)+'deg');document.body.appendChild(s);setTimeout(()=>s.remove(),1400)}
+  if(txt){const p=document.createElement('div');p.className='pop';p.textContent=txt;document.body.appendChild(p);setTimeout(()=>p.remove(),1400)}}
+</script>
+<script>
+/* ================= الصور والصوت والإملاء ================= */
+let imgTarget=null;
+function pickImg(target,src){imgTarget=target;const el=src==='cam'?$('#imgCam'):$('#imgGal');if(target==='person'){$('#imgGal').removeAttribute('multiple')}else $('#imgGal').setAttribute('multiple','');el.value='';el.click()}
+function shrink(file,max=1400,q=.8){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{let w=im.width,h=im.height;const k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);
+  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);res(c.toDataURL('image/jpeg',q))};im.onerror=rej;im.src=fr.result};fr.onerror=rej;fr.readAsDataURL(file)})}
+async function onImgs(files){files=[...files];if(!files.length)return;
+  if(imgTarget==='person'){const d=await shrink(files[0],320,.82);editN.photo=d;$('#pphoto').innerHTML=`<div class="pav"><img src="${d}"></div>`;return}
+  toast('⏳ جاري حفظ الصور...');
+  for(const f of files){try{const full=await shrink(f);const th=await shrink(f,260,.7);const id=await blobPut(full);const a={id,k:'img',th,at:Date.now()};
+    if(imgTarget==='task'){const t=S.tasks[editT];t.atts=[...(t.atts||[]),a];await saveT(t)}else if(imgTarget==='note'){editN.atts=[...(editN.atts||[]),a]}}catch(e){toast('تعذر حفظ صورة')}}
+  if(imgTarget==='task')openTask(editT);else if(imgTarget==='note')$('#nAtt').innerHTML=(editN.atts||[]).map(a=>attHTML(a,'n')).join('');toast('✓ انحفظت')}
+$('#imgCam').addEventListener('change',e=>onImgs(e.target.files));$('#imgGal').addEventListener('change',e=>onImgs(e.target.files));
+function attHTML(a,kind,tid){const del=kind==='t'?`delAtt('${tid}','${a.id}')`:`editN.atts=editN.atts.filter(x=>x.id!=='${a.id}');blobDel('${a.id}');this.closest('.a').remove()`;
+  return `<div class="a" onclick="viewAtt('${a.id}','${a.k}')">${a.k==='img'?`<img src="${a.th||''}">`:`🎙️<small>${a.dur?fmtDur(a.dur):'صوت'}</small>`}<button class="del" onclick="event.stopPropagation();${del}">×</button></div>`}
+const fmtDur=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');
+async function delAtt(tid,aid){if(!await ask('حذف المرفق؟','حذف'))return openTask(tid);const t=S.tasks[tid];t.atts=(t.atts||[]).filter(a=>a.id!==aid);await saveT(t);blobDel(aid);openTask(tid)}
+async function viewAtt(id,k){const w=document.createElement('div');w.className='modal';w.style.zIndex=70;w.onclick=e=>{if(e.target===w)w.remove()};
+  w.innerHTML=`<div class="sheet" style="text-align:center"><h3>${k==='img'?'🖼️ صورة':'🎙️ تسجيل'}<button class="x" onclick="this.closest('.modal').remove()">×</button></h3><div class="empty">⏳ جاري التحميل...</div></div>`;document.body.appendChild(w);
+  const d=await blobGet(id);const box=w.querySelector('.empty');if(!d){box.textContent='تعذر التحميل';return}
+  box.outerHTML=k==='img'?`<img src="${d}" style="max-width:100%;max-height:75vh;border-radius:14px"><div class="btns" style="justify-content:center"><a class="btn sm ghost" href="${d}" download="photo.jpg">⬇️ حفظ</a></div>`:`<audio controls autoplay src="${d}" style="width:100%"></audio>`}
+async function toggleRec(target){if(rec){rec.stop();return}
+  if(!navigator.mediaDevices||!window.MediaRecorder){toast('التسجيل غير مدعوم في هذا المتصفح');return}
+  try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});const mt=['audio/webm;codecs=opus','audio/mp4','audio/webm','audio/ogg'].find(x=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(x))||'';
+    const r=new MediaRecorder(stream,mt?{mimeType:mt,audioBitsPerSecond:32000}:{});const ch=[];const t0=Date.now();rec=r;
+    r.ondataavailable=e=>e.data.size&&ch.push(e.data);
+    const box=$(target==='task'?'#recBox':'#nRec');const btn=$(target==='task'?'#recB':'#nRecB');
+    const tk=setInterval(()=>{if(box)box.innerHTML=`<div class="rec"><span class="dot"></span>جاري التسجيل ${fmtDur((Date.now()-t0)/1000)} · اضغط الزر مرة ثانية للإيقاف</div>`;if(Date.now()-t0>180000)r.stop()},500);
+    if(btn)btn.textContent='⏹️ إيقاف التسجيل';
+    r.onstop=async()=>{clearInterval(tk);rec=null;stream.getTracks().forEach(x=>x.stop());if(btn)btn.textContent='🎙️ تسجيل صوت';if(box)box.innerHTML='<div class="small muted">⏳ جاري الحفظ...</div>';
+      const blob=new Blob(ch,{type:r.mimeType||mt||'audio/webm'});const d=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(blob)});
+      const id=await blobPut(d);const a={id,k:'aud',dur:(Date.now()-t0)/1000,at:Date.now()};
+      if(target==='task'){const t=S.tasks[editT];t.atts=[...(t.atts||[]),a];await saveT(t);openTask(editT)}else{editN.atts=[...(editN.atts||[]),a];$('#nAtt').innerHTML=editN.atts.map(x=>attHTML(x,'n')).join('');if(box)box.innerHTML=''}toast('🎙️ انحفظ التسجيل')};
+    r.start(1000)}catch(e){toast('ما تم السماح بالمايك')}}
+let SR=null;
+function dictate(el,btn){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(SR){SR.stop();return}
+  if(!R){toast('استخدم زر المايك 🎤 اللي في الكيبورد للكتابة بالصوت');$('#'+el).focus();return}
+  const r=new R();r.lang='ar-SA';r.continuous=true;r.interimResults=true;SR=r;const ta=$('#'+el);const start=ta.value;let fin='';$('#'+btn).classList.add('on');
+  r.onresult=e=>{let it='';for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)fin+=x[0].transcript+'\n';else it+=x[0].transcript}ta.value=(start?start+'\n':'')+fin+it};
+  r.onend=()=>{SR=null;const b=$('#'+btn);if(b)b.classList.remove('on')};r.onerror=e=>{if(e.error==='not-allowed')toast('اسمح للمتصفح باستخدام المايك')};r.start();toast('🎤 تكلم... اضغط المايك مرة ثانية للإيقاف')}
+
+/* ================= الملاحظات ================= */
+function noteCard(n){const img=(n.atts||[]).find(a=>a.k==='img');const aud=(n.atts||[]).filter(a=>a.k==='aud').length;const cl=(n.check||[]);
+  return `<div class="nc" style="--nc:${n.color||'#fff'}" onclick="openNote('${n._id}')">${n.pin?'<span style="float:left">📌</span>':''}${n.title?`<h4>${esc(n.title)}</h4>`:''}
+  ${n.body?`<p>${esc(n.body)}</p>`:''}${cl.length?`<div class="small" style="margin-top:6px">${cl.slice(0,5).map(c=>(c.d?'☑️ <s>':'▫️ ')+esc(c.t)+(c.d?'</s>':'')).join('<br>')}${cl.length>5?'<br>…':''}</div>`:''}
+  ${img?`<img src="${img.th}">`:''}<div class="ft">${aud?`<span>🎙️ ${aud}</span>`:''}${(n.tags||[]).map(t=>`<span>#${esc(t)}</span>`).join('')}${n.personId&&S.people[n.personId]?`<span>👤 ${esc(S.people[n.personId].name)}</span>`:''}<span style="margin-right:auto">${fd(tsDate(n.at))}</span></div></div>`}
+function vNotes(){const q=norm(NF.q);let a=Object.values(S.notes).filter(n=>(!q||norm((n.title||'')+' '+(n.body||'')+' '+(n.tags||[]).join(' ')+' '+(n.check||[]).map(c=>c.t).join(' ')).includes(q))&&(!NF.tag||(n.tags||[]).includes(NF.tag)));
+  a.sort((x,y)=>(y.pin?1:0)-(x.pin?1:0)||(y.at||0)-(x.at||0));const tags=[...new Set(Object.values(S.notes).flatMap(n=>n.tags||[]))];
+  return `<h2 class="sec">📝 الملاحظات <button class="btn sm" onclick="openNote()">＋ ملاحظة</button></h2>
+  <div class="filters"><input placeholder="🔍 دوّر في ملاحظاتك" value="${esc(NF.q)}" oninput="NF.q=this.value;clearTimeout(window._nq);window._nq=setTimeout(()=>{render();const e=document.querySelector('.filters input');e.focus();e.setSelectionRange(e.value.length,e.value.length)},350)"></div>
+  ${tags.length?`<div class="seg"><button class="${!NF.tag?'on':''}" onclick="NF.tag='';render()">الكل</button>${tags.map(t=>`<button class="${NF.tag===t?'on':''}" onclick="NF.tag='${esc(t)}';render()">#${esc(t)}</button>`).join('')}</div>`:''}
+  <div class="btns" style="margin:0 0 12px"><button class="btn sm sec2" onclick="openNote(null,'cam')">📷 صوّر ملاحظة</button><button class="btn sm sec2" onclick="openNote(null,'rec')">🎙️ ملاحظة صوتية</button><button class="btn sm sec2" onclick="openNote(null,'mic')">🎤 اكتب بصوتك</button><button class="btn sm sec2" onclick="openNote(null,'list')">☑️ قائمة</button></div>
+  ${a.length?`<div class="notes">${a.map(noteCard).join('')}</div>`:'<div class="card empty"><div class="e">🗒️</div>اكتب أي شي تخاف تنساه: أرقام، أفكار، مقاسات، كلام قالوه لك...</div>'}`}
+function openNote(id,mode){const n=id?S.notes[id]:{color:NCOL[1],tags:[],check:mode==='list'?[{t:'',d:false}]:[],atts:[]};editN={...clean(n),_id:id||'',atts:[...(n.atts||[])],check:[...(n.check||[])].map(c=>({...c}))};
+  openModal(`<h3>${id?'✏️ ملاحظة':'＋ ملاحظة جديدة'}<button class="x" onclick="closeModal()">×</button></h3>
+  <input id="nt" placeholder="العنوان (اختياري)" value="${esc(n.title||'')}" style="font-weight:700;font-size:17px;margin-bottom:8px">
+  <div style="position:relative"><textarea id="nb" style="min-height:150px" placeholder="اكتب هنا...">${esc(n.body||'')}</textarea><button class="mini mic" id="mic_n" style="position:absolute;left:6px;bottom:8px" onclick="dictate('nb','mic_n')">🎤</button></div>
+  <div id="nChk" style="margin-top:8px"></div><button class="btn sm ghost" onclick="editN.check.push({t:'',d:false});drawChk()">☑️ ＋ بند</button>
+  <div class="fsec" style="margin:12px 0 6px">اللون</div><div class="cols">${NCOL.map(c=>`<button style="background:${c}" class="${(n.color||'#fff')===c?'on':''}" onclick="editN.color='${c}';document.querySelectorAll('.cols button').forEach(b=>b.classList.remove('on'));this.classList.add('on')"></button>`).join('')}</div>
+  <div class="form" style="margin-top:10px"><label>وسوم (افصل بفاصلة)<input id="ntag" value="${esc((n.tags||[]).join('، '))}" placeholder="أرقام، أفكار، المزرعة"></label>
+  <label>مرتبطة بشخص<select id="nper"><option value="">بدون</option>${Object.values(S.people).map(p=>`<option value="${p._id}" ${n.personId===p._id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
+  <label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="npin" ${n.pin?'checked':''}> 📌 تثبيت في الرئيسية</label></div>
+  <div class="fsec" style="margin:12px 0 6px">📎 صور وصوت</div><div class="att" id="nAtt">${editN.atts.map(a=>attHTML(a,'n')).join('')}</div>
+  <div class="btns"><button class="btn sm ghost" onclick="pickImg('note','cam')">📷 تصوير</button><button class="btn sm ghost" onclick="pickImg('note','gal')">🖼️ الاستديو</button><button class="btn sm ghost" id="nRecB" onclick="toggleRec('note')">🎙️ تسجيل صوت</button></div><div id="nRec"></div>
+  <div class="btns" style="margin-top:16px"><button class="btn big" onclick="saveNote()">💾 حفظ</button>${id?`<button class="btn sec2" onclick="noteToTask()">➡️ حوّلها لمهمة</button><button class="btn ghost" onclick="shareNote()">📤</button><button class="btn warn" onclick="delNote('${id}')">🗑️</button>`:''}</div>`);
+  drawChk();if(mode==='cam')setTimeout(()=>pickImg('note','cam'),200);if(mode==='rec')setTimeout(()=>toggleRec('note'),200);if(mode==='mic')setTimeout(()=>dictate('nb','mic_n'),200)}
+function drawChk(){$('#nChk').innerHTML=editN.check.map((c,i)=>`<div class="step ${c.d?'dn':''}"><input type="checkbox" ${c.d?'checked':''} onchange="editN.check[${i}].d=this.checked;this.parentNode.classList.toggle('dn',this.checked)"><input style="border:0;padding:4px;background:transparent" value="${esc(c.t)}" oninput="editN.check[${i}].t=this.value" placeholder="بند..." onkeydown="if(event.key==='Enter'){editN.check.splice(${i+1},0,{t:'',d:false});drawChk();setTimeout(()=>document.querySelectorAll('#nChk input:not([type=checkbox])')[${i+1}].focus(),30)}"><button class="mini" style="width:28px;height:28px" onclick="editN.check.splice(${i},1);drawChk()">×</button></div>`).join('')}
+function noteData(){return{title:v('nt'),body:$('#nb').value,color:editN.color||'#ffffff',tags:v('ntag').split(/[،,]/).map(x=>x.trim().replace(/^#/,'')).filter(Boolean),personId:v('nper'),pin:$('#npin').checked,check:editN.check.filter(c=>c.t.trim()),atts:editN.atts||[],at:Date.now(),createdAt:editN.createdAt||Date.now()}}
+async function saveNote(){const d=noteData();if(!d.title&&!d.body.trim()&&!d.check.length&&!d.atts.length){toast('الملاحظة فاضية');return}await dbSet('notes/'+(editN._id||uid('n')),d);closeModal();toast('تم الحفظ ✓');render()}
+async function delNote(id){if(!await ask('حذف الملاحظة؟','حذف'))return openNote(id);for(const a of S.notes[id].atts||[])blobDel(a.id);await dbDel('notes/'+id);closeModal();render()}
+async function noteToTask(){const d=noteData();const title=d.title||d.body.split('\n')[0].slice(0,120);const nid=uid('t');
+  await dbSet('tasks/'+nid,{title,details:d.title?d.body:d.body.split('\n').slice(1).join('\n'),personId:d.personId||'me',type:detectType(d.title+' '+d.body),pri:detectPri(d.body),due:detectDate(d.body)||defaultDue(2),status:'open',createdAt:Date.now(),steps:d.check.map(c=>({id:uid('s'),t:c.t,d:c.d})),atts:d.atts});
+  toast('➡️ صارت مهمة');openTask(nid)}
+function shareNote(){const d=noteData();const txt=[d.title,d.body,...d.check.map(c=>(c.d?'✅ ':'▫️ ')+c.t)].filter(Boolean).join('\n');if(navigator.share)navigator.share({text:txt}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank')}
+
+/* ================= الإنجازات ================= */
+function vWins(){const p=totalPts(),L=levelOf(p),sk=streak(),bs=bestStreak();const done=allT().filter(t=>t.status==='done');const B=badges();
+  const days=[...Array(14)].map((_,i)=>plus(i-13));const cnt=days.map(d=>doneOn(d).length);const mx=Math.max(1,...cnt);
+  const rescued=done.filter(t=>lateDays(t)>0).length;const fm=sum(allT(),t=>t.focusMin);const ont=done.filter(t=>t.due&&lateDays(t)===0).length;
+  return `<div class="hero" style="cursor:default"><div class="lb">مستواك</div><h3 style="font-size:26px">⭐ ${p} نقطة · ${LVLN[Math.min(L.L-1,LVLN.length-1)]}</h3><div class="who">المستوى ${L.L} · باقي ${L.b-p} نقطة للمستوى ${L.L+1}</div>
+   <div class="lvl" style="background:rgba(255,255,255,.25);height:12px;margin-top:10px"><i style="width:${L.pct}%"></i></div></div>
+  <div class="kpis" style="margin-top:12px"><div class="kpi" style="--c:var(--orange)"><div class="i">🔥</div><div class="l">أيام متتالية</div><div class="v">${sk}</div></div>
+   <div class="kpi" style="--c:var(--gold)"><div class="i">🏅</div><div class="l">أفضل سلسلة</div><div class="v">${bs}</div></div>
+   <div class="kpi" style="--c:var(--green)"><div class="i">✅</div><div class="l">كل المنجز</div><div class="v">${done.length}</div></div>
+   <div class="kpi" style="--c:var(--red)"><div class="i">🛟</div><div class="l">متأخرات أنقذتها</div><div class="v">${rescued}</div></div>
+   <div class="kpi" style="--c:var(--pri)"><div class="i">⏱️</div><div class="l">في وقتها</div><div class="v">${done.length?Math.round(ont/done.length*100):0}%</div></div>
+   <div class="kpi" style="--c:var(--pink)"><div class="i">🎯</div><div class="l">ساعات تركيز</div><div class="v">${r2(fm/60)}</div></div></div>
+  <h2 class="sec">📈 آخر 14 يوم</h2><div class="card"><div class="vbars">${days.map((d,i)=>`<div class="vb"><b>${cnt[i]||''}</b><i class="${d===today()?'today':''}" style="height:${cnt[i]/mx*100}%"></i>${pd(d).getDate()}</div>`).join('')}</div></div>
+  <h2 class="sec">🏆 الأوسمة <span class="r muted">${B.filter(b=>b[3]).length}/${B.length}</span></h2>
+  <div class="badges">${B.map(([e,n,d,ok])=>`<div class="bdg ${ok?'':'lock'}"><div class="e">${e}</div><b>${n}</b><small>${d}</small></div>`).join('')}</div>
+  <div class="card small muted" style="margin-top:14px">💡 <b>كيف تجمع النقاط:</b> كل مهمة 10 · العاجلة +5 · في وقتها +5 · <b>المتأخرة لما تنقذها +2 عن كل يوم تأخير (لين 20)</b> · كل خطوة +2 · كل 5 دقايق تركيز +1 · تحقيق هدف اليوم +5</div>`}
+</script>
+<script>
+/* ================= التقارير ================= */
+const REPS=[['summary','📊','التقرير الشامل','الصورة الكاملة'],['person','👤','تقرير شخص','طلبات شخص وحالتها'],['overdue','⏰','المتأخرات','أيام التأخير لكل طلب'],['done','✅','المنجز','اللي خلص في الفترة'],
+  ['cost','💰','التكاليف والوقت','المصاريف وقيمة الوقت'],['delay','🔍','أسباب التأخير','وين تتعطل وليش'],['week','🗓️','المراجعة الأسبوعية','اللي فات واللي جاي'],['types','🗂️','حسب النوع','أداء كل نوع']];
+function rng(){if(repDays==='c')return[repFrom||'2000-01-01',repTo||today()];return[repDays?plus(-repDays+1):'2000-01-01',today()]}
+const inR=(ms,[a,b])=>{if(!ms)return false;const d=tsDate(ms);return d>=a&&d<=b};
+const rk=(l,v,c)=>`<div><small>${l}</small><b style="${c?'color:'+c:''}">${v}</b></div>`;
+function hbars(rows,cls=''){const mx=Math.max(1,...rows.map(r=>r[1]));return `<div class="hbars">${rows.map(r=>`<div class="hb"><span>${r[0]}</span><div class="tr"><i class="${cls}" style="width:${r[1]/mx*100}%"></i></div><b>${r[2]??r[1]}</b></div>`).join('')}</div>`}
+const tbl=(h,rows,foot)=>`<div class="tbl"><table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.join('')||`<tr><td colspan="${h.length}" class="muted">لا يوجد</td></tr>`}</tbody>${foot?`<tfoot><tr>${foot.map(x=>`<td>${x}</td>`).join('')}</tr></tfoot>`:''}</table></div>`;
+const stTxt=t=>t.status==='done'?'✅ منجزة':t.status==='cancel'?'⛔ ملغية':t.status==='waiting'?'⏳ بانتظار':stOf(t)==='late'?`🔴 متأخرة ${lateDays(t)} يوم`:stOf(t)==='today'?'🟠 اليوم':'🟢 مفتوحة';
+const durDays=t=>t.doneAt?Math.max(0,dBetween(tsDate(t.createdAt),tsDate(t.doneAt))):null;
+const rate=()=>+ST().rate||0;
+const tHours=t=>(+t.focusMin||0)/60||(t.status==='done'&&+t.est?(+t.est)/60:0);
+function vRep(){const R=rng();const P=Object.values(S.people);
+  const body={summary:repSummary,person:repPersonR,overdue:repOverdue,done:repDone,cost:repCost,delay:repDelay,week:repWeek,types:repTypes}[repType](R);
+  const title=REPS.find(r=>r[0]===repType);const per=repDays==='c'?`${fd(R[0])} إلى ${fd(R[1])}`:repDays?`آخر ${repDays} يوم (${fd(R[0])} - ${fd(R[1])})`:'كل الفترات';
+  return `<div class="noprint"><div class="rcards">${REPS.map(([k,e,l,d])=>`<button class="rc ${repType===k?'on':''}" onclick="repType='${k}';render()"><div class="e">${e}</div><b>${l}</b><small>${d}</small></button>`).join('')}</div>
+  <div class="filters" style="margin-top:12px"><select onchange="repDays=this.value==='c'?'c':+this.value;render()">${[[7,'آخر أسبوع'],[30,'آخر شهر'],[90,'آخر 3 شهور'],[365,'آخر سنة'],[0,'كل الفترات'],['c','فترة مخصصة']].map(([k,l])=>`<option value="${k}" ${repDays==k?'selected':''}>${l}</option>`).join('')}</select>
+   ${repDays==='c'?`<input type="date" value="${repFrom}" onchange="repFrom=this.value;render()"><input type="date" value="${repTo}" onchange="repTo=this.value;render()">`:''}
+   ${repType==='person'?`<select onchange="repPerson=this.value;render()"><option value="me">🙋 مهامي</option>${P.map(p=>`<option value="${p._id}" ${repPerson===p._id?'selected':''}>${esc(p.name)}</option>`).join('')}</select>`:''}
+   <button class="btn" onclick="window.print()">🖨️ طباعة / PDF</button><button class="btn wa" onclick="shareRep()">📤 مشاركة نص</button></div></div>
+  <div class="rep" id="rep"><div class="rh"><div><h2>${title[1]} ${title[2]}</h2><p>${per}</p></div><div style="text-align:left"><b style="font-size:13px">🧠 ذاكرتي</b><p>${esc(ownerName())}<br>صدر ${fd(today())} ${new Date().toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'})}</p></div></div>
+  ${body}<div class="sign"><span>تقرير آلي من برنامج ذاكرتي</span><span>${hijS(today())}</span></div></div>`}
+function repSummary(R){const A=allT();const cr=A.filter(t=>inR(t.createdAt,R)),dn=A.filter(t=>t.status==='done'&&inR(t.doneAt,R)),O=openT(),L=O.filter(t=>stOf(t)==='late');
+  const ont=dn.filter(t=>t.due&&lateDays(t)===0).length;const avgD=dn.length?r2(sum(dn,durDays)/dn.length):0;
+  const ppl=[{_id:'me',name:'مهامي'},...Object.values(S.people)].map(p=>{const T=A.filter(t=>(t.personId||'me')===p._id);const o=T.filter(isOpen);return{p,o:o.length,l:o.filter(t=>stOf(t)==='late').length,ls:sum(o,lateDays),d:T.filter(t=>t.status==='done'&&inR(t.doneAt,R)).length,c:sum(T.filter(t=>inR(t.createdAt,R)),t=>t.cost)}}).filter(x=>x.o||x.d);
+  const ty=Object.entries(TYPES()).map(([k,x])=>[x.ic+' '+x.l,O.filter(t=>t.type===k).length]).filter(r=>r[1]);
+  return `<div class="rk">${rk('طلبات جديدة',cr.length)}${rk('منجزة',dn.length,'#15803d')}${rk('مفتوحة الآن',O.length,'#5443d1')}${rk('متأخرة الآن',L.length,'#d03b2f')}${rk('مجموع أيام التأخير',sum(L,lateDays),'#d03b2f')}${rk('أنجزت في وقتها',dn.length?Math.round(ont/dn.length*100)+'%':'-')}${rk('متوسط مدة الإنجاز',avgD+' يوم')}${rk('التكاليف',money(sum(cr,t=>t.cost)))}</div>
+  <h4>👥 حسب الشخص</h4>${tbl(['الشخص','مفتوحة','متأخرة','أيام التأخير','منجزة بالفترة','التكلفة'],ppl.sort((a,b)=>b.ls-a.ls).map(x=>`<tr><td>${esc(x.p.name)}</td><td>${x.o}</td><td>${x.l}</td><td>${x.ls}</td><td>${x.d}</td><td>${x.c?money(x.c):'-'}</td></tr>`),['المجموع',sum(ppl,x=>x.o),sum(ppl,x=>x.l),sum(ppl,x=>x.ls),sum(ppl,x=>x.d),money(sum(ppl,x=>x.c))])}
+  <h4>🗂️ المفتوحة حسب النوع</h4>${ty.length?hbars(ty):'<p class="muted">لا يوجد</p>'}
+  <h4>⏰ أكثر المتأخرات</h4>${tbl(['المهمة','لمن','الموعد','التأخير'],sortTasks(L,'late').slice(0,10).map(t=>`<tr><td>${esc(t.title)}</td><td>${esc(pName(t))}</td><td>${fd(t.due)}</td><td style="color:#d03b2f;font-weight:700">${lateDays(t)} يوم</td></tr>`))}`}
+function repPersonR(R){const id=repPerson||'me';const T=allT().filter(t=>(t.personId||'me')===id);const O=sortTasks(T.filter(isOpen),'near');const D=T.filter(t=>t.status==='done'&&inR(t.doneAt,R)).sort((a,b)=>b.doneAt-a.doneAt);const p=S.people[id];
+  return `<div class="rk">${rk('الشخص',esc(p?p.name:'مهامي'))}${rk('كل الطلبات',T.length)}${rk('مفتوحة',O.length,'#5443d1')}${rk('متأخرة',O.filter(t=>stOf(t)==='late').length,'#d03b2f')}${rk('منجزة بالفترة',D.length,'#15803d')}${rk('التكلفة',money(sum(T,t=>t.cost)))}</div>
+  <h4>⏳ المفتوحة</h4>${tbl(['#','الطلب','النوع','انضاف','الموعد','الحالة'],O.map((t,i)=>`<tr><td>${i+1}</td><td>${esc(t.title)}${(t.steps||[]).length?`<br><small class="muted">🧩 ${stepsInfo(t).d}/${stepsInfo(t).n}</small>`:''}</td><td>${TY(t.type).ic} ${esc(TY(t.type).l)}</td><td>${fd(tsDate(t.createdAt))}</td><td>${fd(t.due)}</td><td>${stTxt(t)}</td></tr>`))}
+  <h4>✅ المنجزة في الفترة</h4>${tbl(['الطلب','انضاف','خلص','المدة','في الوقت؟'],D.map(t=>`<tr><td>${esc(t.title)}</td><td>${fd(tsDate(t.createdAt))}</td><td>${fd(tsDate(t.doneAt))}</td><td>${durDays(t)} يوم</td><td>${!t.due?'-':lateDays(t)?'متأخر '+lateDays(t)+' يوم':'✓'}</td></tr>`))}`}
+function repOverdue(){const L=sortTasks(openT().filter(t=>stOf(t)==='late'),'late');const by={};L.forEach(t=>by[pName(t)]=(by[pName(t)]||0)+lateDays(t));
+  return `<div class="rk">${rk('عدد المتأخرات',L.length,'#d03b2f')}${rk('مجموع أيام التأخير',sum(L,lateDays),'#d03b2f')}${rk('متوسط التأخير',L.length?r2(sum(L,lateDays)/L.length)+' يوم':'-')}${rk('أقدم متأخرة',L.length?lateDays(L[0])+' يوم':'-')}${rk('تأجلت أكثر من مرة',L.filter(t=>(t.postponed||0)>1).length)}</div>
+  ${L.length?`<h4>👥 أيام التأخير حسب الشخص</h4>${hbars(Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,n])=>[esc(k),n,n+' يوم']),'red')}`:''}
+  <h4>📋 القائمة</h4>${tbl(['#','الطلب','لمن','النوع','الموعد','التأخير','تأجيل'],L.map((t,i)=>`<tr><td>${i+1}</td><td>${esc(t.title)}</td><td>${esc(pName(t))}</td><td>${TY(t.type).ic}</td><td>${fd(t.due)}</td><td style="color:#d03b2f;font-weight:700">${lateDays(t)} يوم</td><td>${t.postponed||0}</td></tr>`),['','المجموع','','','',sum(L,lateDays)+' يوم',''])}`}
+function repDone(R){const D=allT().filter(t=>t.status==='done'&&inR(t.doneAt,R)).sort((a,b)=>b.doneAt-a.doneAt);const ont=D.filter(t=>!t.due||lateDays(t)===0).length;
+  const days={};D.forEach(t=>{const d=tsDate(t.doneAt);days[d]=(days[d]||0)+1});const best=Object.entries(days).sort((a,b)=>b[1]-a[1])[0];
+  return `<div class="rk">${rk('منجزة',D.length,'#15803d')}${rk('في وقتها',D.length?Math.round(ont/D.length*100)+'%':'-')}${rk('متأخرة وأنقذتها',D.filter(t=>lateDays(t)>0).length)}${rk('متوسط المدة',D.length?r2(sum(D,durDays)/D.length)+' يوم':'-')}${rk('النقاط المكتسبة',sum(D,t=>t.pts),'#c98a0c')}${rk('أفضل يوم',best?fd(best[0])+' ('+best[1]+')':'-')}</div>
+  <h4>📋 القائمة</h4>${tbl(['الطلب','لمن','انضاف','خلص','المدة','الالتزام','نقاط'],D.map(t=>`<tr><td>${esc(t.title)}</td><td>${esc(pName(t))}</td><td>${fd(tsDate(t.createdAt))}</td><td>${fd(tsDate(t.doneAt))}</td><td>${durDays(t)} يوم</td><td>${!t.due?'-':lateDays(t)?'<span style="color:#d03b2f">متأخر '+lateDays(t)+'</span>':'✓ بوقته'}</td><td>${t.pts||0}</td></tr>`))}`}
+function repCost(R){const A=allT().filter(t=>inR(t.createdAt,R)||inR(t.doneAt,R));const rt=rate();
+  const row=T=>{const c=sum(T,t=>t.cost),h=sum(T,tHours);return{c,h,tc:h*rt,tot:c+h*rt}};
+  const ppl=[{_id:'me',name:'مهامي'},...Object.values(S.people)].map(p=>({n:p.name,...row(A.filter(t=>(t.personId||'me')===p._id))})).filter(x=>x.c||x.h);
+  const ty=Object.entries(TYPES()).map(([k,x])=>({n:x.ic+' '+x.l,...row(A.filter(t=>t.type===k))})).filter(x=>x.c||x.h);const all=row(A);
+  const mon={};A.forEach(t=>{if(+t.cost){const m=tsDate(t.createdAt).slice(0,7);mon[m]=(mon[m]||0)+(+t.cost)}});
+  return `<div class="rk">${rk('المصاريف المباشرة',money(all.c))}${rk('ساعات العمل',r2(all.h)+' ساعة')}${rk('قيمة الوقت',rt?money(all.tc):'حدد سعر الساعة')}${rk('التكلفة الكلية',money(all.tot),'#5443d1')}${rk('طلبات فيها تكلفة',A.filter(t=>+t.cost).length)}</div>
+  ${!rt?'<p class="small muted noprint">💡 حط قيمة ساعتك من الإعدادات عشان يحسب قيمة الوقت اللي صرفته على طلبات كل شخص.</p>':''}
+  <h4>👥 حسب الشخص</h4>${tbl(['الشخص','مصاريف','ساعات','قيمة الوقت','الإجمالي'],ppl.sort((a,b)=>b.tot-a.tot).map(x=>`<tr><td>${esc(x.n)}</td><td>${money(x.c)}</td><td>${r2(x.h)}</td><td>${money(x.tc)}</td><td><b>${money(x.tot)}</b></td></tr>`),['المجموع',money(all.c),r2(all.h),money(all.tc),money(all.tot)])}
+  <h4>🗂️ حسب النوع</h4>${tbl(['النوع','مصاريف','ساعات','الإجمالي'],ty.map(x=>`<tr><td>${x.n}</td><td>${money(x.c)}</td><td>${r2(x.h)}</td><td><b>${money(x.tot)}</b></td></tr>`))}
+  ${Object.keys(mon).length?`<h4>📅 المصاريف حسب الشهر</h4>${hbars(Object.entries(mon).sort().map(([m,c])=>[m,c,money(c)]))}`:''}
+  <h4>📋 الطلبات اللي فيها مصاريف</h4>${tbl(['الطلب','لمن','التاريخ','المبلغ','الحالة'],A.filter(t=>+t.cost).sort((a,b)=>b.cost-a.cost).map(t=>`<tr><td>${esc(t.title)}</td><td>${esc(pName(t))}</td><td>${fd(tsDate(t.createdAt))}</td><td>${money(t.cost)}</td><td>${stTxt(t)}</td></tr>`))}`}
+function repDelay(R){const A=allT();const rs={};A.forEach(t=>(t.reasons||[]).forEach(r=>{if(!inR(r.at,R))return;let k=r.r.startsWith('سبب التأخير:')?r.r.replace('سبب التأخير: ',''):r.r.startsWith('تأجيل')?'تأجيل بدون سبب':r.r.startsWith('بانتظار')?'بانتظار أحد':r.r.startsWith('ألغيت')?'ألغيت':r.r.startsWith('تقسيم')?'قسّمتها':null;if(k){if(k.startsWith('بانتظار'))k='بانتظار أحد';rs[k]=(rs[k]||0)+1}}));
+  const post=sortTasks(A.filter(t=>(t.postponed||0)>0&&isOpen(t)),'late').sort((a,b)=>(b.postponed||0)-(a.postponed||0)).slice(0,10);
+  const wd=[0,0,0,0,0,0,0];A.filter(t=>t.status==='done'&&inR(t.doneAt,R)).forEach(t=>wd[new Date(t.doneAt).getDay()]++);const fm=sum(A.filter(t=>(t.reasons||[]).some(r=>inR(r.at,R)&&r.r.startsWith('تركيز'))),t=>t.focusMin);
+  const top=Object.entries(rs).sort((a,b)=>b[1]-a[1])[0];
+  return `<div class="rk">${rk('مرات التأجيل',sum(A,t=>t.postponed))}${rk('أكثر سبب',top?esc(top[0]):'-','#d03b2f')}${rk('مهام تأجلت',A.filter(t=>t.postponed).length)}${rk('دقائق تركيز',fm)}${rk('أفضل سلسلة',bestStreak()+' يوم')}</div>
+  <h4>🔍 أسباب التأخير (من أجوبتك للمساعد)</h4>${Object.keys(rs).length?hbars(Object.entries(rs).sort((a,b)=>b[1]-a[1]).map(([k,n])=>[esc(k),n]),'red'):'<p class="muted small">ما فيه بيانات كافية بعد. كل ما جاوبت المساعد عن سبب التأخير يتجمع هنا.</p>'}
+  ${top?`<p class="small">💡 <b>ملاحظة:</b> ${{'كبيرة ومو واضحة':'أغلب تأخيرك من المهام الكبيرة. قسّمها أول ما تنضاف.','ما فيه وقت':'الوقت هو العائق الأكبر. خصص 15 دقيقة ثابتة كل يوم للطلبات.','نسيان':'النسيان هو السبب الأول. فعّل التنبيهات وصدّر المهام للتقويم.','بانتظار أحد':'كثير من طلباتك معلقة على غيرك. تابعهم بزر إرسال الحالة.'}[top[0]]||'راجع المتأخرات أسبوعياً مع المساعد.'}</p>`:''}
+  <h4>📆 الإنجاز حسب أيام الأسبوع</h4>${hbars(DAYN.map((d,i)=>[d,wd[i]]),'green')}
+  <h4>↪️ أكثر المهام تأجيلاً</h4>${tbl(['المهمة','لمن','مرات التأجيل','الموعد الأصلي','الحالي'],post.map(t=>`<tr><td>${esc(t.title)}</td><td>${esc(pName(t))}</td><td>${t.postponed}</td><td>${fd(t.origDue)}</td><td>${fd(t.due)}</td></tr>`))}`}
+function repWeek(){const R=[plus(-6),today()];const A=allT();const D=A.filter(t=>t.status==='done'&&inR(t.doneAt,R));const N=A.filter(t=>inR(t.createdAt,R));const L=sortTasks(openT().filter(t=>stOf(t)==='late'),'late');
+  const up=sortTasks(openT().filter(t=>t.due&&daysTo(t)>=0&&daysTo(t)<=7),'near');
+  return `<div class="rk">${rk('منجزة هالأسبوع',D.length,'#15803d')}${rk('طلبات جديدة',N.length)}${rk('متأخرة مرحّلة',L.length,'#d03b2f')}${rk('مطلوبة الأسبوع الجاي',up.length,'#5443d1')}${rk('النقاط',sum(D,t=>t.pts),'#c98a0c')}${rk('السلسلة',streak()+' يوم')}</div>
+  <h4>✅ اللي خلص</h4>${tbl(['الطلب','لمن','يوم'],D.sort((a,b)=>a.doneAt-b.doneAt).map(t=>`<tr><td>${esc(t.title)}</td><td>${esc(pName(t))}</td><td>${DAYN[new Date(t.doneAt).getDay()]}</td></tr>`))}
+  <h4>⏰ مرحّل ومتأخر</h4>${tbl(['الطلب','لمن','التأخير'],L.map(t=>`<tr><td>${esc(t.title)}</td><td>${esc(pName(t))}</td><td>${lateDays(t)} يوم</td></tr>`))}
+  <h4>🔭 الأسبوع الجاي</h4>${tbl(['الطلب','لمن','الموعد'],up.map(t=>`<tr><td>${esc(t.title)}</td><td>${esc(pName(t))}</td><td>${fdl(t.due)}</td></tr>`))}`}
+function repTypes(R){const A=allT();return tbl(['النوع','مفتوحة','متأخرة','منجزة بالفترة','متوسط المدة','في الوقت','التكلفة'],Object.entries(TYPES()).map(([k,x])=>{const T=A.filter(t=>t.type===k);const o=T.filter(isOpen);const d=T.filter(t=>t.status==='done'&&inR(t.doneAt,R));if(!T.length)return '';
+   return `<tr><td>${x.ic} ${esc(x.l)}</td><td>${o.length}</td><td>${o.filter(t=>stOf(t)==='late').length}</td><td>${d.length}</td><td>${d.length?r2(sum(d,durDays)/d.length)+' يوم':'-'}</td><td>${d.length?Math.round(d.filter(t=>!t.due||!lateDays(t)).length/d.length*100)+'%':'-'}</td><td>${money(sum(T,t=>t.cost))}</td></tr>`}).filter(Boolean))}
+function shareRep(){const el=$('#rep');const txt=el.innerText.replace(/\n{3,}/g,'\n\n');if(navigator.share)navigator.share({text:txt}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(txt.slice(0,3500)),'_blank')}
+
+/* ================= الإعدادات ================= */
+function vSet(){const s=ST(),D=s.defDays||{},ai=s.ai||{};const TT=TYPES();const L=s.learn||{};
+  return `<div class="card"><div class="form"><div class="fsec">👤 عام</div>
+   <label>اسمك (يطلع في التقارير)<input id="sOwn" value="${esc(s.ownerName||ownerName())}"></label>
+   <label>هدف الإنجاز اليومي<input id="sGoal" type="number" value="${s.goal||3}"></label>
+   <label>قيمة ساعتك (ر.س) لحساب التكلفة<input id="sRate" type="number" value="${s.rate||''}" placeholder="0"></label>
+   <div class="fsec">📅 الموعد الافتراضي لو ما ذكرت موعد</div>
+   <label>🔥 العاجل بعد (أيام)<input id="dH" type="number" value="${D.h??1}"></label><label>العادي بعد (أيام)<input id="dN" type="number" value="${D.n??3}"></label><label>🐢 غير المستعجل بعد (أيام)<input id="dL" type="number" value="${D.l??7}"></label>
+   <div class="fsec">⚙️ السلوك</div>
+   <label style="flex-direction:row;gap:8px;align-items:center"><input type="checkbox" id="sCoach" ${s.coach!==false?'checked':''}> 🤖 المساعد يسألني عن المتأخرات يومياً</label>
+   <label style="flex-direction:row;gap:8px;align-items:center"><input type="checkbox" id="sSound" ${s.sound!==false?'checked':''}> 🔊 أصوات الإنجاز</label>
+   <label style="flex-direction:row;gap:8px;align-items:center"><input type="checkbox" id="sAip" ${s.aiParse!==false?'checked':''}> 🤖 استخدم الذكاء الاصطناعي لتحليل الملصوق</label></div>
+   <div class="btns"><button class="btn" onclick="saveGen()">حفظ</button></div></div>
+  <div class="card"><b>👁️ العرض</b><div class="seg" style="margin-top:8px">${[['','خط عادي'],['l','خط كبير'],['xl','خط كبير جداً']].map(([k,l])=>`<button class="${(localStorage.getItem('nt_fs')||'')===k?'on':''}" onclick="localStorage.setItem('nt_fs','${k}');applyTheme();render()">${l}</button>`).join('')}<button onclick="toggleTheme()">🌓 ليلي / نهاري</button></div></div>
+  <div class="card"><b>🔔 التذكير</b><p class="small muted">تنبيه يومي بالملخص لما تفتح البرنامج، وتنبيه قبل موعد المهام اللي لها وقت. وللتنبيه حتى والبرنامج مقفل، صدّر المهام لتقويم الجوال (كل مهمة فيها منبه).</p>
+   <div class="btns"><button class="btn sec2" onclick="askNotify()">🔔 تفعيل التنبيهات</button><button class="btn sec2" onclick="exportICS()">📆 صدّر المهام المفتوحة للتقويم</button></div></div>
+  <div class="card"><b>🗂️ أنواع الطلبات</b><p class="small muted">عدّل الاسم والأيقونة واللون والكلمات اللي يعرف منها النوع. البرنامج كمان يتعلم لحاله لما تغيّر نوع طلب.</p>
+   ${Object.entries(TT).map(([k,x])=>`<div class="prev" style="${tyStyle(k)}"><div style="display:grid;grid-template-columns:56px 1fr 52px auto;gap:6px;align-items:center"><input id="ti_${k}" value="${x.ic}" style="text-align:center;font-size:20px"><input id="tl_${k}" value="${esc(x.l)}"><input type="color" id="tc_${k}" value="${x.c}" style="padding:2px;height:38px">${k!=='other'?`<button class="mini" title="إخفاء" onclick="hideType('${k}')">🗑️</button>`:''}</div>
+    <input id="tk_${k}" value="${esc((x.kw||[]).join('، '))}" placeholder="كلمات مفتاحية، افصلها بفاصلة"><div class="hint">🧠 تعلّم ${Object.keys(L[k]||{}).length} كلمة</div></div>`).join('')}
+   <div class="btns"><button class="btn" onclick="saveTypes()">حفظ الأنواع</button><button class="btn sec2" onclick="addType()">＋ نوع جديد</button>${Object.keys(s.types||{}).some(k=>(s.types[k]||{}).hidden)?`<button class="btn ghost" onclick="restoreTypes()">↩︎ رجّع المخفية</button>`:''}</div></div>
+  <div class="card"><b>🤖 الذكاء الاصطناعي (اختياري)</b><p class="small muted">يفهم الطلبات الملصوقة ويقسم المهام بشكل أذكى. ${AIK&&!ai.key?'✅ يستخدم حالياً نفس مفتاح برنامج الانتهاءات تلقائياً.':''} بدونه البرنامج يحلل محلياً ويشتغل عادي.</p>
+   <div class="form"><label>المزود<select id="aiProv"><option value="gemini" ${(ai.provider||'gemini')==='gemini'?'selected':''}>Google Gemini (مجاني)</option><option value="claude" ${ai.provider==='claude'?'selected':''}>Claude</option></select></label>
+   <label>المفتاح<input id="aiKey" dir="ltr" type="password" value="${esc(ai.key||'')}" placeholder="${AIK?'يستخدم مفتاح الانتهاءات':'AIza...'}"></label><label>الموديل (اختياري)<input id="aiModel" dir="ltr" value="${esc(ai.model||'')}"></label></div>
+   <div class="btns"><button class="btn sm" onclick="saveAI()">حفظ واختبار</button><span class="small" id="aiTest"></span></div></div>
+  <div class="card"><b>💾 النسخ الاحتياطي</b><div class="btns"><button class="btn sec2" onclick="backup()">⬇️ تنزيل نسخة</button><button class="btn ghost" onclick="$('#restoreFile').click()">⬆️ استرجاع نسخة</button>${Object.keys(L).length?`<button class="btn ghost" onclick="resetLearn()">🧠 مسح ما تعلّمه</button>`:''}</div>
+   <p class="small muted">الإحصائيات: ${Object.keys(S.people).length} شخص · ${allT().length} مهمة · ${Object.keys(S.notes).length} ملاحظة</p></div>`}
+async function saveGen(){await dbSet('settings/main',{...clean(ST()),ownerName:v('sOwn'),goal:+v('sGoal')||3,rate:+v('sRate')||0,defDays:{h:+v('dH'),n:+v('dN'),l:+v('dL')},coach:$('#sCoach').checked,sound:$('#sSound').checked,aiParse:$('#sAip').checked});toast('تم الحفظ ✓');render()}
+async function saveTypes(){const o={...(ST().types||{})};Object.keys(TYPES()).forEach(k=>{o[k]={...(o[k]||{}),ic:v('ti_'+k)||'📌',l:v('tl_'+k)||k,c:$('#tc_'+k).value,kw:v('tk_'+k).split(/[،,]/).map(x=>x.trim()).filter(Boolean)}});await dbSet('settings/main',{...clean(ST()),types:o});toast('تم الحفظ ✓');render()}
+async function addType(){const o={...(ST().types||{})};const k=uid('ty');o[k]={l:'نوع جديد',ic:'⭐',c:PAL[Object.keys(o).length%PAL.length],kw:[]};await dbSet('settings/main',{...clean(ST()),types:o});render();toast('عدّل اسمه وأيقونته واضغط حفظ')}
+async function hideType(k){const n=allT().filter(t=>t.type===k&&isOpen(t)).length;if(!await ask(`إخفاء نوع "${esc(TY(k).l)}"؟${n?` فيه ${n} مهمة مفتوحة تنتقل لأخرى.`:''}`,'إخفاء'))return;
+  for(const t of allT().filter(t=>t.type===k)){t.type='other';await saveT(t)}const o={...(ST().types||{})};o[k]={...(o[k]||{}),hidden:true};await dbSet('settings/main',{...clean(ST()),types:o});render()}
+async function restoreTypes(){const o={...(ST().types||{})};Object.keys(o).forEach(k=>{if(o[k].hidden)o[k]={...o[k],hidden:false}});await dbSet('settings/main',{...clean(ST()),types:o});render()}
+async function resetLearn(){if(!await ask('مسح الكلمات اللي تعلمها البرنامج؟','مسح'))return;await dbSet('settings/main',{...clean(ST()),learn:{}});render()}
+async function saveAI(){const ai={provider:v('aiProv'),key:cleanKey(v('aiKey')),model:v('aiModel')};await dbSet('settings/main',{...clean(ST()),ai});$('#aiTest').textContent='⏳ اختبار...';
+  try{await aiText('أرجع JSON: {"ok":"تمام"}');$('#aiTest').textContent='✅ يشتغل'}catch(e){$('#aiTest').textContent='❌ '+aiErrAr(e)}}
+function backup(){const d={app:'notes',at:new Date().toISOString()};COLS.forEach(c=>d[c]=JSON.parse(JSON.stringify(S[c])));if(d.settings.main&&d.settings.main.ai)d.settings.main.ai={...d.settings.main.ai,key:''};
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,1)],{type:'application/json'}));a.download='dhakirati-backup-'+today()+'.json';a.click();toast('⬇️ تنزلت النسخة (الصور والصوت تبقى محفوظة في السحابة)')}
+$('#restoreFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.app!=='notes')throw 0;
+  if(!await ask('استرجاع النسخة؟ يضيف ويحدّث السجلات بدون ما يحذف شي.','استرجاع'))return;let n=0;
+  for(const c of COLS)for(const[id,o]of Object.entries(d[c]||{})){if(c==='settings'&&id==='main'&&o.ai&&!o.ai.key&&ST().ai)o.ai=ST().ai;await dbSet(c+'/'+id,clean(o));n++}toast('✅ استرجعت '+n+' سجل');render()}catch(err){toast('الملف غير صالح')}});
+function exportICS(){const O=openT().filter(t=>t.due);if(!O.length){toast('ما فيه مهام لها موعد');return}const z=s=>String(s).replace(/[,;\\]/g,m=>'\\'+m).replace(/\n/g,'\\n');
+  const ev=O.map(t=>{const d=t.due.replace(/-/g,'');const dt=t.time?`DTSTART:${d}T${t.time.replace(':','')}00\nDTEND:${d}T${t.time.replace(':','')}00`:`DTSTART;VALUE=DATE:${d}\nDTEND;VALUE=DATE:${iso(addDays(pd(t.due),1)).replace(/-/g,'')}`;
+    return `BEGIN:VEVENT\nUID:${t._id}@dhakirati\nDTSTAMP:${new Date().toISOString().replace(/[-:]/g,'').slice(0,15)}Z\n${dt}\nSUMMARY:${z((t.pri==3?'🔥 ':'')+t.title+' · '+pName(t))}\nDESCRIPTION:${z((t.details||'')+'\n'+location.origin+location.pathname+'#t='+t._id)}\nBEGIN:VALARM\nACTION:DISPLAY\nDESCRIPTION:${z(t.title)}\nTRIGGER:${t.time?'-PT30M':'PT9H'}\nEND:VALARM\nEND:VEVENT`}).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([`BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//dhakirati//AR\nCALSCALE:GREGORIAN\n${ev}\nEND:VCALENDAR`],{type:'text/calendar'}));a.download='dhakirati-tasks.ics';a.click();toast('📆 افتح الملف وأضفه للتقويم')}
+
+/* ================= التنبيهات ================= */
+async function askNotify(){if(!('Notification' in window)){toast('التنبيهات غير مدعومة هنا. على الآيفون: أضف البرنامج للشاشة الرئيسية أول');return}
+  const p=await Notification.requestPermission();if(p==='granted'){toast('تم التفعيل ✓');localStorage.removeItem('nt_last');dailyNotify()}else toast('ما تم السماح بالتنبيهات')}
+function notify(title,body,tag){try{if(!('Notification' in window)||Notification.permission!=='granted')return;const n=new Notification(title,{body,tag,icon:'data:image/svg+xml,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>")});n.onclick=()=>{window.focus();n.close()}}catch(e){}}
+function dailyNotify(){if(localStorage.getItem('nt_last')===today())return;const O=openT();const l=O.filter(t=>stOf(t)==='late').length,d=O.filter(t=>stOf(t)==='today').length;
+  if(l||d){notify('🧠 ذاكرتي',`${l?l+' متأخرة':''}${l&&d?' و ':''}${d?d+' مطلوبة اليوم':''}. خلنا نبدأ بوحدة 💪`,'daily');localStorage.setItem('nt_last',today())}}
+function checkRecurring(){}
+setInterval(()=>{if(!fbUser||!loaded)return;const now=Date.now();openT().forEach(t=>{if(!t.time||t.due!==today())return;const ms=dueMs(t);const k='nt_n_'+t._id+'_'+t.due+t.time;
+  if(ms-now<=15*6e4&&ms-now>-6e4&&!localStorage.getItem(k)){localStorage.setItem(k,1);notify('⏰ قرب الموعد',t.title+' · '+pName(t),t._id);toast('⏰ قرب موعد: '+esc(t.title.slice(0,40)));beep()}})},30000);
+
+/* ================= القائمة والنوافذ والثيم ================= */
+function addMenu(){openModal(`<h3>＋ إضافة<button class="x" onclick="closeModal()">×</button></h3><div class="opts">
+  <button class="opt" onclick="openPaste()"><span class="e">📋</span><div>الصق طلبات<small>من واتساب أو أي نص، وأنا أرتبها</small></div></button>
+  <button class="opt" onclick="quickTask(PERSON||'me')"><span class="e">✏️</span><div>مهمة يدوي<small>مهمة وحدة بكل تفاصيلها</small></div></button>
+  <button class="opt" onclick="openPaste();setTimeout(()=>dictate('gtxt','mic_g'),300)"><span class="e">🎤</span><div>طلبات بالصوت<small>تكلم وأنا أكتب وأرتب</small></div></button>
+  <button class="opt" onclick="editPerson()"><span class="e">👤</span><div>شخص جديد</div></button>
+  <button class="opt" onclick="openNote()"><span class="e">📝</span><div>ملاحظة</div></button>
+  <button class="opt" onclick="openNote(null,'cam')"><span class="e">📷</span><div>صوّر واحفظ<small>ورقة، سبورة، فاتورة، أي شي</small></div></button>
+  <button class="opt" onclick="openNote(null,'rec')"><span class="e">🎙️</span><div>ملاحظة صوتية</div></button></div>`)}
+function openModal(html){$('#sheet').innerHTML=html;$('#modal').classList.remove('hidden');document.body.style.overflow='hidden';$('#sheet').scrollTop=0}
+function closeModal(){if(rec)try{rec.stop()}catch(e){}if(SR)try{SR.stop()}catch(e){}if(FT.h){clearInterval(FT.h);FT.h=null;if(FT.left>0&&FT.left<FT.total)focusLog()}$('#modal').classList.add('hidden');document.body.style.overflow='';if(location.hash)history.replaceState(null,'',location.pathname)}
+function ask(msg,okLabel='تأكيد'){return new Promise(res=>{const prev=$('#modal').classList.contains('hidden')?null:$('#sheet').innerHTML;
+  openModal(`<h3>تأكيد<button class="x" id="noX">×</button></h3><p>${msg}</p><div class="btns"><button class="btn warn" id="okA">${okLabel}</button><button class="btn ghost" id="noA">إلغاء</button></div>`);
+  const back=()=>{if(prev){$('#sheet').innerHTML=prev}else{$('#modal').classList.add('hidden');document.body.style.overflow=''}};
+  $('#okA').onclick=()=>{back();res(true)};$('#noA').onclick=$('#noX').onclick=()=>{back();res(false)}})}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+function applyTheme(){document.documentElement.dataset.theme=localStorage.getItem('nt_theme')||'';document.documentElement.dataset.fs=localStorage.getItem('nt_fs')||''}
+function toggleTheme(){localStorage.setItem('nt_theme',localStorage.getItem('nt_theme')==='dark'?'':'dark');applyTheme()}
+applyTheme();
+function tick(){document.querySelectorAll('[data-cd]').forEach(el=>{let ms=+el.dataset.cd-Date.now();const neg=ms<0;ms=Math.abs(ms);
+  const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4),s=Math.floor(ms%6e4/1e3);
+  const q=c=>el.querySelector(c);if(q('.cdD')){q('.cdD').textContent=d;q('.cdH').textContent=h;q('.cdM').textContent=m;q('.cdS').textContent=String(s).padStart(2,'0')}
+  if(neg&&!el.dataset.neg){el.dataset.neg=1;el.insertAdjacentHTML('beforebegin','<div class="small" style="margin-top:8px;font-weight:700">⏰ متأخر من:</div>')}})}
+setInterval(tick,1000);
+setInterval(()=>{if(fbUser&&$('#modal').classList.contains('hidden')&&!document.activeElement.matches('input,textarea'))schedule_render()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&fbUser&&loaded){dailyNotify();schedule_render()}});
+</script>
+</body>
+</html>
