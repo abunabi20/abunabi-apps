@@ -204,6 +204,32 @@ input[type=checkbox]{width:auto}
 .iview{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}.ivim{display:flex;flex-direction:column;gap:8px;width:min(46%,260px)}
 .ivim img{width:100%;border-radius:14px;cursor:zoom-in;border:1px solid var(--line)}
 @media(max-width:520px){.ivim{width:100%;flex-direction:row;overflow-x:auto}.ivim img{width:78%;flex:0 0 auto}}
+/* التسوق */
+.stores{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}.stores::-webkit-scrollbar{display:none}
+.sto{flex:0 0 auto;display:flex;align-items:center;gap:7px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:9px 13px;cursor:pointer;font-family:inherit;font-size:14px;position:relative}
+.sto .e{font-size:20px}.sto i{font-style:normal;background:var(--sc);color:#fff;border-radius:999px;padding:0 7px;font-size:12px;font-weight:700}
+.sto.on{border-color:var(--sc);background:color-mix(in srgb,var(--sc) 12%,var(--card))}
+.shead{background:linear-gradient(135deg,var(--sc),color-mix(in srgb,var(--sc) 62%,#1b1a28));color:#fff;border-radius:24px;padding:18px;box-shadow:0 14px 30px color-mix(in srgb,var(--sc) 35%,transparent);margin-bottom:12px}
+.shead h2{margin:2px 0;font-size:24px}
+.sring{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#fff calc(var(--p)*1%),rgba(255,255,255,.25) 0);flex:0 0 auto}
+.sring div{width:62px;height:62px;border-radius:50%;background:color-mix(in srgb,var(--sc) 80%,#000);display:grid;place-items:center;text-align:center;line-height:1.1}.sring small{font-size:10.5px;opacity:.85}
+.ppl{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.ppl span{background:rgba(255,255,255,.95);color:var(--pc);border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:700;border-right:5px solid var(--pc)}
+.qadd{display:grid;grid-template-columns:1fr 110px auto;gap:6px}
+@media(max-width:480px){.qadd{grid-template-columns:1fr 90px auto}}
+.li{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;background:var(--card);border-radius:16px;padding:12px;margin-bottom:8px;box-shadow:var(--sh);border-right:6px solid var(--pc);transition:.2s;cursor:pointer}
+.li .ck{width:36px;height:36px;border-radius:12px;border:2.5px solid var(--pc);background:transparent;cursor:pointer;font-size:18px;color:#fff;display:grid;place-items:center}
+.li.sel{background:color-mix(in srgb,var(--pc) 10%,var(--card))}.li.sel .ck{background:var(--pc)}
+.li.done{opacity:.6}.li.done .ck{background:var(--green);border-color:var(--green)}.li.done .lt{text-decoration:line-through}
+.li .lt{font-weight:600;font-size:16px;line-height:1.4;word-break:break-word}
+.li .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px}
+.li.gone{opacity:0;transform:translateX(-40px)}
+.pchip{display:inline-flex;align-items:center;gap:4px;background:color-mix(in srgb,var(--pc) 15%,transparent);color:var(--pc);border-radius:999px;padding:1px 9px 1px 9px;font-size:12px;font-weight:700}
+.pchip img{width:16px;height:16px;border-radius:50%;object-fit:cover}
+.trow .ck.selk{background:var(--pri);border-color:var(--pri)}
+.selbar{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:45;background:var(--card);box-shadow:0 14px 40px rgba(30,20,80,.3);border-radius:20px;padding:10px 12px;display:flex;gap:8px;align-items:center;width:max-content;max-width:94vw;border:1.5px solid var(--line)}
+.hshop{display:flex;gap:8px;overflow-x:auto;margin-top:12px;scrollbar-width:none}.hshop::-webkit-scrollbar{display:none}
+.hshop button{flex:0 0 auto;display:flex;align-items:center;gap:8px;border:0;border-radius:16px;padding:10px 14px;background:color-mix(in srgb,var(--sc) 13%,var(--card));color:var(--ink);font-family:inherit;font-size:14px;cursor:pointer;border-right:5px solid var(--sc)}
+.hshop span{font-size:20px}.hshop i{font-style:normal;background:var(--sc);color:#fff;border-radius:999px;padding:0 8px;font-weight:700;font-size:12.5px}
 /* الإنجازات */
 .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
 .bdg{background:var(--card);border-radius:16px;padding:12px;text-align:center;box-shadow:var(--sh)}
@@ -290,6 +316,7 @@ tfoot td{font-weight:700;background:var(--card2)}
 </div></header>
 <nav id="tabs"><div class="tabbar" id="tabbar"></div></nav>
 <main id="main"><div class="empty">جاري تحميل البيانات...</div></main>
+<div class="selbar noprint hidden" id="selBar"></div>
 <div class="fab noprint" id="fab"><button class="plus" onclick="addMenu()" title="إضافة">＋</button><button class="main" onclick="openPaste()">📋 الصق طلبات</button></div>
 <input type="file" id="imgCam" accept="image/*" capture="environment" hidden>
 <input type="file" id="imgGal" accept="image/*" multiple hidden>
@@ -305,6 +332,7 @@ tfoot td{font-weight:700;background:var(--card2)}
 <script>
 /* ================= الأنواع الافتراضية (قابلة للتعديل من الإعدادات) ================= */
 const BASE_TYPES={
+  groc:{l:'بقالة وأغراض',ic:'🧺',c:'#ea580c',kw:['بقاله','البقاله','سوبرماركت','ماركت']},
   buy:{l:'شراء ومشتريات',ic:'🛒',c:'#0e9bd8',kw:['اشتر','اشتري','شراء','جيب','جب لي','جيب لي','احضر','أحضر','اطلب لي','مقاضي','أغراض','اغراض','غرض']},
   pay:{l:'فلوس ومدفوعات',ic:'💳',c:'#16a34a',kw:['حول','حوّل','تحويل','سدد','سداد','ادفع','دفع','فاتورة','فلوس','مبلغ','ريال','قسط','سلفة','رسوم']},
   call:{l:'اتصال ومتابعة',ic:'📞',c:'#8b5cf6',kw:['كلم','اتصل','تواصل','راسل','رسالة','واتس','ذكّر','ذكر','بلغ','بلّغ','قل له','قول له','رد على','تابع','اسأل']},
@@ -331,7 +359,7 @@ const REPEAT={'':'بدون تكرار',d:'يومي',w:'أسبوعي',m:'شهري
 const NCOL=['#ffffff','#fff3bf','#ffe0d4','#ddf4d5','#d6eaff','#ece0ff','#ffdcee','#e9e8ef'];
 const PAL=['#5443d1','#0e9bd8','#16a34a','#db2777','#e09310','#0d9488','#dc2626','#7c3aed','#2563eb','#65a30d'];
 const COLS=['people','tasks','notes','info','settings'];
-const TABS=[['home','اليوم','🏠'],['people','الطلبات','👥'],['tasks','كل المهام','✅'],['notes','الملاحظات','📝'],['info','معلوماتي','📚'],['wins','إنجازاتي','🏆'],['rep','التقارير','📊'],['set','الإعدادات','⚙️']];
+const TABS=[['home','اليوم','🏠'],['people','الطلبات','👥'],['shop','التسوق','🛒'],['tasks','كل المهام','✅'],['notes','الملاحظات','📝'],['info','معلوماتي','📚'],['wins','إنجازاتي','🏆'],['rep','التقارير','📊'],['set','الإعدادات','⚙️']];
 const MOTIV=['ابدأ بأصغر خطوة، الباقي يجي ورا بعض 💪','مهمة وحدة الحين أحسن من عشر بكرة','عشر دقايق تركيز تخلص اللي أجّلته أسبوع','كل مهمة تخلصها تريح بالك وتكسبك نقاط ⭐','المتأخر ما ينحل بالتفكير، ينحل بأول حركة','قسّمها لين تصير سهلة، وبعدها ابدأ','أنت قدها، خلنا نشيل واحدة من القائمة الحين'];
 
 /* ================= الحالة ================= */
@@ -439,6 +467,7 @@ function taskRow(t,o={}){const st=stOf(t),cb=cdBox(t),si=stepsInfo(t),ty=TY(t.ty
   const nx=(t.steps||[]).find(s=>!s.d);
   const meta=[!o.noPerson?`<span>${p?pav(p,'mav'):'🙋'} ${esc(pName(t))}</span>`:'',
     t.dir==='out'?'':`<span class="chip" style="${tyStyle(t.type)}">${ty.ic} ${esc(ty.l)}</span>`,
+    t.list&&STO(t.list)?`<span class="chip" style="--c:${STO(t.list).c};--s:${STO(t.list).c}1f">${STO(t.list).ic} ${esc(STO(t.list).n)}</span>`:'',
     t.pri==3?'<span class="chip" style="--c:var(--red);--s:var(--redSoft)">🔥 عاجل</span>':'',
     t.dir==='out'?`<span class="chip" style="--c:#0891b2;--s:#0891b21f">📤 طلبته منه${t.reminded?' · ذكّرته '+t.reminded:''}</span>`:'',
     t.status==='waiting'?`<span class="chip s-wait">⏳ بانتظار ${esc(t.waitFor||'')}</span>`:'',
@@ -448,13 +477,13 @@ function taskRow(t,o={}){const st=stOf(t),cb=cdBox(t),si=stepsInfo(t),ty=TY(t.ty
     +t.cost?`<span>💰 ${money(t.cost)}</span>`:'',
     (t.postponed||0)>1?`<span title="مرات التأجيل">↪︎${t.postponed}</span>`:''].filter(Boolean).join('');
   return `<div class="trow s-${st} ${t.status==='done'?'done':''}" id="r_${t._id}">
-   <button class="ck" onclick="${isOpen(t)?`completeTask('${t._id}')`:`reopenTask('${t._id}')`}" title="${isOpen(t)?'تم الإنجاز':'إرجاع'}">${t.status==='done'?'✓':''}</button>
+   <button class="ck ${SELMODE&&SEL.has(t._id)?'selk':''}" onclick="${SELMODE?`toggleSel('${t._id}')`:isOpen(t)?`completeTask('${t._id}')`:`reopenTask('${t._id}')`}" title="${SELMODE?'تحديد':isOpen(t)?'تم الإنجاز':'إرجاع'}">${SELMODE?(SEL.has(t._id)?'☑':''):t.status==='done'?'✓':''}</button>
    <div class="mid" onclick="openTask('${t._id}')"><div class="tt">${esc(t.title)}</div><div class="meta">${meta}</div>
    ${si.n?`<div class="small muted" style="margin-top:4px">🧩 ${si.d}/${si.n}${nx&&isOpen(t)?' · التالي: '+esc(nx.t):''}</div><div class="sbar"><i style="width:${si.d/si.n*100}%"></i></div>`:''}</div>
    <div class="cdb" onclick="openTask('${t._id}')"><b>${cb.n}</b><small>${cb.u}</small></div></div>`}
 
 /* ================= النقاط والإنجازات ================= */
-function ptsForDone(t){let p=10;if(t.pri==3)p+=5;const ld=lateDays(t);
+function ptsForDone(t){if(t.type==='groc'||t.list)return 4+Math.min(lateDays(t),5);let p=10;if(t.pri==3)p+=5;const ld=lateDays(t);
   if(t.due&&ld===0)p+=5; // في الوقت
   if(ld>0)p+=Math.min(ld,10)*2; // حافز إنقاذ المتأخر
   return p}
@@ -507,6 +536,7 @@ function detectTime(s){const t=toEn(s);let m=t.match(/(\d{1,2}):(\d{2})\s*(ص|م
 function detectPri(s){const n=norm(s);if(/عاجل|ضروري|مستعجل|بسرعه|ضرورى|urgent|asap|فورا|حالا|مهم جدا|لا تنسي|لا تنسى|اهم شي/.test(n))return 3;if(/مو مستعجل|مب مستعجل|غير مستعجل|على راحتك|وقت فراغك|اذا فضيت|لاحقا/.test(n))return 1;return 2}
 function detectCost(s){const m=toEn(s).replace(/,/g,'').match(/(\d+(?:\.\d+)?)\s*(?:ريال|ر\.?س|sar|rs)/i);return m?+m[1]:''}
 function detectType(s){const n=norm(s);const TT=TYPES();const L=(ST().learn||{});let best='other',bs=0;
+  if(TT.groc){const gw=String(s).split(/[\s،,]+/).filter(grocWord).length;if(gw){best='groc';bs=gw*2.5+1}}
   Object.entries(TT).forEach(([k,t])=>{let sc=0;(t.kw||[]).forEach(w=>{const nw=norm(w);if(nw&&n.includes(nw))sc+=nw.length>3?2:1.5});
     Object.entries(L[k]||{}).forEach(([w,c])=>{if(n.includes(w))sc+=Math.min(c,3)*0.8});if(sc>bs){bs=sc;best=k}});return best}
 function parsePaste(raw){let lines=String(raw||'').replace(/\r/g,'').split('\n');let sender='';
@@ -516,7 +546,7 @@ function parsePaste(raw){let lines=String(raw||'').replace(/\r/g,'').split('\n')
   lines.forEach(l=>{let s=l.trim();if(!s)return;const isB=BUL.test(s);s=s.replace(BUL,'').trim();if(!s||s.length<2)return;
     if(GREET.test(s)&&s.length<40)return;
     if(hasBul&&!isB&&items.length&&!items[items.length-1].closed){items[items.length-1].details+=(items[items.length-1].details?'\n':'')+s;return}
-    items.push({title:s,details:''})});
+    splitAnd(s).forEach(x=>items.push({title:x,details:''}))});
   // سطر واحد طويل فيه أرقام أو فواصل: نقسّمه
   if(items.length===1){const s=items[0].title;let parts=s.split(/\s(?=\d{1,2}\s*[-.)]\s)/);if(parts.length<2&&s.length>70)parts=s.split(/[،,؛;]\s*|\s+(?:وبعدين|وكمان|وبعد|ثم)\s+/).filter(x=>x.trim().split(/\s+/).length>=2);
     if(parts.length>1)items.splice(0,1,...parts.map(x=>({title:x.replace(BUL,'').trim(),details:''})))}
@@ -562,18 +592,18 @@ function onFirstLoad(){dailyNotify();checkRecurring();
   if(ST().coach!==false&&localStorage.getItem('nt_coach')!==today()&&openT().some(t=>stOf(t)==='late')){localStorage.setItem('nt_coach',today());setTimeout(()=>coach(),600)}}
 
 /* ================= العرض ================= */
-function go(t){tab=t;PERSON=null;window.scrollTo(0,0);render()}
+function go(t){tab=t;PERSON=null;SELMODE=false;SHOP.sel=false;SEL.clear();window.scrollTo(0,0);render()}
 function render(){
   if(!fbUser)return;
   const late=openT().filter(t=>stOf(t)==='late').length;
   $('#tabbar').innerHTML=TABS.map(([k,l,i])=>`<button class="tab ${tab===k?'on':''}" onclick="go('${k}')">${i} ${l}${k==='home'&&late?`<span class="bd">${late}</span>`:''}</button>`).join('');
-  const f={home:vHome,people:vPeople,tasks:vTasks,notes:vNotes,info:vInfo,wins:vWins,rep:vRep,set:vSet}[tab];
+  const f={home:vHome,people:vPeople,shop:vShop,tasks:vTasks,notes:vNotes,info:vInfo,wins:vWins,rep:vRep,set:vSet}[tab];
   const keep={};document.querySelectorAll('#main textarea[id^=pp_]').forEach(t=>{if(t.value)keep[t.id]=t.value});
   $('#main').innerHTML=f();Object.entries(keep).forEach(([k,x])=>{const e=document.getElementById(k);if(e)e.value=x});
   const p=totalPts(),L=levelOf(p);$('#ptsPill').textContent=`⭐ ${p} · مستوى ${L.L}`;
   const td=openT().filter(t=>stOf(t)==='today').length;
   $('#bSub').textContent=late?`${late} متأخرة · ${td} اليوم`:td?`${td} مطلوبة اليوم`:'ما عليك شي متأخر 👌';
-  tick();
+  tick();selBar();
 }
 function heroTask(){const o=openT().filter(t=>t.status==='open'&&t.due);if(!o.length)return null;
   const nl=o.filter(t=>stOf(t)!=='late');return sortTasks(nl.length?nl:o,'near')[0]}
@@ -594,6 +624,7 @@ function vHome(){const O=openT();const late=O.filter(t=>stOf(t)==='late'),tod=O.
   return `${late.length?`<div class="lateBar" onclick="coach()"><span class="n">${late.length}</span><div style="flex:1">طلبات متأخرة تنتظرك<div class="small" style="font-weight:500">مجموع التأخير ${sum(late,lateDays)} يوم · اضغط وخل المساعد يرتبها معك</div></div><span>🤖</span></div>`:''}
   ${hero}
   <div class="kpis" style="margin-top:12px">${kp('var(--red)','⏰','متأخرة',late.length,"F.st='late';go('tasks')")}${kp('var(--orange)','📍','اليوم',tod.length,"F.st='today';go('tasks')")}${kp('var(--pri)','🗓️','خلال أسبوع',wk.length,"F.st='week';go('tasks')")}${kp('var(--pink)','⏳','بانتظار غيري',wait.length,"F.st='waiting';go('tasks')")}${kp('var(--green)','✅','أنجزت اليوم',dToday,"F.st='done';go('tasks')")}</div>
+  ${(()=>{const st=Object.entries(STORES()).map(([k,x])=>[k,x,listItems(k).length]).filter(a=>a[2]);return st.length?`<div class="hshop">${st.map(([k,x,n])=>`<button style="--sc:${x.c}" onclick="SHOP.cur='${k}';go('shop')"><span>${x.ic}</span><b>${esc(x.n)}</b><i>${n}</i></button>`).join('')}</div>`:''})()}
   <div class="duo"><div class="card coach"><div class="av">🤖</div><div style="flex:1;min-width:0"><b>المساعد</b><div class="muted small" style="margin:2px 0 8px">${esc(msg)}</div>
     ${top.length?top.map(t=>`<div class="small" style="margin-bottom:6px;cursor:pointer" onclick="openTask('${t._id}')">🔴 <b>${esc(t.title.slice(0,60))}</b> <span class="muted">· ${esc(pName(t))} · متأخر ${dtx(lateDays(t))}</span></div>`).join('')+`<div class="btns"><button class="btn sm" onclick="coach()">🤖 رتب المتأخرات معي</button><button class="btn sm sec2" onclick="startFocus('${top[0]._id}')">▶️ 10 دقايق على أهمها</button></div>`
      :`<div class="small">${O.length?'ولا شي متأخر، كمل كذا 👏':'ابدأ بلصق طلبات أي شخص وأنا أرتبها وأتابعها معك.'}</div>`}</div></div>
@@ -642,7 +673,7 @@ function vPerson(id){const p=id==='me'?null:S.people[id];if(id!=='me'&&!p){PERSO
   `<div class="paste"><b>📋 الصق طلبات ${esc(nm)} هنا</b><div class="hint" style="margin-bottom:6px">الصق رسالة واتساب أو قائمة أو كلام عادي، وأنا أفصلها وأصنفها وأحط لها مواعيد. تقدر تتكلم بالمايك 🎤</div>
    <textarea id="pp_${id}" placeholder="مثال:\n- جيب علف للغنم بكرة\n- حوّل 500 ريال للعامل\n- كلم الفني عن المكيف عاجل"></textarea>
    <div class="btns"><button class="btn" onclick="analyzePaste('${id}',$('#pp_${id}').value)">✨ حلّل وأضف</button><button class="btn sec2 mic" id="mic_pp" onclick="dictate('pp_${id}','mic_pp')">🎤</button><button class="btn ghost" onclick="pasteClip('pp_${id}')">📥 لصق</button></div></div>`}
-  <div class="seg" style="margin-top:14px">${[['type','حسب النوع'],['near','الأقرب انتهاءً'],['late','الأكثر تأخيراً'],['pri','الأولوية'],['old','الأقدم']].map(([k,l])=>`<button class="${mode===k?'on':''}" onclick="PF.sort='${k}';render()">${l}</button>`).join('')}</div>
+  <div class="seg" style="margin-top:14px">${[['type','حسب النوع'],['near','الأقرب انتهاءً'],['late','الأكثر تأخيراً'],['pri','الأولوية'],['old','الأقدم']].map(([k,l])=>`<button class="${mode===k?'on':''}" onclick="PF.sort='${k}';render()">${l}</button>`).join('')}<button class="${SELMODE?'on':''}" onclick="SELMODE=!SELMODE;SEL.clear();render()">☑️ تحديد ودمج</button></div>
   ${list||'<div class="card empty"><div class="e">🎉</div>ما عليه ولا طلب مفتوح</div>'}
   ${D.length?`<h2 class="sec" style="cursor:pointer" onclick="PF.showDone=!PF.showDone;render()">✅ المنجزة والملغية (${D.length}) <span class="r">${PF.showDone?'إخفاء ▲':'عرض ▼'}</span></h2>${PF.showDone?D.slice(0,80).map(t=>taskRow(t,{noPerson:1})).join(''):''}`:''}`}
 function editPerson(id){const p=id?S.people[id]:{};editN={photo:p.photo||''};
@@ -650,11 +681,12 @@ function editPerson(id){const p=id?S.people[id]:{};editN={photo:p.photo||''};
   <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px"><div id="pphoto">${pav(id?p:{name:'؟',color:'var(--pri)'})}</div><button class="btn sm sec2" onclick="pickImg('person')">📷 صورة</button></div>
   <div class="form"><label class="full">الاسم<input id="pn" value="${esc(p.name||'')}" placeholder="مثال: أم نبي، المدير فؤاد، العامل راجو"></label>
   <label>الصلة / الجهة<input id="prel" value="${esc(p.rel||'')}" list="rels" placeholder="عائلة، شغل، المزرعة..."></label><datalist id="rels">${['العائلة','الشغل','المزرعة','العمارة','صديق','عامل','جهة حكومية'].map(x=>`<option>${x}</option>`).join('')}</datalist>
+  <label class="full">لونه (يميّز طلباته في القوائم المدموجة)<div class="cols" id="pcol">${PAL.concat(['#ea580c','#0891b2','#a16207','#be123c']).map(c=>`<button style="background:${c}" class="${(p.color||'')===c?'on':''}" onclick="editN.color='${c}';document.querySelectorAll('#pcol button').forEach(b=>b.classList.remove('on'));this.classList.add('on')"></button>`).join('')}</div></label>
   <label>الجوال<input id="pph" dir="ltr" value="${esc(p.phone||'')}" placeholder="05xxxxxxxx"></label>
   <label class="full">ملاحظة عنه<input id="pnote" value="${esc(p.note||'')}"></label></div>
   <div class="btns"><button class="btn" onclick="savePerson('${id||''}')">حفظ</button>${id?`<button class="btn warn" onclick="delPerson('${id}')">حذف</button>`:''}</div>`)}
 async function savePerson(id){const name=v('pn');if(!name){toast('اكتب الاسم');return}const o=id?clean(S.people[id]):{createdAt:Date.now(),color:PAL[Object.keys(S.people).length%PAL.length]};
-  Object.assign(o,{name,rel:v('prel'),phone:v('pph'),note:v('pnote'),photo:editN.photo||''});const nid=id||uid('p');await dbSet('people/'+nid,o);closeModal();toast('تم الحفظ ✓');if(!id)openPerson(nid);else render()}
+  Object.assign(o,{name,rel:v('prel'),phone:v('pph'),note:v('pnote'),photo:editN.photo||''});if(editN.color)o.color=editN.color;const nid=id||uid('p');await dbSet('people/'+nid,o);closeModal();toast('تم الحفظ ✓');if(!id)openPerson(nid);else render()}
 async function delPerson(id){const n=allT().filter(t=>t.personId===id).length;if(!await ask(`حذف ${esc(S.people[id].name)}؟ ${n?`طلباته (${n}) تنتقل لمهامي الخاصة.`:''}`,'حذف'))return;
   for(const t of allT().filter(t=>t.personId===id)){t.personId='me';await saveT(t)}await dbDel('people/'+id);closeModal();PERSON=null;render()}
 function waPerson(id){const p=S.people[id];const O=sortTasks(allT().filter(t=>t.personId===id&&isOpen(t)&&t.dir!=='out'),'near');const OUT=sortTasks(allT().filter(t=>t.personId===id&&isOpen(t)&&t.dir==='out'),'near');const D=allT().filter(t=>t.personId===id&&t.status==='done'&&Date.now()-(t.doneAt||0)<7*864e5);
@@ -693,6 +725,7 @@ function vTasks(){const all=allT();const q=norm(F.q);
   <div class="filters"><input placeholder="🔍 بحث" value="${esc(F.q)}" oninput="F.q=this.value;clearTimeout(window._sq);window._sq=setTimeout(()=>{render();const e=document.querySelector('.filters input');e.focus();e.setSelectionRange(e.value.length,e.value.length)},350)">
    <select onchange="F.sort=this.value;render()">${[['near','الأقرب انتهاءً'],['type','حسب النوع'],['person','حسب الشخص'],['pri','الأولوية'],['late','الأكثر تأخيراً'],['old','الأقدم'],['new','الأحدث']].map(([k,l])=>`<option value="${k}" ${F.sort===k?'selected':''}>ترتيب: ${l}</option>`).join('')}</select>
    <select onchange="F.type=this.value;render()"><option value="all">كل الأنواع</option>${Object.entries(TYPES()).map(([k,t])=>`<option value="${k}" ${F.type===k?'selected':''}>${t.ic} ${esc(t.l)}</option>`).join('')}</select>
+   <button class="btn ${SELMODE?'':'ghost'}" onclick="SELMODE=!SELMODE;SEL.clear();render()">☑️ تحديد</button>
    <select onchange="F.pp=this.value;render()"><option value="all">كل الأشخاص</option><option value="me" ${F.pp==='me'?'selected':''}>مهامي</option>${Object.values(S.people).sort((a,b)=>a.name.localeCompare(b.name,'ar')).map(p=>`<option value="${p._id}" ${F.pp===p._id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>
   <div class="small muted" style="margin:0 4px 8px">${a.length} مهمة${a.length&&F.st!=='done'?' · مجموع التأخير '+sum(a,lateDays)+' يوم':''}</div>
   ${body||'<div class="card empty"><div class="e">✨</div>ما فيه شي هنا</div>'}`}
@@ -730,7 +763,7 @@ function openTaskForm(t){const id=t._id||'';const isNew=!id;const st=id?stOf(t):
   openModal(`<h3><span>${isNew?'＋ مهمة جديدة':`${TY(t.type).ic} تفاصيل المهمة`}</span><button class="x" onclick="closeModal()">×</button></h3>
   ${id?`<div class="trow s-${st}" style="margin-bottom:12px;grid-template-columns:1fr auto"><div><b>${isOpen(t)?(st==='late'?`⏰ متأخرة ${dtx(lateDays(t))}`:st==='wait'?'⏳ بانتظار '+esc(t.waitFor||''):'🟢 مفتوحة'):t.status==='done'?'✅ منجزة '+fd(tsDate(t.doneAt))+(t.pts?' · +'+t.pts+' ⭐':''):'⛔ ملغية'}</b><div class="small muted">انضافت ${fd(tsDate(t.createdAt))} · عمرها ${ageDays(t)} يوم${t.postponed?' · تأجلت '+t.postponed+' مرة':''}${t.origDue&&t.origDue!==t.due?' · الموعد الأصلي '+fd(t.origDue):''}</div></div><div class="cdb"><b>${cdBox(t).n}</b><small>${cdBox(t).u}</small></div></div>
    <div class="btns" style="margin:0 0 12px">${isOpen(t)?`<button class="btn ok" onclick="completeTask('${id}')">✅ تم</button><button class="btn sec2" onclick="startFocus('${id}')">▶️ ابدأ تركيز</button><button class="btn ghost" onclick="postpone('${id}')">📅 أجّل</button>${t.status==='waiting'?`<button class="btn ghost" onclick="setStatus('${id}','open',{waitFor:''});closeModal()">▶️ رجعها لي</button>`:`<button class="btn ghost" onclick="askWait('${id}')">⏳ بانتظار أحد</button>`}`:`<button class="btn sec2" onclick="reopenTask('${id}');closeModal()">↩︎ رجعها مفتوحة</button>`}
-   ${t.dir==='out'&&isOpen(t)?`<button class="btn" style="background:#0891b2" onclick="remindOut('${id}')">🔔 ذكّره بالواتساب</button>`:''}<a class="btn ghost" target="_blank" href="${gcal(t)}">📆 تقويم</a><button class="btn wa" onclick="shareTask('${id}')">💬</button></div>`:''}
+   ${t.dir==='out'&&isOpen(t)?`<button class="btn" style="background:#0891b2" onclick="remindOut('${id}')">🔔 ذكّره بالواتساب</button>`:''}${isOpen(t)?`<button class="btn ghost" onclick="moveSheet(['${id}'])">↪️ رحّل لمحل</button>`:''}<a class="btn ghost" target="_blank" href="${gcal(t)}">📆 تقويم</a><button class="btn wa" onclick="shareTask('${id}')">💬</button></div>`:''}
   <div class="form">
    <label class="full">المهمة / الطلب<textarea id="tt" style="min-height:60px">${esc(t.title||'')}</textarea></label>
    <label>لمن<select id="tp"><option value="me">🙋 مهامي</option>${Object.values(S.people).sort((a,b)=>a.name.localeCompare(b.name,'ar')).map(p=>`<option value="${p._id}" ${t.personId===p._id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
@@ -738,6 +771,7 @@ function openTaskForm(t){const id=t._id||'';const isNew=!id;const st=id?stOf(t):
    <label>آخر موعد<input type="date" id="tdue" value="${t.due||''}"></label>
    <label>الوقت (اختياري)<input type="time" id="ttime" value="${t.time||''}"></label>
    <label>الأولوية<select id="tpri">${[3,2,1].map(k=>`<option value="${k}" ${(t.pri||2)==k?'selected':''}>${PRI[k].ic} ${PRI[k].l}</option>`).join('')}</select></label>
+   <label>القائمة / المحل<select id="tlist"><option value="">بدون</option>${Object.entries(STORES()).map(([k,x])=>`<option value="${k}" ${(t.list||(!t._id&&t.type==='groc'?'baqala':''))===k?'selected':''}>${x.ic} ${esc(x.n)}</option>`).join('')}</select></label>
    <label>التكرار<select id="trep">${Object.entries(REPEAT).map(([k,l])=>`<option value="${k}" ${(t.repeat||'')===k?'selected':''}>${l}</option>`).join('')}</select></label>
    <label>التكلفة (ر.س)<input type="number" inputmode="decimal" id="tcost" value="${t.cost||''}" placeholder="0"></label>
    <label>الوقت المتوقع (دقيقة)<input type="number" inputmode="numeric" id="test" value="${t.est||''}" placeholder="مثلاً 30"></label>
@@ -756,7 +790,7 @@ function openTaskForm(t){const id=t._id||'';const isNew=!id;const st=id?stOf(t):
 async function saveTaskForm(id){const title=v('tt');if(!title){toast('اكتب المهمة');return}
   const t=id?clean(S.tasks[id]):{status:'open',createdAt:Date.now(),steps:[],atts:[]};
   const nd=v('tdue');if(id&&t.due&&nd&&nd!==t.due&&!t.origDue)t.origDue=t.due;
-  Object.assign(t,{title,personId:v('tp'),type:v('tty'),due:nd,time:v('ttime'),pri:+v('tpri'),repeat:v('trep'),cost:v('tcost')?+v('tcost'):'',est:v('test')?+v('test'):'',details:v('tdet')});
+  Object.assign(t,{title,personId:v('tp'),type:v('tty'),due:nd,time:v('ttime'),pri:+v('tpri'),repeat:v('trep'),list:v('tlist'),cost:v('tcost')?+v('tcost'):'',est:v('test')?+v('test'):'',details:v('tdet')});
   if(id&&S.tasks[id].type!==t.type){const L=learnFrom(t.title,t.type);if(L)await dbSet('settings/main',{...clean(ST()),learn:L})}
   const nid=id||uid('t');await dbSet('tasks/'+nid,t);toast('تم الحفظ ✓');if(!id){editT=nid;openTask(nid)}else closeModal();render()}
 async function delTask(id){if(!await ask('حذف المهمة نهائياً؟ (للإلغاء العادي استخدم زر إلغاء الطلب)','حذف'))return;const t=S.tasks[id];
@@ -808,7 +842,7 @@ function mergeUp(i){const a=pasteState.items;a[i-1].title+=' '+a[i].title;if(a[i
 async function commitPaste(){const P=pasteState;if(!P)return;let L=null;const now=Date.now();
   for(const[i,it]of P.items.entries()){if(!String(it.title).trim())continue;
     if(it.type!==it.guess){const x=learnFrom(it.title,it.type);if(x){L=x;S.settings.main={...ST(),learn:x}}}
-    await dbSet('tasks/'+uid('t'),{title:String(it.title).trim(),details:it.details||'',personId:P.pid,type:it.type,pri:+it.pri||2,due:it.due||'',time:it.time||'',cost:it.cost||'',status:'open',createdAt:now+i,steps:(it.steps||[]).map(s=>({id:uid('s'),t:s,d:false})),atts:[],src:it.src||''})}
+    await dbSet('tasks/'+uid('t'),{title:String(it.title).trim(),details:it.details||'',personId:P.pid,type:it.type,list:it.type==='groc'?'baqala':'',pri:+it.pri||2,due:it.type==='groc'&&it.autoDue?today():(it.due||''),time:it.time||'',cost:it.cost||'',status:'open',createdAt:now+i,steps:(it.steps||[]).map(s=>({id:uid('s'),t:s,d:false})),atts:[],src:it.src||''})}
   if(L)await dbSet('settings/main',{...clean(ST()),learn:L});
   const n=P.items.length;pasteState=null;closeModal();toast(`✅ انضاف ${n} ${n===1?'طلب':'طلبات'}`);
   const ta=document.getElementById('pp_'+P.pid);if(ta)ta.value='';openPerson(P.pid)}
@@ -834,6 +868,7 @@ async function aiText(prompt){const ai=aiCfg();if(!ai||!ai.key)throw new Error('
 async function aiParse(txt){const TT=TYPES();const t0=today();
   const o=await aiText(`أنت مساعد يرتب الطلبات. اليوم ${t0} (${DAYN[new Date().getDay()]}). الأسبوع في السعودية يبدأ الأحد.
 النص التالي ملصوق من رسالة أو قائمة طلبات من شخص. استخرج كل طلب/مهمة مستقلة، وتجاهل التحيات والكلام اللي مو طلب.
+مهم: إذا السطر فيه قائمة أغراض مربوطة بـ و أو فواصل (مثل: بريد وزبادي وبطاطس) افصل كل غرض كطلب مستقل ونوعه groc، واترك عبارة مثل "حق فلان" مع الغرض اللي جنبها.
 الأنواع المتاحة: ${Object.entries(TT).map(([k,x])=>k+'='+x.l).join('، ')}.
 أرجع JSON: {"items":[{"title":"صياغة قصيرة وواضحة للطلب بنفس لهجة النص","details":"تفاصيل إضافية إن وجدت","type":"مفتاح النوع","due":"YYYY-MM-DD إذا ذُكر موعد أو كلمة مثل بكرة/الأحد/نهاية الأسبوع وإلا فارغ","time":"HH:MM إن ذُكر","pri":3 للعاجل و2 للعادي و1 لغير المستعجل,"cost":رقم المبلغ إن ذُكر وإلا ""}]}
 النص:
@@ -990,6 +1025,86 @@ async function noteToTask(){const d=noteData();const title=d.title||d.body.split
   await dbSet('tasks/'+nid,{title,details:d.title?d.body:d.body.split('\n').slice(1).join('\n'),personId:d.personId||'me',type:detectType(d.title+' '+d.body),pri:detectPri(d.body),due:detectDate(d.body)||defaultDue(2),status:'open',createdAt:Date.now(),steps:d.check.map(c=>({id:uid('s'),t:c.t,d:c.d})),atts:d.atts});
   toast('➡️ صارت مهمة');openTask(nid)}
 function shareNote(){const d=noteData();const txt=[d.title,d.body,...d.check.map(c=>(c.d?'✅ ':'▫️ ')+c.t)].filter(Boolean).join('\n');if(navigator.share)navigator.share({text:txt}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank')}
+
+/* ================= التسوق والقوائم المدموجة ================= */
+const BASE_STORES={baqala:{n:'البقالة',ic:'🏪',c:'#ea580c',days:0,note:'المشاوير اليومية'},
+  qahtani:{n:'القحطاني',ic:'📦',c:'#0f766e',days:30,note:'جملة · تقريباً مرة بالشهر'},
+  abu5:{n:'أبو خمسة',ic:'🖐️',c:'#db2777',days:10,note:''},
+  ramez:{n:'رامز',ic:'🛍️',c:'#2563eb',days:10,note:''}};
+function STORES(){const o=ST().stores||{};const r={};Object.keys(BASE_STORES).forEach(k=>{if(!(o[k]&&o[k].hidden))r[k]={...BASE_STORES[k],...(o[k]||{})}});
+  Object.keys(o).forEach(k=>{if(!BASE_STORES[k]&&!o[k].hidden&&o[k].n)r[k]={ic:'🏬',c:'#64748b',days:0,...o[k]}});return r}
+const STO=k=>STORES()[k]||null;
+let SHOP={cur:'baqala',view:'flat',sel:false},SEL=new Set(),SELMODE=false;
+const pColor=t=>{const p=personOf(t);return p?(p.color||colorOf(p.name)):'#5443d1'};
+const pShort=t=>{const p=personOf(t);return p?p.name:'أنا'};
+const listItems=k=>openT().filter(t=>t.list===k);
+function storeMoveDue(t,k){const s=STO(k);if(!s)return t.due;if(s.next&&s.next>=today())return s.next;const d=+s.days||0;if(!d)return t.due||today();
+  const base=t.due&&t.due>today()?t.due:today();return iso(addDays(pd(base),d))}
+function moveSheet(ids){ids=[...ids];if(!ids.length){toast('حدد طلبات أول');return}const one=ids.length===1?S.tasks[ids[0]]:null;
+  openModal(`<h3>↪️ ${one?'رحّل الطلب':'ادمج/رحّل '+ids.length+' طلبات'}<button class="x" onclick="closeModal()">×</button></h3>
+  ${one?`<div class="card" style="padding:12px"><b>${esc(one.title)}</b><div class="small muted">${esc(pShort(one))}${one.list&&STO(one.list)?' · حالياً في '+STO(one.list).n:''}</div></div>`:''}
+  <p class="small muted">اختر المحل. ينضم الطلب لقائمته المدموجة، ويتعدل موعده حسب المحل.</p>
+  <div class="opts">${Object.entries(STORES()).map(([k,s])=>`<button class="opt" style="border-right:6px solid ${s.c}" onclick="moveTo(${esc(JSON.stringify(ids))},'${k}')"><span class="e">${s.ic}</span><div style="flex:1">${esc(s.n)}<small>${s.next&&s.next>=today()?'الزيارة الجاية '+fdl(s.next):+s.days?'يضيف '+s.days+' يوم على الموعد':'بدون تغيير الموعد'}${s.note?' · '+esc(s.note):''}</small></div><b class="small" style="color:${s.c}">${listItems(k).length}</b></button>`).join('')}
+  ${ids.some(id=>S.tasks[id]&&S.tasks[id].list)?`<button class="opt" onclick="moveTo(${esc(JSON.stringify(ids))},'')"><span class="e">✖️</span><div>شيلها من القوائم<small>ترجع طلب عادي</small></div></button>`:''}</div>`)}
+async function moveTo(ids,k){const prev=ids.map(id=>clean(S.tasks[id]));const s=STO(k);
+  for(const id of ids){const t=S.tasks[id];if(!t)continue;const from=t.list;t.list=k;
+    if(k){const nd=storeMoveDue(t,k);if(nd!==t.due){if(!t.origDue)t.origDue=t.due||'';t.due=nd}logReason(t,(from&&STO(from)?'رحّلته من '+STO(from).n+' إلى ':'أضفته لقائمة ')+s.n)}
+    await saveT(t)}
+  SEL.clear();SELMODE=false;SHOP.sel=false;closeModal();
+  toast(k?`${s.ic} ${ids.length} ${ids.length===1?'طلب':'طلبات'} إلى ${s.n}${+s.days&&!(s.next&&s.next>=today())?' (+'+s.days+' يوم)':''}`:'انشالت من القوائم',
+    async()=>{for(const o of prev)await dbSet('tasks/'+ids[prev.indexOf(o)],o);toast('رجعت ↩︎');render()});render()}
+function toggleSel(id){SEL.has(id)?SEL.delete(id):SEL.add(id);render()}
+function selBar(){const b=$('#selBar');const on=SELMODE||SHOP.sel;$('#fab').classList.toggle('hidden',on);if(!on){b.classList.add('hidden');return}b.classList.remove('hidden');
+  b.innerHTML=`<b>${SEL.size} محدد</b><button class="btn sm" onclick="moveSheet(SEL)" ${SEL.size?'':'disabled'}>🛒 ادمج / رحّل</button><button class="btn sm ok" onclick="doneSel()" ${SEL.size?'':'disabled'}>✅ تم</button><button class="btn sm ghost" onclick="SEL.clear();SELMODE=false;SHOP.sel=false;render()">إلغاء</button>`}
+async function doneSel(){const ids=[...SEL];SEL.clear();SELMODE=false;SHOP.sel=false;for(const id of ids)await completeTask(id);render()}
+function vShop(){const ST2=STORES();if(!ST2[SHOP.cur])SHOP.cur=Object.keys(ST2)[0];const k=SHOP.cur,s=ST2[k];
+  const items=sortTasks(listItems(k),'near');const doneT=allT().filter(t=>t.list===k&&t.status==='done'&&tsDate(t.doneAt)===today());
+  const tot=items.length+doneT.length;const loose=openT().filter(t=>!t.list&&(t.type==='groc'||t.type==='buy'));
+  const ppl=[...new Set(items.map(t=>t.personId||'me'))];
+  const row=t=>{const sel=SEL.has(t._id);const st=stOf(t);
+    return `<div class="li ${sel?'sel':''}" id="r_${t._id}" style="--pc:${pColor(t)}">
+     <button class="ck" onclick="${SHOP.sel?`toggleSel('${t._id}')`:`completeTask('${t._id}')`}">${SHOP.sel?(sel?'✓':''):''}</button>
+     <div style="min-width:0" onclick="${SHOP.sel?`toggleSel('${t._id}')`:`openTask('${t._id}')`}"><div class="lt">${esc(t.title)}</div>
+      <div class="meta"><span class="pchip">${personOf(t)&&personOf(t).photo?`<img src="${personOf(t).photo}">`:''}${esc(pShort(t))}</span>${t.pri==3?'<span class="chip s-late">🔥</span>':''}${st==='late'?`<span class="small" style="color:var(--red)">متأخر ${dtx(lateDays(t))}</span>`:t.due?`<span class="small muted">${daysTo(t)===0?'اليوم':daysTo(t)===1?'بكرة':fdl(t.due)}</span>`:''}</div></div>
+     ${SHOP.sel?'':`<button class="mini" title="رحّل" onclick="moveSheet(['${t._id}'])">↪️</button>`}</div>`};
+  let body='';
+  if(SHOP.view==='person'){body=ppl.map(pid=>{const its=items.filter(t=>(t.personId||'me')===pid);const p=S.people[pid];const c=p?(p.color||colorOf(p.name)):'#5443d1';
+      return `<div class="grp" style="--s:${c}22"><span class="ic" style="background:${c};color:#fff;font-size:13px">${esc(initials(p?p.name:'أنا'))}</span>${esc(p?p.name:'أنا')} <span class="n">(${its.length})</span></div>${its.map(row).join('')}`}).join('')}
+  else body=items.map(row).join('');
+  return `<div class="stores">${Object.entries(ST2).map(([kk,x])=>{const n=listItems(kk).length;return `<button class="sto ${kk===k?'on':''}" style="--sc:${x.c}" onclick="SHOP.cur='${kk}';SEL.clear();render()"><span class="e">${x.ic}</span><b>${esc(x.n)}</b>${n?`<i>${n}</i>`:''}</button>`}).join('')}</div>
+  <div class="shead" style="--sc:${s.c}"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><div class="small" style="opacity:.9">${esc(s.note||'قائمة مدموجة من كل الأشخاص')}</div><h2>${s.ic} ${esc(s.n)}</h2>
+    <div class="small">${items.length?`${items.length} غرض لـ ${ppl.length} ${ppl.length===1?'شخص':'أشخاص'}`:'القائمة فاضية'}${s.next&&s.next>=today()?' · الزيارة الجاية '+fdl(s.next):''}</div></div>
+    <div class="sring" style="--p:${tot?doneT.length/tot*100:0}"><div><b>${doneT.length}/${tot}</b><small>اليوم</small></div></div></div>
+   <div class="ppl">${ppl.map(pid=>{const p=S.people[pid];const c=p?(p.color||colorOf(p.name)):'#5443d1';return `<span style="--pc:${c}">${esc(p?p.name:'أنا')} · ${items.filter(t=>(t.personId||'me')===pid).length}</span>`}).join('')}</div></div>
+  <div class="qadd"><input id="qi" placeholder="➕ أضف أغراض (افصل بـ و أو فاصلة)" onkeydown="if(event.key==='Enter')quickShop()"><select id="qp"><option value="me">لي</option>${Object.values(S.people).sort((a,b)=>a.name.localeCompare(b.name,'ar')).map(p=>`<option value="${p._id}">${esc(p.name)}</option>`).join('')}</select><button class="btn" onclick="quickShop()">أضف</button></div>
+  <div class="seg" style="margin-top:10px"><button class="${SHOP.view==='flat'?'on':''}" onclick="SHOP.view='flat';render()">🧾 قائمة وحدة</button><button class="${SHOP.view==='person'?'on':''}" onclick="SHOP.view='person';render()">👥 حسب الشخص</button>
+   <button class="${SHOP.sel?'on':''}" onclick="SHOP.sel=!SHOP.sel;SEL.clear();render()">☑️ تحديد ودمج/ترحيل</button><button onclick="shareList('${k}')">📤 أرسل القائمة</button></div>
+  ${body||`<div class="card empty"><div class="e">${s.ic}</div>ما فيه أغراض لـ ${esc(s.n)}</div>`}
+  ${loose.length?`<h2 class="sec">🧺 طلبات شراء مو في أي قائمة (${loose.length}) <button class="btn sm sec2" onclick="moveTo(${esc(JSON.stringify(loose.map(t=>t._id)))},'${k}')">ادمجها كلها في ${esc(s.n)}</button></h2>${loose.map(t=>`<div class="li" style="--pc:${pColor(t)}"><button class="ck" onclick="completeTask('${t._id}')"></button><div onclick="openTask('${t._id}')"><div class="lt">${esc(t.title)}</div><div class="meta"><span class="pchip">${esc(pShort(t))}</span></div></div><button class="mini" onclick="moveSheet(['${t._id}'])">↪️</button></div>`).join('')}`:''}
+  ${doneT.length?`<h2 class="sec">✅ اشتريتها اليوم (${doneT.length})</h2>${doneT.map(t=>`<div class="li done" style="--pc:${pColor(t)}"><button class="ck" onclick="reopenTask('${t._id}')">✓</button><div><div class="lt">${esc(t.title)}</div><div class="meta"><span class="pchip">${esc(pShort(t))}</span></div></div><span></span></div>`).join('')}`:''}`}
+async function quickShop(){const x=v('qi');if(!x)return;const pid=v('qp');const its=parsePaste(x).items;const now=Date.now();const k=SHOP.cur;
+  for(const[i,it]of its.entries()){const t={title:it.title,details:'',personId:pid,type:it.type==='other'?'groc':it.type,pri:it.pri,due:'',time:'',cost:it.cost||'',status:'open',createdAt:now+i,steps:[],atts:[],list:k,src:x};t.due=storeMoveDue({due:''},k)||today();await dbSet('tasks/'+uid('t'),t)}
+  $('#qi').value='';toast(`➕ ${its.length} في ${STO(k).n}`);render();setTimeout(()=>$('#qi')&&$('#qi').focus(),50)}
+function shareList(k){const s=STO(k);const items=listItems(k);if(!items.length){toast('القائمة فاضية');return}
+  const g={};items.forEach(t=>(g[pShort(t)]=g[pShort(t)]||[]).push(t));
+  const txt=`${s.ic} قائمة ${s.n}:\n`+items.map(t=>'▫️ '+t.title).join('\n')+(Object.keys(g).length>1?'\n\n(لـ: '+Object.entries(g).map(([n,a])=>n+' '+a.length).join('، ')+')':'');
+  if(navigator.share)navigator.share({text:txt}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank')}
+// قاموس البقالة لفصل القوائم
+const GROC=new Set(('خبز بريد صامولي توست شريك كعك حليب لبن لبنه زبادي روب جبن جبنه بيض زبده قشطه كريمه بطاطس بطاطا طماطم طماط بصل ثوم خيار خس جزر فلفل ليمون موز تفاح برتقال يوسفي عنب فراوله بطيخ شمام مانجو رمان كوسه باذنجان ملفوف زهره بقدونس كزبره نعناع جرجير رز ارز عيش سكر ملح شاي قهوه هيل زعفران زيت سمن دقيق طحين مكرونه معكرونه شعيريه تونه فول حمص عدس فاصوليا دجاج لحم سمك روبيان نقانق مرتديلا بيكن مويه ماء موية عصير بيبسي كولا سفن مشروبات شيبس بسكويت شوكولاته حلاوه حلويات عسل مربي كاتشب مايونيز خردل خل بهارات كمون كركم ماجي مرق مناديل كلينكس صابون شامبو معجون فرشاه حفايض حفاظات منظف كلوركس فيري تايد مسحوق اكياس قصدير نسكافيه كورنفليكس شوفان تمر خضار خضره فواكه فاكهه ايسكريم ايس اندومي نودلز صلصه معجون طحينه حلاوه ليمون زعتر لبنه كريم فحم ثلج قرص مكسرات فستق لوز ورق ورد').split(' ').map(norm));
+function inDict(w){w=norm(w);return GROC.has(w)||GROC.has(w.replace(/^ال/,''))}
+function grocWord(w){return inDict(w)||(norm(w).startsWith('و')&&inDict(w.slice(1)))}
+const LEADV=/^(جيب|جب|هات|اشتر|اشتري|اشتروا|خذ|ابي|ابغي|ابغى|نبي|نبغي|نبغى|نحتاج|ناقص|ناقصنا|ناقصين|مطلوب|المطلوب|بغيت)\s+(لي|لنا|لنا\s+|معك|معاك)?\s*/;
+function splitAnd(s){let rest=s.trim();const lv=rest.match(LEADV);if(lv)rest=rest.slice(lv[0].length);
+  const segs=rest.split(/\s*[،,+؛]\s*/).filter(Boolean);let parts=[];
+  segs.forEach(seg=>{const tk=seg.split(/\s+/);let cur=[];
+    tk.forEach(w=>{if(w==='و'){if(cur.length){parts.push(cur.join(' '));cur=[]}return}
+      if(w.startsWith('و')&&w.length>2&&cur.length&&!(inDict(w)&&!inDict(w.slice(1)))){parts.push(cur.join(' '));cur=[w.slice(1)];return}cur.push(w)});
+    if(cur.length)parts.push(cur.join(' '))});
+  parts=parts.map(x=>x.trim()).filter(Boolean);
+  if(parts.length<2||parts.some(p=>p.split(/\s+/).length>4))return [s.trim()];
+  const g=parts.filter(p=>p.split(/\s+/).some(grocWord)).length;
+  if(parts.length===2&&g<2&&!lv)return [s.trim()];
+  if(parts.length>=3||g>=1)return parts;return [s.trim()]}
 
 /* ================= معلوماتي ================= */
 const ICATS={med:{l:'أدوية وعلاجات',ic:'💊',c:'#16a34a',f:['الاسم التجاري','استخدمته لـ','الجرعة','من وين أشتريه','السعر','تنبيه']},
@@ -1159,12 +1274,21 @@ function vSet(){const s=ST(),D=s.defDays||{},ai=s.ai||{};const TT=TYPES();const 
    ${Object.entries(TT).map(([k,x])=>`<div class="prev" style="${tyStyle(k)}"><div style="display:grid;grid-template-columns:56px 1fr 52px auto;gap:6px;align-items:center"><input id="ti_${k}" value="${x.ic}" style="text-align:center;font-size:20px"><input id="tl_${k}" value="${esc(x.l)}"><input type="color" id="tc_${k}" value="${x.c}" style="padding:2px;height:38px">${k!=='other'?`<button class="mini" title="إخفاء" onclick="hideType('${k}')">🗑️</button>`:''}</div>
     <input id="tk_${k}" value="${esc((x.kw||[]).join('، '))}" placeholder="كلمات مفتاحية، افصلها بفاصلة"><div class="hint">🧠 تعلّم ${Object.keys(L[k]||{}).length} كلمة</div></div>`).join('')}
    <div class="btns"><button class="btn" onclick="saveTypes()">حفظ الأنواع</button><button class="btn sec2" onclick="addType()">＋ نوع جديد</button>${Object.keys(s.types||{}).some(k=>(s.types[k]||{}).hidden)?`<button class="btn ghost" onclick="restoreTypes()">↩︎ رجّع المخفية</button>`:''}</div></div>
+  <div class="card"><b>🛒 المحلات والقوائم</b><p class="small muted">"أيام الترحيل" تنضاف على موعد الطلب لما ترحله لهذا المحل. ولو حطيت تاريخ زيارتك الجاية، يصير موعد الطلبات المرحّلة هو هذا التاريخ.</p>
+   ${Object.entries(STORES()).map(([k,x])=>`<div class="prev" style="--c:${x.c}"><div style="display:grid;grid-template-columns:52px 1fr 52px auto;gap:6px;align-items:center"><input id="si_${k}" value="${x.ic}" style="text-align:center;font-size:20px"><input id="sn_${k}" value="${esc(x.n)}"><input type="color" id="sc_${k}" value="${x.c}" style="padding:2px;height:38px"><button class="mini" onclick="hideStore('${k}')">🗑️</button></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><label class="small muted">أيام الترحيل<input id="sd_${k}" type="number" value="${x.days||0}"></label><label class="small muted">زيارتي الجاية (اختياري)<input id="sx_${k}" type="date" value="${x.next||''}"></label></div>
+    <input id="so_${k}" value="${esc(x.note||'')}" placeholder="ملاحظة (مثال: جملة، أرخص)"></div>`).join('')}
+   <div class="btns"><button class="btn" onclick="saveStores()">حفظ المحلات</button><button class="btn sec2" onclick="addStore()">＋ محل جديد</button></div></div>
   <div class="card"><b>🤖 الذكاء الاصطناعي (اختياري)</b><p class="small muted">يفهم الطلبات الملصوقة ويقسم المهام بشكل أذكى. ${AIK&&!ai.key?'✅ يستخدم حالياً نفس مفتاح برنامج الانتهاءات تلقائياً.':''} بدونه البرنامج يحلل محلياً ويشتغل عادي.</p>
    <div class="form"><label>المزود<select id="aiProv"><option value="gemini" ${(ai.provider||'gemini')==='gemini'?'selected':''}>Google Gemini (مجاني)</option><option value="claude" ${ai.provider==='claude'?'selected':''}>Claude</option></select></label>
    <label>المفتاح<input id="aiKey" dir="ltr" type="password" value="${esc(ai.key||'')}" placeholder="${AIK?'يستخدم مفتاح الانتهاءات':'AIza...'}"></label><label>الموديل (اختياري)<input id="aiModel" dir="ltr" value="${esc(ai.model||'')}"></label></div>
    <div class="btns"><button class="btn sm" onclick="saveAI()">حفظ واختبار</button><span class="small" id="aiTest"></span></div></div>
   <div class="card"><b>💾 النسخ الاحتياطي</b><div class="btns"><button class="btn sec2" onclick="backup()">⬇️ تنزيل نسخة</button><button class="btn ghost" onclick="$('#restoreFile').click()">⬆️ استرجاع نسخة</button>${Object.keys(L).length?`<button class="btn ghost" onclick="resetLearn()">🧠 مسح ما تعلّمه</button>`:''}</div>
    <p class="small muted">الإحصائيات: ${Object.keys(S.people).length} شخص · ${allT().length} مهمة · ${Object.keys(S.notes).length} ملاحظة</p></div>`}
+async function saveStores(){const o={...(ST().stores||{})};Object.keys(STORES()).forEach(k=>{o[k]={...(o[k]||{}),ic:v('si_'+k)||'🏬',n:v('sn_'+k)||k,c:$('#sc_'+k).value,days:+v('sd_'+k)||0,next:v('sx_'+k),note:v('so_'+k)}});await dbSet('settings/main',{...clean(ST()),stores:o});toast('تم الحفظ ✓');render()}
+async function addStore(){const o={...(ST().stores||{})};o[uid('st')]={n:'محل جديد',ic:'🏬',c:PAL[Object.keys(o).length%PAL.length],days:0};await dbSet('settings/main',{...clean(ST()),stores:o});render();toast('عدّل اسمه واضغط حفظ')}
+async function hideStore(k){const n=listItems(k).length;if(!await ask(`حذف محل "${esc(STO(k).n)}"؟${n?` فيه ${n} طلب ترجع طلبات عادية.`:''}`,'حذف'))return;for(const t of allT().filter(t=>t.list===k)){t.list='';await saveT(t)}
+  const o={...(ST().stores||{})};o[k]={...(o[k]||{}),hidden:true};await dbSet('settings/main',{...clean(ST()),stores:o});render()}
 async function saveGen(){await dbSet('settings/main',{...clean(ST()),ownerName:v('sOwn'),goal:+v('sGoal')||3,rate:+v('sRate')||0,defDays:{h:+v('dH'),n:+v('dN'),l:+v('dL')},coach:$('#sCoach').checked,sound:$('#sSound').checked,aiParse:$('#sAip').checked});toast('تم الحفظ ✓');render()}
 async function saveTypes(){const o={...(ST().types||{})};Object.keys(TYPES()).forEach(k=>{o[k]={...(o[k]||{}),ic:v('ti_'+k)||'📌',l:v('tl_'+k)||k,c:$('#tc_'+k).value,kw:v('tk_'+k).split(/[،,]/).map(x=>x.trim()).filter(Boolean)}});await dbSet('settings/main',{...clean(ST()),types:o});toast('تم الحفظ ✓');render()}
 async function addType(){const o={...(ST().types||{})};const k=uid('ty');o[k]={l:'نوع جديد',ic:'⭐',c:PAL[Object.keys(o).length%PAL.length],kw:[]};await dbSet('settings/main',{...clean(ST()),types:o});render();toast('عدّل اسمه وأيقونته واضغط حفظ')}
