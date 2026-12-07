@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="مسار">
+<meta name="theme-color" content="#0b4a66">
+<title>مسار · متابعة التوظيف</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="../shared/firebase-config.js"></script>
+<style>
+:root{
+  --bg:#f2f6f8;--card:#ffffff;--card2:#f7fafb;--ink:#17323d;--muted:#6b8590;--line:#e0eaee;
+  --pri:#0f6e8c;--pri2:#2ba6c6;--priSoft:#e1f2f7;
+  --gold:#c27c0e;--goldSoft:#fdf1d8;--green:#15803d;--greenSoft:#e2f5e8;
+  --red:#d03b2f;--redSoft:#fdeae7;--orange:#d9670b;--orangeSoft:#fff0e1;
+  --blue:#2563eb;--blueSoft:#e6eefc;--purple:#7c3aed;--purpleSoft:#f0e9fe;
+  --grey:#8396a0;--greySoft:#edf2f4;
+  --r:18px;--sh:0 6px 22px rgba(15,70,95,.08);--fs:15px;
+}
+[data-theme=dark]{
+  --bg:#0d171c;--card:#152229;--card2:#1b2b33;--ink:#e6f1f5;--muted:#93aab4;--line:#24363f;
+  --pri:#5fc8e6;--pri2:#2ba6c6;--priSoft:#16323d;
+  --gold:#f3c14f;--goldSoft:#3a2f14;--green:#4ade80;--greenSoft:#133022;
+  --red:#ff8a7a;--redSoft:#3d1c1a;--orange:#ffab5e;--orangeSoft:#3b2614;
+  --blue:#7aa7ff;--blueSoft:#18264a;--purple:#b99bff;--purpleSoft:#2a1f45;--grey:#9fb2ba;--greySoft:#1f2f37;
+  --sh:0 6px 22px rgba(0,0,0,.35);
+}
+[data-fs=l]{--fs:16.5px}[data-fs=xl]{--fs:18px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;font-size:var(--fs);line-height:1.6}
+body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font-family:inherit;font-size:var(--fs)}
+a{color:var(--pri)}
+.hidden{display:none!important}
+.top{background:linear-gradient(125deg,#0b3550,#0f6e8c 52%,#1aa39d);color:#fff;padding:calc(16px + env(safe-area-inset-top)) 18px 58px;position:relative;overflow:hidden}
+.top:before{content:"";position:absolute;width:280px;height:280px;border-radius:50%;background:rgba(255,255,255,.07);left:-90px;top:-130px}
+.top:after{content:"";position:absolute;width:180px;height:180px;border-radius:50%;background:rgba(255,214,102,.10);right:28%;bottom:-110px}
+[data-theme=dark] .top{background:linear-gradient(125deg,#061c2a,#0b4a66 55%,#0f6b66)}
+.top .row{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1100px;margin:auto;position:relative;z-index:1}
+.brand{display:flex;gap:12px;align-items:center;min-width:0}
+.logo{width:48px;height:48px;border-radius:15px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:26px;flex:0 0 auto}
+.brand h1{margin:0;font-size:20px;font-weight:700}.brand p{margin:0;opacity:.88;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tops{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.pill{font-size:12px;background:rgba(255,255,255,.18);padding:6px 10px;border-radius:999px;white-space:nowrap;cursor:pointer;border:0;color:#fff;text-decoration:none}
+.ibtn{border:0;background:rgba(255,255,255,.18);color:#fff;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:16px;text-decoration:none;display:grid;place-items:center}
+nav#tabs{position:sticky;top:0;z-index:20;max-width:1100px;margin:-42px auto 0;padding:0 12px}
+.tabbar{display:flex;gap:4px;overflow-x:auto;background:var(--card);border-radius:18px;padding:6px;box-shadow:var(--sh);scrollbar-width:none}
+.tabbar::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;border:0;background:transparent;padding:9px 13px;border-radius:13px;color:var(--muted);font-weight:600;cursor:pointer;display:flex;gap:6px;align-items:center}
+.tab.on{background:var(--priSoft);color:var(--pri)}
+.tab .bd{background:var(--red);color:#fff;font-size:10.5px;border-radius:999px;padding:0 6px;line-height:17px;min-width:17px;text-align:center}
+main{max-width:1100px;margin:auto;padding:14px 12px}
+h2.sec{font-size:17px;margin:22px 4px 10px;display:flex;align-items:center;gap:8px;justify-content:space-between}
+h2.sec .r{font-size:13px;font-weight:500}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:16px;margin-bottom:12px}
+.grid{display:grid;gap:12px}.g2{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}.g3{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.kpi{background:var(--card);border-radius:var(--r);padding:10px 12px;box-shadow:var(--sh);border-top:4px solid var(--c);cursor:pointer;transition:.15s}
+.kpi:active{transform:scale(.97)}
+.kpi .i{font-size:17px}.kpi .l{color:var(--muted);font-size:12px;line-height:1.3}.kpi .v{font-size:23px;font-weight:700;color:var(--c);line-height:1.2}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;background:var(--s,var(--greySoft));color:var(--c,var(--muted));white-space:nowrap}
+.btn{border:0;border-radius:13px;padding:10px 15px;font-weight:600;cursor:pointer;background:var(--pri);color:#fff;display:inline-flex;gap:6px;align-items:center;justify-content:center;text-decoration:none;font-size:14px;transition:.12s}
+.btn:active{transform:scale(.97)}
+[data-theme=dark] .btn{color:#06202b}
+.btn.sec2{background:var(--priSoft);color:var(--pri)}
+.btn.ghost{background:var(--greySoft);color:var(--ink)}
+.btn.warn{background:var(--redSoft);color:var(--red)}
+.btn.ok{background:var(--greenSoft);color:var(--green)}
+.btn.gold{background:var(--goldSoft);color:var(--gold)}
+.btn.pur{background:var(--purpleSoft);color:var(--purple)}
+.btn.sm{padding:6px 11px;font-size:13px;border-radius:10px}
+.btn.big{padding:14px 18px;font-size:16px;border-radius:16px}
+.btn:disabled{opacity:.5}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.muted{color:var(--muted)}.small{font-size:13px}.num{direction:ltr;unicode-bidi:embed}
+.divider{height:1px;background:var(--line);margin:12px 0}
+select,input,textarea{border:1.5px solid var(--line);border-radius:12px;padding:9px 11px;background:var(--card);color:var(--ink);width:100%;outline:none}
+select:focus,input:focus,textarea:focus{border-color:var(--pri2);box-shadow:0 0 0 3px var(--priSoft)}
+textarea{resize:vertical;min-height:80px;line-height:1.7}
+input[type=checkbox]{width:auto}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.filters select,.filters input{width:auto;flex:1 1 140px}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);font-weight:500}
+.form .full{grid-column:1/-1}
+.fsec{grid-column:1/-1;font-weight:700;color:var(--pri);margin-top:8px;font-size:15px;border-bottom:1.5px dashed var(--line);padding-bottom:4px}
+.hint{font-size:12px;color:var(--muted)}
+.seg{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:0 0 auto;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:7px 12px;font-weight:600;cursor:pointer;font-size:13px;display:flex;gap:6px;align-items:center}
+.seg button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+[data-theme=dark] .seg button.on{color:#06202b}
+.seg .mav{width:22px;height:22px}
+.empty{text-align:center;color:var(--muted);padding:26px 10px}
+.empty .e{font-size:42px}
+/* الأفاتار */
+.pav{width:52px;height:52px;border-radius:17px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:20px;overflow:hidden;flex:0 0 auto}
+.pav img,.mav img{width:100%;height:100%;object-fit:cover}
+.mav{width:20px;height:20px;border-radius:7px;display:inline-grid;place-items:center;font-size:10px;color:#fff;font-weight:700;overflow:hidden;vertical-align:middle;flex:0 0 auto}
+/* بطاقة الباحث */
+.pc{background:var(--card);border-radius:22px;box-shadow:var(--sh);padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:10px;transition:.15s;border:1.5px solid transparent;position:relative;overflow:hidden}
+.pc:hover{border-color:var(--line)}
+.pc:before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:var(--pcol)}
+.pc .hd{display:flex;gap:12px;align-items:center}
+.pc .nm{font-weight:700;font-size:16.5px;line-height:1.35}.pc .sb{font-size:12.5px;color:var(--muted)}
+.mfun{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.mfun div{background:var(--card2);border-radius:12px;padding:6px 4px;text-align:center;border:1px solid var(--line)}
+.mfun b{display:block;font-size:18px;line-height:1.2}.mfun small{font-size:10.5px;color:var(--muted)}
+.ph{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.ph .pav{width:74px;height:74px;font-size:28px;border-radius:24px}
+.pbar{height:8px;border-radius:5px;background:var(--greySoft);overflow:hidden}.pbar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--pri2),var(--pri))}
+.ring{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c,var(--pri)) calc(var(--p)*1%),var(--greySoft) 0);flex:0 0 auto}
+.ring div{width:66px;height:66px;border-radius:50%;background:var(--card);display:grid;place-items:center;text-align:center;line-height:1.1}
+.ring b{font-size:19px;color:var(--c,var(--pri))}.ring small{font-size:10.5px;color:var(--muted)}
+.ring.sm{width:58px;height:58px}.ring.sm div{width:46px;height:46px}.ring.sm b{font-size:15px}
+/* البطل */
+.hero{background:linear-gradient(135deg,#0d5a78,#1590a8 60%,#22b3a6);color:#fff;border-radius:24px;padding:18px;box-shadow:0 14px 34px rgba(15,110,140,.30);position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.08);left:-60px;bottom:-90px}
+.hero h3{margin:0 0 4px;font-size:19px}.hero p{margin:0;opacity:.92;font-size:13.5px}
+.hstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px;position:relative;z-index:1}
+.hstats div{background:rgba(255,255,255,.16);border-radius:15px;padding:8px 4px;text-align:center}
+.hstats b{display:block;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}.hstats small{font-size:11px;opacity:.92}
+@media(max-width:420px){.hstats b{font-size:21px}}
+/* التنبيهات */
+.al{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:16px;padding:11px 12px;margin-bottom:8px;box-shadow:var(--sh);border-right:5px solid var(--c);cursor:pointer}
+.al .e{font-size:22px;width:38px;height:38px;border-radius:12px;background:var(--s);display:grid;place-items:center;flex:0 0 auto}
+.al b{display:block;font-size:14.5px;line-height:1.4}.al small{color:var(--muted);font-size:12.5px}
+/* صف التقديم */
+.arow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;background:var(--card);border-radius:16px;padding:11px 12px;box-shadow:var(--sh);margin-bottom:9px;border-right:5px solid var(--c);cursor:pointer;transition:.15s}
+.arow:active{transform:scale(.99)}
+.arow .tt{font-weight:700;line-height:1.45;word-break:break-word}
+.arow .co{font-size:13.5px;color:var(--muted)}
+.arow .meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px;align-items:center;font-size:12px;color:var(--muted)}
+.cdb{text-align:center;min-width:66px;background:var(--s);border-radius:14px;padding:6px 4px}
+.cdb b{display:block;font-size:24px;line-height:1.1;color:var(--c);font-variant-numeric:tabular-nums}
+.cdb small{font-size:10.5px;color:var(--c);font-weight:600;line-height:1.2;display:block}
+.flag{color:var(--red);font-weight:700}
+/* المراحل */
+.pipe{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}.pipe::-webkit-scrollbar{display:none}
+.pipe button{flex:0 0 auto;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:13px;padding:8px 11px;cursor:pointer;font-size:13px;font-weight:600;font-family:inherit}
+.pipe button.on{background:var(--c);border-color:var(--c);color:#fff}
+.pipe button.past{border-color:var(--c);color:var(--c)}
+.tl{border-right:2px solid var(--line);margin-right:8px;padding-right:14px}
+.tl .ev{position:relative;padding:4px 0 10px}.tl .ev:before{content:"";position:absolute;right:-21px;top:9px;width:12px;height:12px;border-radius:50%;background:var(--c);border:2px solid var(--card)}
+.tl .ev b{font-size:14px}.tl .ev small{color:var(--muted);display:block;font-size:12px}
+.cnt3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cnt3 div{background:var(--s,var(--priSoft));border-radius:15px;padding:10px 6px;text-align:center}
+.cnt3 b{display:block;font-size:26px;line-height:1.1;color:var(--c,var(--pri))}.cnt3 small{font-size:11.5px;color:var(--muted)}
+/* الفرص */
+.lead{display:grid;grid-template-columns:auto 1fr;gap:12px;background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:13px;margin-bottom:10px;border:1.5px solid var(--line)}
+.lead.new{border-color:var(--pri2)}
+.lead .tt{font-weight:700;font-size:15.5px;line-height:1.4}.lead p{margin:4px 0 0;font-size:13px;color:var(--muted);white-space:pre-wrap}
+/* المستندات */
+.docs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.doc{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:10px;cursor:pointer;position:relative;display:flex;flex-direction:column;gap:6px}
+.doc .th{height:96px;border-radius:12px;background:var(--card2);display:grid;place-items:center;font-size:40px;overflow:hidden}
+.doc .th img{width:100%;height:100%;object-fit:cover}
+.doc b{font-size:13.5px}.doc small{font-size:11.5px;color:var(--muted)}
+.doc.miss{border-style:dashed;opacity:.85}.doc.miss .th{font-size:30px;filter:grayscale(.6)}
+/* حقيبة التقديم */
+.kit{display:grid;gap:6px}
+.kit button{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:13px;padding:10px 12px;cursor:pointer;color:var(--ink);font-family:inherit;text-align:right}
+.kit button span{color:var(--muted);font-size:12.5px;flex:0 0 auto}.kit button b{font-weight:600;word-break:break-all}
+.kit button.cp{border-color:var(--green);background:var(--greenSoft)}
+/* البحث */
+.sites{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:8px}
+.site{display:flex;gap:8px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:15px;padding:11px;cursor:pointer;color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;position:relative}
+.site .e{font-size:22px}.site.done{border-color:var(--green);background:var(--greenSoft)}
+.site.done:after{content:"✓";position:absolute;left:10px;color:var(--green);font-weight:700}
+.kw{display:flex;flex-wrap:wrap;gap:6px}
+.kw button{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;cursor:pointer;font-family:inherit;font-size:13px;color:var(--ink)}
+.kw button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.cl{background:linear-gradient(135deg,#fff7ea,#fdf1d8);border:1.5px solid #f2d79b;border-radius:20px;padding:14px}
+[data-theme=dark] .cl{background:linear-gradient(135deg,#2a2416,#22200f);border-color:#5a4a20}
+/* المساعد */
+.ans{background:var(--card);border-radius:18px;padding:14px;box-shadow:var(--sh);white-space:pre-wrap;line-height:1.85;border-right:5px solid var(--purple)}
+.tip{display:flex;gap:10px;background:var(--card);border-radius:16px;padding:12px;margin-bottom:8px;box-shadow:var(--sh)}
+.tip .e{font-size:22px}.tip b{display:block}.tip p{margin:2px 0 0;font-size:13.5px;color:var(--muted)}
+details.faq{background:var(--card);border-radius:14px;padding:10px 12px;margin-bottom:8px;box-shadow:var(--sh)}
+details.faq summary{cursor:pointer;font-weight:600}details.faq p{margin:8px 0 2px;font-size:14px;color:var(--muted);white-space:pre-wrap}
+/* المرفقات */
+.att{display:flex;gap:8px;flex-wrap:wrap}
+.att .a{position:relative;width:84px;height:84px;border-radius:14px;overflow:hidden;background:var(--card2);border:1px solid var(--line);display:grid;place-items:center;cursor:pointer;font-size:28px}
+.att .a img{width:100%;height:100%;object-fit:cover}
+.att .a .del{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:12px;cursor:pointer}
+.att .a small{position:absolute;bottom:3px;font-size:10px;color:var(--muted)}
+.rec{display:flex;align-items:center;gap:10px;background:var(--redSoft);color:var(--red);padding:10px 12px;border-radius:14px;font-weight:600}
+.rec .dot{width:12px;height:12px;border-radius:50%;background:var(--red);animation:bl 1s infinite}
+@keyframes bl{50%{opacity:.25}}
+.mic.on{background:var(--red)!important;color:#fff!important;animation:bl 1.2s infinite}
+/* المودال */
+.modal{position:fixed;inset:0;background:rgba(6,30,40,.5);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:760px;max-height:93vh;overflow:auto;border-radius:24px 24px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom));animation:up .22s ease}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+@media(min-width:780px){.modal{align-items:center}.sheet{border-radius:24px}}
+.sheet h3{margin:0 0 12px;font-size:18px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.x{border:0;background:var(--greySoft);color:var(--ink);width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer;flex:0 0 auto}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;cursor:pointer;text-align:right;color:var(--ink);font-weight:600;width:100%;font-family:inherit}
+.opt:hover{border-color:var(--pri2)}.opt .e{font-size:24px}.opt small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
+#toast{position:fixed;bottom:calc(92px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(220px);background:#123544;color:#fff;padding:11px 16px;border-radius:15px;z-index:80;transition:.25s;font-size:14px;max-width:92vw;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+#toast.on{transform:translateX(-50%) translateY(0)}
+.fab{position:fixed;left:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:40;display:flex;gap:10px}
+.fab button{border:0;border-radius:19px;height:58px;padding:0 18px;font-weight:700;font-size:15px;cursor:pointer;box-shadow:0 12px 28px rgba(15,110,140,.38);display:flex;gap:8px;align-items:center}
+.fab .main{background:linear-gradient(135deg,#0f6e8c,#1aa39d);color:#fff}
+.fab .plus{background:var(--card);color:var(--pri);width:58px;padding:0;justify-content:center;font-size:28px}
+/* التقارير */
+.rcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.rc{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px;cursor:pointer;text-align:right;color:var(--ink);font-family:inherit}
+.rc.on{border-color:var(--pri);background:var(--priSoft)}
+.rc .e{font-size:22px}.rc b{display:block;font-size:14px}.rc small{font-size:11.5px;color:var(--muted)}
+.rep{background:#fff;color:#17323d;border-radius:20px;padding:22px;box-shadow:var(--sh)}
+[data-theme=dark] .rep{background:var(--card);color:var(--ink)}
+.rep .rh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:3px solid #0f6e8c;padding-bottom:12px;margin-bottom:14px}
+.rep .rh h2{margin:0;font-size:21px;color:#0f6e8c}.rep .rh p{margin:2px 0 0;font-size:12.5px;color:#6b8590}
+.rep h4{margin:18px 0 8px;font-size:15px;color:#0f6e8c}
+.rk{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px}
+.rk div{border:1px solid #e0eaee;border-radius:12px;padding:9px 10px;background:#f7fafb}
+[data-theme=dark] .rk div{background:var(--card2);border-color:var(--line)}
+.rk b{display:block;font-size:19px}.rk small{font-size:11.5px;color:#6b8590}
+table{width:100%;border-collapse:collapse;font-size:12.8px}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+th{color:var(--muted);font-weight:600;background:var(--card2)}
+.tbl{overflow-x:auto;border-radius:12px;border:1px solid var(--line)}
+.hbars{display:flex;flex-direction:column;gap:7px}
+.hb{display:grid;grid-template-columns:120px 1fr 70px;gap:8px;align-items:center;font-size:12.5px}
+.hb .tr{height:13px;border-radius:6px;background:var(--greySoft);overflow:hidden}.hb .tr i{display:block;height:100%;border-radius:6px;background:var(--bc,linear-gradient(90deg,var(--pri2),var(--pri)))}
+.vbars{display:flex;gap:5px;align-items:flex-end;height:140px;padding-top:10px}
+.vb{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;height:100%;justify-content:flex-end;font-size:10px;color:var(--muted);min-width:0}
+.vb i{width:100%;max-width:30px;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,var(--pri2),var(--pri));min-height:2px}
+.vb b{font-size:10px;color:var(--ink)}
+.sign{display:flex;justify-content:space-between;margin-top:26px;font-size:12px;color:#6b8590}
+/* السيرة الذاتية */
+.cv{background:#fff;color:#1c2b33;border-radius:16px;padding:26px;box-shadow:var(--sh)}
+.cv .cvh{display:flex;gap:18px;align-items:center;border-bottom:3px solid #0f6e8c;padding-bottom:14px}
+.cv .cvh img{width:96px;height:96px;border-radius:18px;object-fit:cover}
+.cv h1{margin:0;font-size:25px;color:#0b4a66}.cv .ttl{color:#0f6e8c;font-weight:600}
+.cv .ct{font-size:13px;color:#4d6570;display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px}
+.cv h3{color:#0f6e8c;font-size:16px;margin:18px 0 6px;border-bottom:1px solid #e0eaee;padding-bottom:3px}
+.cv p,.cv li{font-size:14px;line-height:1.8;margin:0}.cv ul{margin:0;padding-inline-start:20px}
+.cv[dir=ltr]{text-align:left}
+/* الدخول */
+#login{position:fixed;inset:0;z-index:100;background:linear-gradient(150deg,#0b3550,#0f8aa3 55%,#f2f6f8);display:flex;align-items:center;justify-content:center;padding:20px}
+.lbox{background:#fff;color:#17323d;border-radius:26px;padding:26px;width:100%;max-width:380px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.25)}
+.lbox .logo{margin:0 auto 8px;background:#e1f2f7;width:64px;height:64px;font-size:34px;border-radius:20px}
+.lbox h2{margin:4px 0}.lbox p{color:#6b8590;margin:0 0 14px;font-size:14px}
+.lbox input{margin-bottom:10px;background:#fff;color:#17323d}.lbox .btn{width:100%;padding:12px}
+.lerr{color:#d03b2f;font-size:13px;min-height:18px;margin-bottom:6px}
+.cf{position:fixed;top:40%;left:50%;width:9px;height:14px;z-index:90;pointer-events:none;border-radius:2px;animation:cf 1.3s ease-out forwards}
+@keyframes cf{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+@media print{
+  body{background:#fff;padding:0}
+  .top,nav,.fab,#toast,.noprint,.modal{display:none!important}
+  main{padding:0;max-width:none}.rep,.cv{box-shadow:none;padding:0;border-radius:0}
+  .tbl{border:0;overflow:visible}tr{break-inside:avoid}h4{break-after:avoid}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="row">
+  <div class="brand"><div class="logo">🎯</div><div style="min-width:0"><h1>مسار</h1><p id="bSub">متابعة التوظيف والتقديمات</p></div></div>
+  <div class="tops"><a class="ibtn" href="../" title="برامجي">🏠</a><span class="pill" id="sync">⏳</span><button class="ibtn" onclick="toggleTheme()" title="الوضع الليلي">🌓</button><button class="ibtn" onclick="logout()" title="خروج">⎋</button></div>
+</div></header>
+<nav id="tabs"><div class="tabbar" id="tabbar"></div></nav>
+<main id="main"><div class="empty">جاري تحميل البيانات...</div></main>
+<div class="fab noprint" id="fab"><button class="plus" onclick="addMenu()" title="إضافة">＋</button><button class="main" onclick="openLeadPaste()">💡 الصق فرصة</button></div>
+<input type="file" id="fCam" accept="image/*" capture="environment" hidden>
+<input type="file" id="fGal" accept="image/*" hidden>
+<input type="file" id="fDoc" accept="image/*,application/pdf" hidden>
+<input type="file" id="restoreFile" accept=".json,application/json" hidden>
+<div id="modal" class="modal hidden" onclick="if(event.target===this)closeModal()"><div class="sheet" id="sheet"></div></div>
+<div id="toast"></div>
+
+<div id="login"><div class="lbox"><div class="logo">🎯</div><h2>مسار</h2><p>نفس إيميل وكلمة مرور برامجك</p>
+<form id="lform"><input id="lemail" type="email" autocomplete="username" placeholder="الإيميل" dir="ltr" required>
+<input id="lpass" type="password" autocomplete="current-password" placeholder="كلمة المرور" dir="ltr" required>
+<div class="lerr" id="lerr"></div><button class="btn" type="submit" id="lbtn">دخول</button></form>
+<p style="margin:14px 0 0"><a href="#" id="lreset" style="color:#0f6e8c;font-size:13px">نسيت كلمة المرور؟</a></p></div></div>
+<script>
+/* ================= الثوابت ================= */
+const STS={
+  saved:{l:'محفوظة للتقديم',ic:'🔖',c:'#64748b',st:0},
+  applied:{l:'تم التقديم',ic:'📨',c:'#2563eb',st:1},
+  review:{l:'قيد المراجعة',ic:'👀',c:'#7c3aed',st:2},
+  test:{l:'اختبار وتقييم',ic:'📝',c:'#0891b2',st:3},
+  interview:{l:'مقابلة',ic:'🎤',c:'#ea580c',st:4},
+  offer:{l:'عرض وظيفي',ic:'🎁',c:'#c27c0e',st:5},
+  hired:{l:'تم التوظيف',ic:'🏆',c:'#16a34a',st:6},
+  rejected:{l:'مرفوض',ic:'✖️',c:'#dc2626',st:-1},
+  withdrawn:{l:'انسحاب',ic:'↩️',c:'#94a3b8',st:-1},
+  expired:{l:'بدون رد / أُغلقت',ic:'⌛',c:'#94a3b8',st:-1}
+};
+const ACT=['applied','review','test','interview','offer'];
+const CLOSED=['hired','rejected','withdrawn','expired'];
+const PLAT={jadarat:{l:'جدارات',ic:'🇸🇦'},linkedin:{l:'لينكدإن',ic:'💼'},indeed:{l:'Indeed',ic:'🔵'},bayt:{l:'بيت.كوم',ic:'🟦'},site:{l:'موقع الشركة',ic:'🏢'},email:{l:'إيميل',ic:'✉️'},tanqeeb:{l:'تنقيب',ic:'🔍'},walk:{l:'حضوري',ic:'🚶'},wa:{l:'واتساب / وسيط',ic:'💬'},other:{l:'أخرى',ic:'📌'}};
+const BY={me:'أنا',claude:'Claude',cand:'الباحث نفسه',other:'شخص آخر'};
+const DOCK={cv:{l:'السيرة الذاتية',ic:'📄',req:1},degree:{l:'الشهادة',ic:'🎓',req:1},id:{l:'الهوية الوطنية',ic:'🪪',req:1},trans:{l:'كشف الدرجات',ic:'📊'},cert:{l:'دورات وشهادات',ic:'🏅'},exp:{l:'شهادة خبرة',ic:'💼'},photo:{l:'صورة شخصية',ic:'🖼️'},other:{l:'أخرى',ic:'📎'}};
+const QUAL=['ثانوي','دبلوم','بكالوريوس','ماجستير','دكتوراه','شهادة مهنية','أخرى'];
+const PAL=['#0f6e8c','#7c3aed','#16a34a','#db2777','#c27c0e','#0d9488','#dc2626','#2563eb','#ea580c','#65a30d'];
+const COLS=['people','apps','leads','daily','settings'];
+const TABS=[['home','الرئيسية','🏠'],['people','الباحثين','👥'],['apps','التقديمات','📨'],['leads','الفرص','💡'],['search','البحث اليومي','🔎'],['assist','المساعد','🤖'],['rep','التقارير','📊'],['set','الإعدادات','⚙️']];
+const E=encodeURIComponent;
+const SITES=[
+  {k:'linkedin',l:'لينكدإن · آخر 24 ساعة',ic:'💼',u:(q,c)=>`https://www.linkedin.com/jobs/search/?keywords=${E(q)}&location=${E((c?c+', ':'')+'Saudi Arabia')}&f_TPR=r86400`},
+  {k:'indeed',l:'Indeed السعودية',ic:'🔵',u:(q,c)=>`https://sa.indeed.com/jobs?q=${E(q)}&l=${E(c||'')}&fromage=3`},
+  {k:'google',l:'وظائف Google',ic:'🔎',u:(q,c)=>`https://www.google.com/search?q=${E(q+' وظائف '+(c||'السعودية'))}&ibp=htl;jobs`},
+  {k:'bayt',l:'بيت.كوم',ic:'🟦',u:(q)=>`https://www.bayt.com/ar/saudi-arabia/jobs/?q=${E(q)}`},
+  {k:'jadarat',l:'جدارات',ic:'🇸🇦',u:()=>'https://jadarat.sa/'},
+  {k:'tanqeeb',l:'تنقيب',ic:'🔍',u:(q,c)=>`https://www.google.com/search?q=${E('site:tanqeeb.com '+q+' '+(c||''))}&tbs=qdr:w`},
+  {k:'x',l:'إعلانات X الحديثة',ic:'✖️',u:(q,c)=>`https://x.com/search?q=${E('وظائف '+q+' '+(c||''))}&f=live`},
+  {k:'glassdoor',l:'Glassdoor',ic:'🟩',u:(q)=>`https://www.glassdoor.com/Job/jobs.htm?sc.keyword=${E(q)}`},
+  {k:'careers',l:'صفحات توظيف الشركات',ic:'🏢',u:(q,c)=>`https://www.google.com/search?q=${E('careers apply '+q+' '+(c||'Saudi Arabia'))}&tbs=qdr:w`}
+];
+const COMP=['أرامكو السعودية','سابك','معادن','الشركة السعودية للكهرباء','صدارة للكيميائيات','مرافق','الزامل للصناعة','مجموعة العليان','شلمبرجير','هاليبرتون','بيكر هيوز','نسما وشركاه','المراعي','الجبيل للطاقة','الكابلات السعودية','STC','موانئ','الهيئة الملكية للجبيل وينبع'];
+
+/* ================= الحالة ================= */
+const S={people:{},apps:{},leads:{},daily:{},settings:{}};
+let base=null,fbUser=null,unsubs=[],tab='home',loaded=false,PERSON=null,CUR='all',AIK=null;
+let AF={st:'act',q:'',sort:'days',plat:'all'},LF={st:'new'};
+let repType='all',repDays=0,repPerson='',cvLang='ar',editP=null,editA=null,docTarget=null,rec=null,SKW='',SCITY='';
+const BLOB={};
+
+/* ================= أدوات ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r2=n=>Math.round((+n||0)*100)/100;
+const nf=n=>r2(n).toLocaleString('en-US',{maximumFractionDigits:1});
+const money=n=>nf(n)+' ر.س';
+const pd=s=>{if(!s)return null;const[y,m,d]=String(s).slice(0,10).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>iso(new Date());
+const addDays=(d,n)=>{const r=new Date(d);r.setDate(r.getDate()+n);return r};
+const plus=n=>iso(addDays(new Date(),n));
+const fd=s=>{if(!s)return '-';const d=pd(s);return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()};
+const DAYN=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const fdl=s=>s?DAYN[pd(s).getDay()]+' '+fd(s):'-';
+const dBetween=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const sum=(a,f=x=>x)=>a.reduce((s,x)=>s+(+f(x)||0),0);
+const avg=a=>a.length?sum(a)/a.length:0;
+const clean=o=>{const r={...o};delete r._id;return r};
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const v=id=>{const e=document.getElementById(id);return e?e.value.trim():''};
+const toEn=s=>String(s??'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+const norm=s=>toEn(s).toLowerCase().replace(/[إأآا]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[ًٌٍَُِّْـ]/g,'');
+const dayWord=n=>{n=Math.abs(n);return n===1?'يوم':n===2?'يومين':n<=10?'أيام':'يوم'};
+const dtx=n=>{n=Math.abs(n);return n===0?'اليوم':n===1?'يوم واحد':n===2?'يومين':n+' '+dayWord(n)};
+const tsDate=ms=>ms?iso(new Date(ms)):'';
+const fts=ms=>ms?new Date(ms).toLocaleString('ar-SA-u-nu-latn-ca-gregory',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2800)}
+const ST=()=>S.settings.main||{};
+const FOLLOW=()=>+ST().followDays||7;
+const TARGET=()=>+ST().dailyTarget||3;
+const ownerName=()=>ST().ownerName||'محمد نبي الهاجري';
+function copy(t,label){const done=()=>toast('📋 انسخ'+(label?': '+label:''));
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(done).catch(()=>fallbackCopy(t,done));else fallbackCopy(t,done)}
+function fallbackCopy(t,done){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity=0;document.body.appendChild(a);a.select();try{document.execCommand('copy');done()}catch(e){toast('تعذر النسخ')}a.remove()}
+const isUrl=s=>/^https?:\/\//i.test(String(s||'').trim());
+const safeUrl=s=>isUrl(s)?String(s).trim():'';
+
+/* ================= قاعدة البيانات ================= */
+function ref(path){const[c,id]=path.split('/');return base.collection(c).doc(id)}
+async function dbSet(path,data){if(!base){toast('سجّل الدخول أولاً');throw new Error('nodb')}
+  const [c,id]=path.split('/');const d=JSON.parse(JSON.stringify(data));if(S[c])S[c][id]={...d,_id:id};
+  try{await ref(path).set(d)}catch(e){toast('تعذر الحفظ: '+(e.code||e.message||'خطأ'));throw e}}
+async function dbDel(path){if(!base)return;const [c,id]=path.split('/');if(S[c])delete S[c][id];try{await ref(path).delete()}catch(e){toast('تعذر الحذف')}}
+const saveA=a=>dbSet('apps/'+a._id,clean(a));
+const saveP=p=>dbSet('people/'+p._id,clean(p));
+async function blobPut(data){const id=uid('b');const CH=700000;const n=Math.ceil(data.length/CH);
+  for(let i=0;i<n;i++)await base.collection('blobs').doc(id+'_'+i).set({d:data.slice(i*CH,(i+1)*CH)});
+  await base.collection('blobs').doc(id).set({n,at:Date.now()});BLOB[id]=data;return id}
+async function blobGet(id){if(BLOB[id])return BLOB[id];try{const m=await base.collection('blobs').doc(id).get();if(!m.exists)return '';const n=m.data().n||0;let s='';
+  for(let i=0;i<n;i++){const p=await base.collection('blobs').doc(id+'_'+i).get();s+=p.exists?p.data().d:''}BLOB[id]=s;return s}catch(e){return ''}}
+async function blobDel(id){try{const m=await base.collection('blobs').doc(id).get();const n=m.exists?m.data().n:0;for(let i=0;i<n;i++)await base.collection('blobs').doc(id+'_'+i).delete();await base.collection('blobs').doc(id).delete()}catch(e){}delete BLOB[id]}
+let rq=0;function schedule_render(){cancelAnimationFrame(rq);rq=requestAnimationFrame(render)}
+
+/* ================= منطق الباحثين والتقديمات ================= */
+const people=()=>Object.values(S.people).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+const activePeople=()=>people().filter(p=>!p.hiredDone);
+const allA=()=>Object.values(S.apps);
+const appsOf=pid=>allA().filter(a=>a.pid===pid);
+const leadsOf=pid=>Object.values(S.leads).filter(l=>l.pid===pid);
+const scopeA=()=>CUR==='all'?allA():appsOf(CUR);
+const scopeL=()=>Object.values(S.leads).filter(l=>CUR==='all'||l.pid===CUR);
+const P=id=>S.people[id]||null;
+const isAct=a=>ACT.includes(a.status);
+const isClosed=a=>CLOSED.includes(a.status);
+function initials(n){const w=String(n||'?').trim().split(/\s+/);return (w[0]||'?').slice(0,1)+((w[1]||'').slice(0,1)||'')}
+const colorOf=s=>{let h=0;for(const c of String(s||''))h=(h*31+c.charCodeAt(0))>>>0;return PAL[h%PAL.length]};
+const pcol=p=>p?(p.color||colorOf(p.name)):'#0f6e8c';
+function pav(p,cls='pav'){if(!p)return `<div class="${cls}" style="background:var(--pri)">👤</div>`;
+  return `<div class="${cls}" style="background:${pcol(p)}">${p.photo?`<img src="${p.photo}" alt="">`:esc(initials(p.name))}</div>`}
+const first=p=>p?String(p.name||'').trim().split(/\s+/)[0]:'';
+// العدادات
+const appDays=a=>{if(!a.appliedAt)return 0;const end=isClosed(a)&&a.statusAt?tsDate(a.statusAt):today();return Math.max(0,dBetween(a.appliedAt,end))};
+const lastEv=a=>Math.max(a.statusAt||0,...(a.history||[]).map(h=>h.at||0),a.followedAt||0,a.createdAt||0);
+const silentDays=a=>Math.max(0,dBetween(tsDate(lastEv(a)),today()));
+const stageDays=a=>Math.max(0,dBetween(tsDate(a.statusAt||a.createdAt),today()));
+const followDue=a=>{if(!['applied','review'].includes(a.status))return false;const f=a.followUp||(a.appliedAt?iso(addDays(pd(a.appliedAt),FOLLOW())):'');return f&&f<=today()};
+const nextFollow=a=>a.followUp||(a.appliedAt?iso(addDays(pd(a.appliedAt),FOLLOW())):'');
+const ivSoon=a=>a.status==='interview'&&a.ivDate&&a.ivDate>=today();
+const respDays=a=>{const h=(a.history||[]).find(x=>STS[x.st]&&(STS[x.st].st>=2||x.st==='rejected'));return h&&a.appliedAt?Math.max(0,dBetween(a.appliedAt,tsDate(h.at))):null};
+const searchDays=p=>{const ap=appsOf(p._id).filter(a=>a.appliedAt).map(a=>a.appliedAt).sort();const st=p.startAt||ap[0]||tsDate(p.createdAt);return st?Math.max(0,dBetween(st,p.hiredAt||today())):0};
+function stOfApp(a){if(a.status==='hired')return 'ok';if(isClosed(a))return 'closed';if(followDue(a))return 'late';if(a.status==='interview'||a.status==='offer')return 'hot';return 'norm'}
+function stats(list){const ap=list.filter(a=>a.status!=='saved');const responded=ap.filter(a=>respDays(a)!=null);
+  return{total:ap.length,act:list.filter(isAct).length,iv:list.filter(a=>a.status==='interview'||(a.history||[]).some(h=>h.st==='interview')).length,
+    offer:list.filter(a=>a.status==='offer'||a.status==='hired'||(a.history||[]).some(h=>h.st==='offer')).length,hired:list.filter(a=>a.status==='hired').length,
+    rej:list.filter(a=>a.status==='rejected').length,follow:list.filter(followDue).length,saved:list.filter(a=>a.status==='saved').length,
+    rate:ap.length?Math.round(responded.length/ap.length*100):0,avgResp:Math.round(avg(responded.map(respDays))),avgDays:Math.round(avg(list.filter(isAct).map(appDays)))}}
+const appliedOn=(d,pid)=>allA().filter(a=>a.appliedAt===d&&a.status!=='saved'&&(!pid||pid==='all'||a.pid===pid)).length;
+function streakApply(pid){let s=0;let d=new Date();if(!appliedOn(iso(d),pid))d=addDays(d,-1);while(appliedOn(iso(d),pid)&&s<400){s++;d=addDays(d,-1)}return s}
+// اكتمال الملف
+const PFIELDS=[['name','الاسم',8],['mobile','الجوال',8],['email','الإيميل',8],['idNo','رقم الهوية',5],['birth','تاريخ الميلاد',4],['city','المدينة',5],['qual','المؤهل',8],['major','التخصص',8],['school','الجهة التعليمية',4],['gradYear','سنة التخرج',4],['skills','المهارات',7],['targets','المسميات المستهدفة',9],['langs','اللغات',3],['photo','الصورة',3]];
+function completeness(p){let got=0,all=0;const miss=[];PFIELDS.forEach(([k,l,w])=>{all+=w;if(p[k]&&String(p[k]).trim())got+=w;else miss.push(l)});
+  ['cv','degree','id'].forEach(k=>{all+=6;if((p.docs||[]).some(d=>d.k===k))got+=6;else miss.push(DOCK[k].l)});return{pct:Math.round(got/all*100),miss}}
+const kwOf=p=>{const a=String(p.targets||'').split(/[،,\n]+/).map(x=>x.trim()).filter(Boolean);(p.aiKw||[]).forEach(k=>{if(!a.includes(k))a.push(k)});if(!a.length&&p.major)a.push(p.major);return a.slice(0,14)};
+const citiesOf=p=>{const a=String(p.cities||p.city||'').split(/[،,\n]+/).map(x=>x.trim()).filter(Boolean);return a.length?a:['الدمام']};
+function profileText(p){return [`الاسم: ${p.name||''}`,p.nameEn?`الاسم بالإنجليزي: ${p.nameEn}`:'',p.birth?`تاريخ الميلاد: ${p.birth}`:'',p.gender?`الجنس: ${p.gender}`:'',`المدينة: ${p.city||''}`,p.cities?`المدن المقبولة للعمل: ${p.cities}`:'',
+  `المؤهل: ${p.qual||''} ${p.major?'في '+p.major:''}`,p.school?`الجهة التعليمية: ${p.school}`:'',p.gradYear?`سنة التخرج: ${p.gradYear}`:'',p.gpa?`المعدل: ${p.gpa}${p.gpaOf?' من '+p.gpaOf:''}`:'',
+  `سنوات الخبرة: ${p.expYears||0}`,p.experience?`الخبرات: ${p.experience}`:'',p.skills?`المهارات: ${p.skills}`:'',p.courses?`الدورات والشهادات: ${p.courses}`:'',p.langs?`اللغات: ${p.langs}`:'',
+  p.license?'لديه رخصة قيادة':'',p.targets?`المسميات المستهدفة: ${p.targets}`:'',p.salaryMin?`أقل راتب مقبول: ${p.salaryMin} ريال`:'',p.notes?`ملاحظات: ${p.notes}`:''].filter(Boolean).join('\n')}
+// مطابقة محلية بدون ذكاء اصطناعي
+function localMatch(p,text){const n=norm(text);let sc=30;const words=[...kwOf(p),p.major,p.qual,...String(p.skills||'').split(/[،,]+/)].filter(Boolean);
+  const toks=new Set();words.forEach(w=>{const k=norm(w).trim();if(k.length>2&&n.includes(k))sc+=12;k.split(/\s+/).forEach(t=>{if(t.length>3)toks.add(t)})});toks.forEach(t=>{if(n.includes(t))sc+=5});citiesOf(p).forEach(c=>{if(n.includes(norm(c)))sc+=8});
+  if(/خبره\s*(\d+)/.test(n)){const y=+n.match(/خبره\s*(\d+)/)[1];if(y>(+p.expYears||0)+1)sc-=15}return Math.max(5,Math.min(95,sc))}
+/* ================= الدخول والمزامنة ================= */
+const fb=firebase.initializeApp(window.FIREBASE_CONFIG);
+const auth=firebase.auth();const fs=firebase.firestore();
+try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
+auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});
+const AUTH_ERR={'auth/invalid-credential':'الإيميل أو كلمة المرور غير صحيحة','auth/wrong-password':'كلمة المرور غير صحيحة','auth/user-not-found':'الإيميل غير مسجل','auth/invalid-email':'صيغة الإيميل غير صحيحة','auth/too-many-requests':'محاولات كثيرة، انتظر قليلاً وحاول مرة ثانية','auth/network-request-failed':'تأكد من اتصال الإنترنت'};
+$('#lform').addEventListener('submit',async e=>{e.preventDefault();$('#lerr').textContent='';$('#lbtn').disabled=true;$('#lbtn').textContent='جاري الدخول...';
+  try{await auth.signInWithEmailAndPassword(v('lemail'),$('#lpass').value)}catch(err){$('#lerr').textContent=AUTH_ERR[err.code]||('تعذر الدخول: '+err.code)}
+  $('#lbtn').disabled=false;$('#lbtn').textContent='دخول'});
+$('#lreset').addEventListener('click',async e=>{e.preventDefault();const em=v('lemail');if(!em){$('#lerr').textContent='اكتب إيميلك أولاً';return}
+  try{await auth.sendPasswordResetEmail(em);$('#lerr').style.color='#15803d';$('#lerr').textContent='أرسلنا رابط تغيير كلمة المرور على إيميلك'}catch(err){$('#lerr').textContent=AUTH_ERR[err.code]||err.code}});
+async function logout(){if(await ask('تسجيل الخروج من هذا الجهاز؟','خروج'))auth.signOut()}
+auth.onAuthStateChanged(u=>{
+  fbUser=u;unsubs.forEach(f=>f());unsubs=[];
+  if(!u){base=null;COLS.forEach(c=>S[c]={});$('#login').classList.remove('hidden');$('#sync').textContent='🔒';return}
+  $('#login').classList.add('hidden');$('#sync').textContent='⏳ تحميل';
+  base=fs.collection('apps').doc('jobs');
+  const ok=new Set();
+  const timer=setTimeout(()=>{if(ok.size<COLS.length)$('#sync').textContent='⚠️ بدون اتصال'},10000);
+  COLS.forEach(c=>{unsubs.push(base.collection(c).onSnapshot({includeMetadataChanges:true},snap=>{
+      S[c]=Object.fromEntries(snap.docs.map(d=>[d.id,{...d.data(),_id:d.id}]));
+      if(!snap.metadata.fromCache)ok.add(c);
+      if(ok.size===COLS.length){clearTimeout(timer);$('#sync').textContent=snap.metadata.hasPendingWrites?'⏳ حفظ':'✅ متزامن';
+        if(!loaded){loaded=true;setTimeout(onFirstLoad,600)}}
+      schedule_render();
+    },err=>{clearTimeout(timer);$('#sync').textContent=err.code==='permission-denied'?'⛔ بدون صلاحية':'⚠️ خطأ اتصال';schedule_render()}))});
+  fs.collection('apps').doc('renewals').collection('settings').doc('main').get().then(d=>{const a=d.exists&&d.data().ai;if(a&&a.key)AIK=a}).catch(()=>{});
+});
+function onFirstLoad(){const h=location.hash;if(h.startsWith('#a=')&&S.apps[h.slice(3)])openApp(h.slice(3));else if(h.startsWith('#p=')&&S.people[h.slice(3)]){tab='people';PERSON=h.slice(3);render()}
+  autoExpire()}
+// تقديمات بدون أي رد لفترة طويلة تنتقل تلقائياً لـ "بدون رد"
+async function autoExpire(){const lim=+ST().expireDays||45;for(const a of allA()){if(['applied','review'].includes(a.status)&&silentDays(a)>=lim&&appDays(a)>=lim){
+  a.history=[...(a.history||[]),{st:'expired',at:Date.now(),note:`انتقلت تلقائياً بعد ${lim} يوم بدون أي رد`}];a.status='expired';a.statusAt=Date.now();await saveA(a)}}}
+
+/* ================= العرض العام ================= */
+function go(t){tab=t;PERSON=null;window.scrollTo(0,0);render()}
+function render(){
+  if(!fbUser)return;
+  const fol=allA().filter(followDue).length,nl=Object.values(S.leads).filter(l=>l.status==='new').length;
+  $('#tabbar').innerHTML=TABS.map(([k,l,i])=>`<button class="tab ${tab===k?'on':''}" onclick="go('${k}')">${i} ${l}${k==='apps'&&fol?`<span class="bd">${fol}</span>`:''}${k==='leads'&&nl?`<span class="bd" style="background:var(--pri2)">${nl}</span>`:''}</button>`).join('');
+  const act=allA().filter(isAct).length;$('#bSub').textContent=`${people().length} باحث · ${act} تقديم نشط`;
+  const f={home:vHome,people:vPeople,apps:vApps,leads:vLeads,search:vSearch,assist:vAssist,rep:vRep,set:vSet}[tab];
+  const y=window.scrollY;$('#main').innerHTML=f();window.scrollTo(0,y);
+  $('#fab').classList.toggle('hidden',['rep','set'].includes(tab));
+}
+function pchips(withAll=true){const ps=people();if(ps.length<2&&!withAll)return '';
+  return `<div class="seg">${withAll?`<button class="${CUR==='all'?'on':''}" onclick="CUR='all';render()">👥 الكل</button>`:''}${ps.map(p=>`<button class="${CUR===p._id?'on':''}" onclick="CUR='${p._id}';render()">${pav(p,'mav')} ${esc(first(p))}</button>`).join('')}</div>`}
+const stChip=s=>{const x=STS[s]||STS.applied;return `<span class="chip" style="--c:${x.c};--s:${x.c}1f">${x.ic} ${x.l}</span>`};
+function cdApp(a){const st=stOfApp(a);
+  if(a.status==='saved')return{c:'#64748b',n:a.deadline?Math.max(0,dBetween(today(),a.deadline)):'—',u:a.deadline?(dBetween(today(),a.deadline)<0?'انتهى الموعد':'باقي للإغلاق'):'لم يُقدَّم'};
+  if(a.status==='interview'&&a.ivDate){const d=dBetween(today(),a.ivDate);return{c:'#ea580c',n:d<0?'✓':d===0?'اليوم':d,u:d<0?'تمت المقابلة؟':d===0?(a.ivTime||'مقابلة'):dayWord(d)+' للمقابلة'}}
+  if(st==='closed'||a.status==='hired')return{c:STS[a.status].c,n:appDays(a),u:dayWord(appDays(a))+' استغرق'};
+  return{c:st==='late'?'#d03b2f':STS[a.status].c,n:appDays(a),u:dayWord(appDays(a))+' من التقديم'}}
+function appRow(a,o={}){const p=P(a.pid),cd=cdApp(a),pl=PLAT[a.platform]||PLAT.other;
+  const meta=[!o.noPerson&&p?`<span>${pav(p,'mav')} ${esc(first(p))}</span>`:'',stChip(a.status),`<span>${pl.ic} ${pl.l}</span>`,a.city?`<span>📍 ${esc(a.city)}</span>`:'',
+    followDue(a)?`<span class="flag">🔔 تحتاج متابعة (${silentDays(a)} ${dayWord(silentDays(a))} بدون رد)</span>`:'',a.by==='claude'?'<span class="chip" style="--c:#c27c0e;--s:#c27c0e1f">🤖 عن طريق Claude</span>':'',
+    (a.atts||[]).length?`<span>📎 ${(a.atts||[]).length}</span>`:''].filter(Boolean).join('');
+  return `<div class="arow" style="--c:${cd.c};--s:${cd.c}1a" onclick="openApp('${a._id}')"><div style="min-width:0"><div class="tt">${esc(a.title||'وظيفة')}</div><div class="co">🏢 ${esc(a.company||'-')}</div><div class="meta">${meta}</div></div>
+   <div class="cdb"><b>${cd.n}</b><small>${cd.u}</small></div></div>`}
+
+/* ================= الرئيسية ================= */
+function alerts(){const L=[];const list=scopeA();
+  list.filter(a=>a.status==='interview'&&a.ivDate&&dBetween(today(),a.ivDate)>=0&&dBetween(today(),a.ivDate)<=7).sort((a,b)=>a.ivDate.localeCompare(b.ivDate)).forEach(a=>{const d=dBetween(today(),a.ivDate);
+    L.push({e:'🎤',c:'#ea580c',t:`مقابلة ${d===0?'اليوم':d===1?'بكرة':'بعد '+dtx(d)}: ${a.title} · ${a.company}`,s:`${first(P(a.pid))} · ${fdl(a.ivDate)} ${a.ivTime||''} ${a.ivPlace?'· '+a.ivPlace:''}`,on:`openApp('${a._id}')`})});
+  list.filter(a=>a.status==='offer').forEach(a=>L.push({e:'🎁',c:'#c27c0e',t:`عرض وظيفي ينتظر قرار: ${a.title} · ${a.company}`,s:`${first(P(a.pid))} · من ${dtx(stageDays(a))}`,on:`openApp('${a._id}')`}));
+  const fol=list.filter(followDue);if(fol.length)L.push({e:'🔔',c:'#d03b2f',t:`${fol.length} تقديم تحتاج متابعة`,s:fol.slice(0,3).map(a=>a.company).join('، ')+(fol.length>3?' ...':''),on:`AF.st='follow';go('apps')`});
+  scopeL().filter(l=>l.status==='new'&&l.deadline&&dBetween(today(),l.deadline)>=0&&dBetween(today(),l.deadline)<=3).forEach(l=>L.push({e:'⏰',c:'#7c3aed',t:`فرصة تُغلق ${dBetween(today(),l.deadline)===0?'اليوم':'خلال '+dtx(dBetween(today(),l.deadline))}: ${l.title}`,s:`${l.company||''} · ${first(P(l.pid))}`,on:`go('leads')`}));
+  const nl=scopeL().filter(l=>l.status==='new').length;if(nl)L.push({e:'💡',c:'#2ba6c6',t:`${nl} فرصة جديدة بانتظار التقديم`,s:'افتحها وقدّم أو تجاهل',on:`go('leads')`});
+  (CUR==='all'?activePeople():[P(CUR)].filter(Boolean)).forEach(p=>{const n=appliedOn(today(),p._id);if(n<TARGET())L.push({e:'🎯',c:'#0f6e8c',t:`${first(p)}: ${n} من ${TARGET()} تقديمات اليوم`,s:'افتح البحث اليومي وكمّل الهدف',on:`CUR='${p._id}';go('search')`});
+    const c=completeness(p);if(c.pct<80)L.push({e:'🧩',c:'#64748b',t:`ملف ${first(p)} مكتمل ${c.pct}%`,s:'ناقص: '+c.miss.slice(0,4).join('، '),on:`openPerson('${p._id}')`});
+    if(p.idExpiry&&dBetween(today(),p.idExpiry)<=60)L.push({e:'🪪',c:'#d03b2f',t:`هوية ${first(p)} ${dBetween(today(),p.idExpiry)<0?'منتهية':'تنتهي بعد '+dtx(dBetween(today(),p.idExpiry))}`,s:'جددها، أغلب الجهات ترفض الهوية المنتهية',on:`openPerson('${p._id}')`})});
+  return L}
+function vHome(){if(!people().length)return `<div class="card empty" style="padding:40px 16px"><div class="e">🎯</div><h2 style="margin:6px 0">ابدأ بإضافة أول باحث عن عمل</h2><p>حط معلوماته وارفق السيرة والشهادة والهوية، والبرنامج يتولى الباقي: يرتب البحث اليومي، ويحسب الأيام، ويذكرك بالمتابعة، ويطلع التقارير.</p><button class="btn big" onclick="editPerson()">➕ إضافة باحث</button></div>`;
+  const list=scopeA(),s=stats(list),al=alerts();const h=new Date().getHours();
+  const wk=[...Array(14)].map((_,i)=>{const d=plus(i-13);return{d,n:appliedOn(d,CUR)}});const mx=Math.max(1,...wk.map(x=>x.n));
+  const up=list.filter(ivSoon).sort((a,b)=>a.ivDate.localeCompare(b.ivDate));
+  const recent=list.slice().sort((a,b)=>lastEv(b)-lastEv(a)).slice(0,6);
+  return `${pchips()}
+  <div class="hero"><h3>${h<12?'صباح الخير':'مساء الخير'} يا ${esc(ownerName().split(' ')[0])} 👋</h3><p>${CUR==='all'?`تتابع ${people().length} ${people().length>2?'باحثين':'باحث'}`:`ملف ${esc(P(CUR).name)}`} · ${s.total} تقديم · نسبة الرد ${s.rate}%${s.avgResp?` · متوسط الرد ${dtx(s.avgResp)}`:''}</p>
+   <div class="hstats"><div><b>${s.act}</b><small>نشطة</small></div><div><b>${s.iv}</b><small>مقابلات</small></div><div><b>${s.offer}</b><small>عروض</small></div><div><b>${appliedOn(today(),CUR)}</b><small>قُدِّم اليوم</small></div></div></div>
+  <h2 class="sec">📌 اليوم عليك <span class="r muted">${al.length?al.length+' تنبيه':''}</span></h2>
+  ${al.length?al.map(x=>`<div class="al" style="--c:${x.c};--s:${x.c}1f" onclick="${x.on}"><div class="e">${x.e}</div><div style="min-width:0"><b>${esc(x.t)}</b><small>${esc(x.s)}</small></div></div>`).join(''):'<div class="card empty">✨ ما فيه شي متأخر، كمّل البحث اليومي</div>'}
+  ${CUR==='all'?`<h2 class="sec">👥 الباحثين</h2><div class="grid g2">${activePeople().map(pCard).join('')}</div>`:''}
+  ${up.length?`<h2 class="sec">🎤 المقابلات القادمة</h2>${up.map(a=>appRow(a)).join('')}`:''}
+  <div class="grid g2" style="margin-top:12px"><div class="card"><b>📈 التقديمات آخر 14 يوم</b><div class="vbars">${wk.map(x=>`<div class="vb"><b>${x.n||''}</b><i style="height:${x.n/mx*100}%"></i>${pd(x.d).getDate()}</div>`).join('')}</div>
+   <div class="small muted" style="margin-top:6px">🔥 أيام متتالية فيها تقديم: <b>${streakApply(CUR)}</b></div></div>
+   <div class="card"><b>🪜 مسار التقديمات</b>${funnel(list)}</div></div>
+  ${recent.length?`<h2 class="sec">🕘 آخر الحركات <button class="btn sm sec2" onclick="go('apps')">الكل</button></h2>${recent.map(a=>appRow(a)).join('')}`:''}`}
+function funnel(list){const ap=list.filter(a=>a.status!=='saved');const n=k=>ap.filter(a=>(STS[a.status].st>=STS[k].st&&STS[a.status].st>0)||(a.history||[]).some(h=>h.st===k)).length;
+  const rows=[['applied','تم التقديم'],['review','وصلها رد/مراجعة'],['interview','مقابلة'],['offer','عرض'],['hired','توظيف']].map(([k,l])=>[l,n(k),STS[k].c]);const mx=Math.max(1,rows[0][1]);
+  return `<div class="hbars" style="margin-top:10px">${rows.map(([l,x,c])=>`<div class="hb"><span>${l}</span><div class="tr"><i style="width:${x/mx*100}%;--bc:${c}"></i></div><b>${x}${rows[0][1]?` <small class="muted">${Math.round(x/mx*100)}%</small>`:''}</b></div>`).join('')}</div>`}
+function pCard(p){const s=stats(appsOf(p._id)),c=completeness(p);
+  return `<div class="pc" style="--pcol:${pcol(p)}" onclick="openPerson('${p._id}')"><div class="hd">${pav(p)}<div style="min-width:0;flex:1"><div class="nm">${esc(p.name)}</div><div class="sb">${esc([p.qual,p.major].filter(Boolean).join(' · ')||'—')}${p.city?' · 📍'+esc(p.city):''}</div></div>
+   <div class="ring sm" style="--p:${c.pct};--c:${c.pct>=80?'var(--green)':'var(--gold)'}"><div><b>${c.pct}%</b><small>الملف</small></div></div></div>
+   <div class="mfun"><div><b>${s.total}</b><small>تقديم</small></div><div><b style="color:#2563eb">${s.act}</b><small>نشط</small></div><div><b style="color:#ea580c">${s.iv}</b><small>مقابلة</small></div><div><b style="color:var(--green)">${s.offer}</b><small>عرض</small></div></div>
+   <div class="small muted">⏱️ يبحث من ${dtx(searchDays(p))} · اليوم ${appliedOn(today(),p._id)}/${TARGET()} ${s.follow?`· <span class="flag">🔔 ${s.follow} متابعة</span>`:''}</div></div>`}
+
+/* ================= الباحثين ================= */
+function openPerson(id){tab='people';PERSON=id;window.scrollTo(0,0);render()}
+function vPeople(){if(PERSON&&S.people[PERSON])return vPerson(S.people[PERSON]);
+  return `<div class="btns" style="margin:0 0 12px"><button class="btn" onclick="editPerson()">➕ باحث جديد</button></div>
+  ${people().length?`<div class="grid g2">${people().map(pCard).join('')}</div>`:'<div class="card empty"><div class="e">👥</div>ما فيه باحثين، أضف أول واحد</div>'}`}
+function vPerson(p){const c=completeness(p),s=stats(appsOf(p._id));const docs=p.docs||[];
+  const list=appsOf(p._id).sort((a,b)=>(isClosed(a)-isClosed(b))||(lastEv(b)-lastEv(a)));const ls=leadsOf(p._id).filter(l=>l.status==='new');
+  return `<button class="btn sm ghost noprint" onclick="PERSON=null;render()">→ رجوع للباحثين</button>
+  <div class="card" style="margin-top:10px;border-top:5px solid ${pcol(p)}"><div class="ph">${pav(p)}<div style="flex:1;min-width:0"><h2 style="margin:0;font-size:21px">${esc(p.name)}</h2>
+   <div class="muted small">${esc([p.qual,p.major,p.school].filter(Boolean).join(' · '))}${p.gradYear?' · '+esc(p.gradYear):''}</div>
+   <div class="small" style="margin-top:4px">${p.mobile?`📱 <a href="tel:${esc(p.mobile)}" class="num">${esc(p.mobile)}</a> `:''}${p.email?` ✉️ <span class="num">${esc(p.email)}</span>`:''}</div></div>
+   <div class="ring" style="--p:${c.pct};--c:${c.pct>=80?'var(--green)':'var(--gold)'}"><div><b>${c.pct}%</b><small>اكتمال</small></div></div></div>
+   ${c.miss.length?`<div class="small muted" style="margin-top:8px">🧩 ناقص: ${c.miss.join('، ')}</div>`:''}
+   <div class="btns"><button class="btn" onclick="openKit('${p._id}')">🎒 حقيبة التقديم</button><button class="btn sec2" onclick="CUR='${p._id}';go('search')">🔎 ابحث له</button><button class="btn sec2" onclick="editApp(null,'${p._id}')">➕ تقديم</button>
+    <button class="btn pur" onclick="aiProfile('${p._id}')">🤖 حلّل ملفه</button><button class="btn gold" onclick="repType='cv';repPerson='${p._id}';go('rep')">📄 سيرة ذاتية</button><button class="btn ghost" onclick="editPerson('${p._id}')">✏️ تعديل</button></div></div>
+  <div class="kpis"><div class="kpi" style="--c:#2563eb"><div class="l">التقديمات</div><div class="v">${s.total}</div></div><div class="kpi" style="--c:#7c3aed"><div class="l">نشطة</div><div class="v">${s.act}</div></div>
+   <div class="kpi" style="--c:#ea580c"><div class="l">مقابلات</div><div class="v">${s.iv}</div></div><div class="kpi" style="--c:#16a34a"><div class="l">عروض</div><div class="v">${s.offer}</div></div>
+   <div class="kpi" style="--c:#d03b2f"><div class="l">تحتاج متابعة</div><div class="v">${s.follow}</div></div><div class="kpi" style="--c:#0f6e8c"><div class="l">أيام البحث</div><div class="v">${searchDays(p)}</div></div>
+   <div class="kpi" style="--c:#c27c0e"><div class="l">نسبة الرد</div><div class="v">${s.rate}%</div></div><div class="kpi" style="--c:#0d9488"><div class="l">متوسط الرد</div><div class="v">${s.avgResp||'-'}</div></div></div>
+  ${p.aiSummary?`<div class="card" style="margin-top:12px;border-right:5px solid var(--purple)"><b>🤖 ملخص ذكي</b><p style="margin:6px 0 0;white-space:pre-wrap">${esc(p.aiSummary)}</p>${(p.aiKw||[]).length?`<div class="kw" style="margin-top:8px">${p.aiKw.map(k=>`<span class="chip">${esc(k)}</span>`).join('')}</div>`:''}</div>`:''}
+  <h2 class="sec">📁 المستندات <span class="r"><button class="btn sm sec2" onclick="addDoc('${p._id}')">➕ مستند</button></span></h2>
+  <div class="docs">${docs.map(d=>`<div class="doc" onclick="viewDoc('${p._id}','${d.id}')"><div class="th">${d.th?`<img src="${d.th}">`:(d.mime==='application/pdf'?'📕':(DOCK[d.k]||DOCK.other).ic)}</div><b>${(DOCK[d.k]||DOCK.other).ic} ${esc(d.n||(DOCK[d.k]||DOCK.other).l)}</b><small>${fd(tsDate(d.at))}${d.mime==='application/pdf'?' · PDF':''}</small></div>`).join('')}
+   ${['cv','degree','id'].filter(k=>!docs.some(d=>d.k===k)).map(k=>`<div class="doc miss" onclick="addDoc('${p._id}','${k}')"><div class="th">${DOCK[k].ic}</div><b>${DOCK[k].l}</b><small>➕ اضغط للإرفاق</small></div>`).join('')}</div>
+  ${ls.length?`<h2 class="sec">💡 فرص جديدة له (${ls.length})</h2>${ls.map(leadCard).join('')}`:''}
+  <h2 class="sec">📨 التقديمات (${list.length})</h2>${list.map(a=>appRow(a,{noPerson:1})).join('')||'<div class="card empty">ما فيه تقديمات بعد</div>'}
+  <div class="btns noprint" style="margin-top:20px"><button class="btn sm ghost" onclick="markHired('${p._id}')">${p.hiredDone?'↩️ رجّعه للبحث':'🏆 توظّف (أوقف البحث)'}</button><button class="btn sm warn" onclick="delPerson('${p._id}')">🗑️ حذف الباحث</button></div>`}
+
+function editPerson(id){const p=id?{...S.people[id]}:{createdAt:Date.now(),color:PAL[people().length%PAL.length],city:'الدمام',cities:'الدمام، الخبر، الظهران، الجبيل',docs:[],startAt:today()};editP=p;
+  const f=(k,l,t='text',x='')=>`<label ${x}>${l}<input id="f_${k}" type="${t}" value="${esc(p[k]||'')}" ${t==='tel'||t==='email'||k==='idNo'||k==='nameEn'?'dir="ltr"':''}></label>`;
+  const ta=(k,l,ph='')=>`<label class="full">${l}<div style="display:flex;gap:6px"><textarea id="f_${k}" placeholder="${ph}" style="min-height:64px">${esc(p[k]||'')}</textarea><button class="btn sm ghost mic" type="button" onclick="dictate('f_${k}',this)">🎤</button></div></label>`;
+  openModal(`<h3>${id?'✏️ تعديل الباحث':'➕ باحث جديد'}<button class="x" onclick="closeModal()">×</button></h3>
+  ${!id?`<div class="card" style="background:var(--purpleSoft);border:0"><b>⚡ أسرع طريقة:</b> احفظ الاسم والجوال بس، وبعدها ارفق السيرة الذاتية أو الشهادة، والذكاء الاصطناعي يعبّي الباقي.</div>`:''}
+  <div class="ph" style="margin-bottom:10px"><div id="pphoto">${pav(p)}</div><div class="btns" style="margin:0"><button class="btn sm sec2" onclick="pickPhoto('cam')">📷 تصوير</button><button class="btn sm sec2" onclick="pickPhoto('gal')">🖼️ من الاستديو</button></div></div>
+  <div class="form"><div class="fsec">👤 البيانات الشخصية</div>
+   ${f('name','الاسم الكامل *','text','class="full"')}${f('nameEn','الاسم بالإنجليزي')}${f('idNo','رقم الهوية الوطنية')}${f('idExpiry','انتهاء الهوية','date')}${f('birth','تاريخ الميلاد','date')}
+   <label>الجنس<select id="f_gender"><option value="">-</option>${['ذكر','أنثى'].map(x=>`<option ${p.gender===x?'selected':''}>${x}</option>`).join('')}</select></label>
+   ${f('nationality','الجنسية')}<label>الحالة الاجتماعية<select id="f_marital"><option value="">-</option>${['أعزب','متزوج','أخرى'].map(x=>`<option ${p.marital===x?'selected':''}>${x}</option>`).join('')}</select></label>
+   <div class="fsec">📞 التواصل</div>${f('mobile','رقم الجوال *','tel')}${f('email','الإيميل','email')}${f('city','مدينة السكن')}${f('cities','المدن المقبولة للعمل')}
+   <label>رخصة قيادة<select id="f_license"><option value="">لا</option><option value="1" ${p.license?'selected':''}>نعم</option></select></label>${f('linkedin','رابط لينكدإن','url')}
+   <div class="fsec">🎓 التعليم</div><label>المؤهل<select id="f_qual"><option value="">-</option>${QUAL.map(x=>`<option ${p.qual===x?'selected':''}>${x}</option>`).join('')}</select></label>
+   ${f('major','التخصص')}${f('school','الجامعة / الكلية')}${f('gradYear','سنة التخرج','number')}${f('gpa','المعدل')}${f('gpaOf','المعدل من','number')}
+   <div class="fsec">💼 الخبرة والمهارات</div>${f('expYears','سنوات الخبرة','number')}${f('salaryMin','أقل راتب مقبول (ريال)','number')}
+   ${ta('experience','الخبرات والتدريب','مثال: تدريب تعاوني 3 أشهر في ...')}${ta('skills','المهارات (افصل بفاصلة)','مثال: معايرة الأجهزة، AutoCAD، Excel')}${ta('courses','الدورات والشهادات المهنية')}
+   ${f('langs','اللغات','text','class="full"')}
+   <div class="fsec">🎯 المستهدف</div>${ta('targets','المسميات الوظيفية المستهدفة (افصل بفاصلة)','مثال: فني أجهزة دقيقة، فني معايرة، Instrument Technician')}
+   <label>تاريخ بداية البحث<input id="f_startAt" type="date" value="${esc(p.startAt||'')}"></label>
+   ${ta('notes','ملاحظات')}</div>
+  <div class="btns"><button class="btn big" onclick="savePerson()">💾 حفظ</button><button class="btn ghost" onclick="closeModal()">إلغاء</button></div>`)}
+async function savePerson(){const p=editP;const keys=['name','nameEn','idNo','idExpiry','birth','gender','nationality','marital','mobile','email','city','cities','linkedin','qual','major','school','gradYear','gpa','gpaOf','expYears','salaryMin','experience','skills','courses','langs','targets','startAt','notes'];
+  keys.forEach(k=>p[k]=v('f_'+k));p.license=v('f_license')==='1';p.mobile=toEn(p.mobile).replace(/[^\d+]/g,'');p.idNo=toEn(p.idNo).replace(/\D/g,'');
+  if(!p.name){toast('اكتب الاسم');return}if(p.idNo&&p.idNo.length!==10)toast('⚠️ رقم الهوية عادة 10 أرقام، تأكد منه');
+  const id=p._id||uid('p');p._id=id;await saveP(p);closeModal();toast('تم الحفظ ✓');openPerson(id);
+  if(!(p.docs||[]).length)setTimeout(()=>addDoc(id,'cv'),400)}
+async function delPerson(id){const n=appsOf(id).length;if(!await ask(`حذف ${S.people[id].name} وكل تقديماته (${n}) ومستنداته؟ ما ينفع التراجع.`,'حذف نهائي'))return;
+  for(const d of S.people[id].docs||[])blobDel(d.id);for(const a of appsOf(id))await dbDel('apps/'+a._id);for(const l of leadsOf(id))await dbDel('leads/'+l._id);await dbDel('people/'+id);PERSON=null;CUR='all';toast('انحذف');render()}
+async function markHired(id){const p=S.people[id];p.hiredDone=!p.hiredDone;p.hiredAt=p.hiredDone?today():'';await saveP(p);if(p.hiredDone)confetti();toast(p.hiredDone?'🏆 مبروك! انتقل للأرشيف':'رجع للبحث');render()}
+function pickPhoto(src){docTarget={photo:1};const el=src==='cam'?$('#fCam'):$('#fGal');el.value='';el.click()}
+
+/* ================= حقيبة التقديم ================= */
+function openKit(pid){const p=S.people[pid];const rows=[['الاسم',p.name],['الاسم بالإنجليزي',p.nameEn],['رقم الهوية',p.idNo],['تاريخ الميلاد',p.birth],['الجوال',p.mobile],['الجوال بصيغة دولية',p.mobile?'+966'+String(p.mobile).replace(/^\+?966|^0/,''):''],['الإيميل',p.email],['المدينة',p.city],
+   ['المؤهل',p.qual],['التخصص',p.major],['الجهة التعليمية',p.school],['سنة التخرج',p.gradYear],['المعدل',p.gpa?(p.gpa+(p.gpaOf?' / '+p.gpaOf:'')):''],['سنوات الخبرة',p.expYears],['المهارات',p.skills],['اللغات',p.langs],['لينكدإن',p.linkedin],['نبذة قصيرة',p.aiBio||'']].filter(r=>r[1]);
+  openModal(`<h3>🎒 حقيبة التقديم · ${esc(first(p))}<button class="x" onclick="closeModal()">×</button></h3>
+  <p class="small muted">وأنت تعبّي نموذج التقديم في أي موقع: اضغط على أي خانة تنسخ، والصقها في الموقع. والمستندات تقدر ترسلها أو تحفظها من تحت.</p>
+  <div class="kit">${rows.map(([l,x],i)=>`<button onclick="copy(this.dataset.v,'${esc(l)}');this.classList.add('cp')" data-v="${esc(x)}"><b>${esc(x)}</b><span>${esc(l)} 📋</span></button>`).join('')}</div>
+  <h4 style="margin:16px 0 6px">📁 المستندات</h4><div class="opts">${(p.docs||[]).map(d=>`<div class="opt" style="cursor:default"><span class="e">${(DOCK[d.k]||DOCK.other).ic}</span><div style="flex:1">${esc(d.n||(DOCK[d.k]||DOCK.other).l)}<small>${d.mime==='application/pdf'?'PDF':'صورة'}</small></div><button class="btn sm sec2" onclick="shareDoc('${pid}','${d.id}')">📤 إرسال/حفظ</button></div>`).join('')||'<div class="empty">ما فيه مستندات</div>'}</div>
+  <div class="btns"><button class="btn pur" onclick="aiBio('${pid}')">🤖 اكتب نبذة تعريفية</button><button class="btn sec2" onclick="closeModal();editApp(null,'${pid}')">➕ سجّل تقديم جديد</button></div>`)}
+
+/* ================= المستندات ================= */
+function addDoc(pid,k){openModal(`<h3>📁 إرفاق مستند<button class="x" onclick="closeModal()">×</button></h3>
+  <label class="small muted">نوع المستند<select id="dk">${Object.entries(DOCK).map(([x,d])=>`<option value="${x}" ${x===(k||'cv')?'selected':''}>${d.ic} ${d.l}</option>`).join('')}</select></label>
+  <label class="small muted" style="display:block;margin-top:8px">اسم (اختياري)<input id="dn" placeholder="مثال: السيرة بالإنجليزي"></label>
+  <label style="display:flex;gap:8px;align-items:center;margin:12px 0" class="small"><input type="checkbox" id="dai" ${aiCfg()?'checked':''}> 🤖 اقرأه بالذكاء الاصطناعي وعبّي بيانات الباحث تلقائياً</label>
+  <div class="opts"><button class="opt" onclick="pickDoc('${pid}','cam')"><span class="e">📷</span><div>تصوير المستند<small>بالكاميرا مباشرة</small></div></button>
+   <button class="opt" onclick="pickDoc('${pid}','gal')"><span class="e">🖼️</span><div>من الاستديو<small>صورة محفوظة</small></div></button>
+   <button class="opt" onclick="pickDoc('${pid}','file')"><span class="e">📕</span><div>ملف PDF أو صورة<small>من الملفات (حتى 7 ميجا)</small></div></button></div>`)}
+function pickDoc(pid,src){docTarget={pid,k:v('dk'),n:v('dn'),ai:$('#dai')&&$('#dai').checked};const el=src==='cam'?$('#fCam'):src==='gal'?$('#fGal'):$('#fDoc');el.value='';el.click()}
+function shrink(file,max=1600,q=.82){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{let w=im.width,h=im.height;const k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);res(c.toDataURL('image/jpeg',q))};im.onerror=rej;im.src=fr.result};fr.onerror=rej;fr.readAsDataURL(file)})}
+const readURL=f=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=rej;fr.readAsDataURL(f)});
+async function onFile(files){const f=files&&files[0];if(!f||!docTarget)return;const T=docTarget;docTarget=null;
+  try{
+  if(T.photo){const d=await shrink(f,320,.82);editP.photo=d;$('#pphoto').innerHTML=pav(editP);return}
+  if(T.att){await addAttFile(T.att,f);return}
+  const isPdf=f.type==='application/pdf';if(isPdf&&f.size>7e6){toast('الملف أكبر من 7 ميجا');return}
+  closeModal();toast('⏳ جاري حفظ المستند...');
+  const data=isPdf?await readURL(f):await shrink(f);const th=isPdf?'':await shrink(f,260,.7);const id=await blobPut(data);
+  const p=S.people[T.pid];const d={id,k:T.k||'other',n:T.n||'',mime:isPdf?'application/pdf':'image/jpeg',th,at:Date.now(),size:data.length};
+  p.docs=[...(p.docs||[]),d];if(T.k==='photo'&&!p.photo)p.photo=await shrink(f,320,.82);await saveP(p);toast('✓ انحفظ المستند');render();
+  if(T.ai&&T.k!=='photo')aiReadDoc(T.pid,data)}catch(e){toast('تعذر حفظ الملف')}}
+['#fCam','#fGal','#fDoc'].forEach(s=>$(s).addEventListener('change',e=>onFile(e.target.files)));
+function dataToBlob(d){const [h,b]=d.split(',');const mime=(h.match(/data:([^;]+)/)||[])[1]||'application/octet-stream';const bin=atob(b);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:mime})}
+const docFileName=(p,d)=>((DOCK[d.k]||DOCK.other).l+' - '+(p.name||'')).replace(/[^\p{L}\p{N} _.-]/gu,'').trim()+(d.mime==='application/pdf'?'.pdf':'.jpg');
+async function viewDoc(pid,did){const p=S.people[pid],d=(p.docs||[]).find(x=>x.id===did);if(!d)return;
+  openModal(`<h3>${(DOCK[d.k]||DOCK.other).ic} ${esc(d.n||(DOCK[d.k]||DOCK.other).l)}<button class="x" onclick="closeModal()">×</button></h3><div id="dv" class="empty">⏳ جاري التحميل...</div>
+  <div class="btns"><button class="btn" onclick="shareDoc('${pid}','${did}')">📤 إرسال / حفظ</button>${aiCfg()?`<button class="btn pur" onclick="closeModal();blobGet('${did}').then(x=>aiReadDoc('${pid}',x))">🤖 اقرأه وعبّي البيانات</button>`:''}<button class="btn warn" onclick="delDoc('${pid}','${did}')">🗑️ حذف</button></div>`);
+  const data=await blobGet(did);const box=$('#dv');if(!box)return;if(!data){box.textContent='تعذر التحميل';return}
+  if(d.mime==='application/pdf'){const u=URL.createObjectURL(dataToBlob(data));box.outerHTML=`<div class="card" style="text-align:center"><div style="font-size:50px">📕</div><a class="btn big" href="${u}" target="_blank" rel="noopener">فتح ملف PDF</a></div>`}
+  else box.outerHTML=`<img src="${data}" style="width:100%;border-radius:14px;border:1px solid var(--line)">`}
+async function shareDoc(pid,did){const p=S.people[pid],d=(p.docs||[]).find(x=>x.id===did);toast('⏳ تجهيز الملف...');const data=await blobGet(did);if(!data){toast('تعذر التحميل');return}
+  const blob=dataToBlob(data);const name=docFileName(p,d);
+  try{const file=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}
+async function delDoc(pid,did){if(!await ask('حذف المستند؟','حذف'))return viewDoc(pid,did);const p=S.people[pid];p.docs=(p.docs||[]).filter(x=>x.id!==did);await saveP(p);blobDel(did);closeModal();toast('انحذف');render()}
+/* ================= التقديمات ================= */
+function vApps(){let list=scopeA();const q=norm(AF.q);
+  const cnt={act:list.filter(isAct).length,follow:list.filter(followDue).length,iv:list.filter(a=>a.status==='interview').length,saved:list.filter(a=>a.status==='saved').length,closed:list.filter(isClosed).length,all:list.length};
+  if(AF.st==='act')list=list.filter(isAct);else if(AF.st==='follow')list=list.filter(followDue);else if(AF.st==='iv')list=list.filter(a=>a.status==='interview');else if(AF.st==='saved')list=list.filter(a=>a.status==='saved');else if(AF.st==='closed')list=list.filter(isClosed);
+  if(AF.plat!=='all')list=list.filter(a=>a.platform===AF.plat);
+  if(q)list=list.filter(a=>norm([a.title,a.company,a.city,a.ref,a.notes].join(' ')).includes(q));
+  const key={days:a=>-appDays(a),new:a=>-(a.appliedAt?pd(a.appliedAt).getTime():a.createdAt||0),silent:a=>-silentDays(a),company:a=>a.company||'',stage:a=>-(STS[a.status].st)}[AF.sort];
+  list.sort((a,b)=>{const x=key(a),y=key(b);return typeof x==='string'?x.localeCompare(y,'ar'):x-y});
+  return `${pchips()}<div class="seg">${[['act','نشطة','📨'],['follow','تحتاج متابعة','🔔'],['iv','مقابلات','🎤'],['saved','محفوظة','🔖'],['closed','منتهية','📁'],['all','الكل','📋']].map(([k,l,i])=>`<button class="${AF.st===k?'on':''}" onclick="AF.st='${k}';render()">${i} ${l} <b>${cnt[k]}</b></button>`).join('')}</div>
+  <div class="filters"><input placeholder="🔍 بحث بالشركة أو المسمى أو الرقم المرجعي" value="${esc(AF.q)}" oninput="AF.q=this.value;clearTimeout(window._q);window._q=setTimeout(()=>{render();const i=document.querySelector('.filters input');i.focus();i.setSelectionRange(i.value.length,i.value.length)},350)">
+   <select onchange="AF.sort=this.value;render()">${[['days','الأقدم تقديماً'],['new','الأحدث'],['silent','الأطول بدون رد'],['stage','الأبعد في المراحل'],['company','الشركة']].map(([k,l])=>`<option value="${k}" ${AF.sort===k?'selected':''}>ترتيب: ${l}</option>`).join('')}</select>
+   <select onchange="AF.plat=this.value;render()"><option value="all">كل المنصات</option>${Object.entries(PLAT).map(([k,x])=>`<option value="${k}" ${AF.plat===k?'selected':''}>${x.ic} ${x.l}</option>`).join('')}</select></div>
+  ${AF.st==='follow'&&list.length?`<div class="card small" style="background:var(--redSoft);color:var(--red);border:0">🔔 هذي تقديمات مر عليها ${FOLLOW()} أيام أو أكثر بدون رد. افتح كل وحدة واضغط "🤖 رسالة متابعة" عشان يجهز لك رسالة مهذبة، أو "✅ تابعت" بعد ما تتواصل معهم.</div>`:''}
+  ${list.map(a=>appRow(a)).join('')||'<div class="card empty"><div class="e">📨</div>ما فيه تقديمات هنا</div>'}`}
+
+function editApp(id,pid,pre){const a=id?{...S.apps[id]}:{pid:pid||(CUR!=='all'?CUR:(people()[0]||{})._id),status:'applied',appliedAt:today(),platform:'jadarat',by:'me',createdAt:Date.now(),...(pre||{})};editA=a;
+  if(!people().length){toast('أضف باحث أول');editPerson();return}
+  openModal(`<h3>${id?'✏️ تعديل التقديم':'➕ تسجيل تقديم'}<button class="x" onclick="closeModal()">×</button></h3>
+  <div class="form"><label class="full">الباحث<select id="a_pid">${people().map(p=>`<option value="${p._id}" ${a.pid===p._id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
+   <label class="full">المسمى الوظيفي *<input id="a_title" value="${esc(a.title||'')}" placeholder="مثال: فني أجهزة دقيقة"></label>
+   <label>الشركة / الجهة *<input id="a_company" value="${esc(a.company||'')}"></label><label>المدينة<input id="a_city" value="${esc(a.city||'')}"></label>
+   <label>طريقة التقديم<select id="a_platform">${Object.entries(PLAT).map(([k,x])=>`<option value="${k}" ${a.platform===k?'selected':''}>${x.ic} ${x.l}</option>`).join('')}</select></label>
+   <label>الحالة<select id="a_status">${Object.entries(STS).map(([k,x])=>`<option value="${k}" ${a.status===k?'selected':''}>${x.ic} ${x.l}</option>`).join('')}</select></label>
+   <label>تاريخ التقديم<input id="a_appliedAt" type="date" value="${esc(a.appliedAt||'')}"></label><label>آخر موعد للتقديم<input id="a_deadline" type="date" value="${esc(a.deadline||'')}"></label>
+   <label class="full">رابط الوظيفة<input id="a_link" dir="ltr" value="${esc(a.link||'')}" placeholder="https://"></label>
+   <label>الرقم المرجعي / رقم الطلب<input id="a_ref" dir="ltr" value="${esc(a.ref||'')}"></label><label>اسم المستخدم في الموقع<input id="a_user" dir="ltr" value="${esc(a.user||'')}" placeholder="بدون كلمة المرور"></label>
+   <label>من قدّم<select id="a_by">${Object.entries(BY).map(([k,x])=>`<option value="${k}" ${a.by===k?'selected':''}>${x}</option>`).join('')}</select></label><label>الراتب المعروض<input id="a_salary" type="number" value="${esc(a.salary||'')}"></label>
+   <label>جهة التواصل<input id="a_contact" value="${esc(a.contact||'')}" placeholder="اسم / جوال / إيميل"></label><label>نسبة المطابقة %<input id="a_match" type="number" value="${esc(a.match||'')}"></label>
+   <label class="full">ملاحظات<div style="display:flex;gap:6px"><textarea id="a_notes" style="min-height:64px">${esc(a.notes||'')}</textarea><button class="btn sm ghost mic" type="button" onclick="dictate('a_notes',this)">🎤</button></div></label></div>
+  <p class="hint">🔐 لا تحفظ كلمات المرور هنا، خلها في مدير كلمات المرور بالجوال.</p>
+  <div class="btns"><button class="btn big" onclick="saveApp()">💾 حفظ</button>${id?`<button class="btn warn" onclick="delApp('${id}')">🗑️ حذف</button>`:''}</div>`)}
+async function saveApp(){const a=editA;const old=a._id?S.apps[a._id]:null;['pid','title','company','city','platform','status','appliedAt','deadline','link','ref','user','by','salary','contact','match','notes'].forEach(k=>a[k]=v('a_'+k));
+  if(!a.title||!a.company){toast('اكتب المسمى والشركة');return}if(a.link&&!isUrl(a.link))a.link='https://'+a.link.replace(/^\/+/,'');
+  if(a.status!=='saved'&&!a.appliedAt)a.appliedAt=today();
+  if(!old||old.status!==a.status){a.history=[...(a.history||[]),{st:a.status,at:Date.now(),note:old?'':'تسجيل'}];a.statusAt=Date.now()}
+  const dup=!old&&allA().find(x=>x.pid===a.pid&&norm(x.company)===norm(a.company)&&norm(x.title)===norm(a.title));
+  if(dup&&!await ask(`⚠️ فيه تقديم مسجل بنفس الشركة والمسمى لهذا الباحث (${fd(dup.appliedAt)}). تسجله مرة ثانية؟`,'نعم سجّل'))return;
+  const id=a._id||uid('a');a._id=id;await saveA(a);
+  if(a.leadId&&S.leads[a.leadId]){const l=S.leads[a.leadId];l.status='applied';l.appId=id;await dbSet('leads/'+l._id,clean(l))}
+  closeModal();toast(a.status==='saved'?'🔖 انحفظت للتقديم':'📨 انسجل التقديم');if(a.status!=='saved'&&appliedOn(today(),a.pid)===TARGET())setTimeout(()=>{confetti();toast('🎯 حققت هدف اليوم!')},400);render()}
+async function delApp(id){if(!await ask('حذف التقديم نهائياً؟','حذف'))return openApp(id);const a=S.apps[id];(a.atts||[]).forEach(x=>blobDel(x.id));await dbDel('apps/'+id);closeModal();toast('انحذف');render()}
+
+function openApp(id){const a=S.apps[id];if(!a)return;editA=a;const p=P(a.pid),pl=PLAT[a.platform]||PLAT.other,x=STS[a.status];
+  const hist=(a.history||[]).slice().reverse();
+  openModal(`<h3><span>${x.ic} ${esc(a.title)}</span><button class="x" onclick="closeModal()">×</button></h3>
+  <div class="card" style="border-right:5px solid ${x.c}"><div style="font-size:16px;font-weight:700">🏢 ${esc(a.company)}</div>
+   <div class="small muted" style="margin-top:4px">${p?pav(p,'mav')+' '+esc(p.name)+' · ':''}${pl.ic} ${pl.l}${a.city?' · 📍'+esc(a.city):''}${a.by?' · قدّم: '+BY[a.by]:''}</div>
+   ${a.ref?`<div class="small" style="margin-top:4px">🔖 الرقم المرجعي: <b class="num">${esc(a.ref)}</b> <button class="btn sm ghost" onclick="copy('${esc(a.ref)}','الرقم')">📋</button></div>`:''}
+   ${a.user?`<div class="small">👤 اسم المستخدم: <span class="num">${esc(a.user)}</span></div>`:''}
+   ${a.contact?`<div class="small">📞 ${esc(a.contact)}</div>`:''}${+a.salary?`<div class="small">💰 الراتب: ${money(a.salary)}</div>`:''}${a.match?`<div class="small">🎯 المطابقة: ${esc(a.match)}%</div>`:''}
+   ${a.notes?`<p class="small" style="white-space:pre-wrap;margin:8px 0 0">📝 ${esc(a.notes)}</p>`:''}
+   <div class="btns">${safeUrl(a.link)?`<a class="btn sm" href="${esc(safeUrl(a.link))}" target="_blank" rel="noopener">🔗 فتح الإعلان</a>`:''}<button class="btn sm sec2" onclick="openKit('${a.pid}')">🎒 الحقيبة</button><button class="btn sm ghost" onclick="editApp('${id}')">✏️ تعديل</button></div></div>
+  <div class="cnt3"><div style="--c:#2563eb;--s:var(--blueSoft)"><b>${appDays(a)}</b><small>${dayWord(appDays(a))} من التقديم</small></div><div style="--c:#7c3aed;--s:var(--purpleSoft)"><b>${stageDays(a)}</b><small>في المرحلة الحالية</small></div>
+   <div style="--c:${followDue(a)?'#d03b2f':'#0d9488'};--s:${followDue(a)?'var(--redSoft)':'var(--greenSoft)'}"><b>${silentDays(a)}</b><small>بدون أي حركة</small></div></div>
+  <h4 style="margin:14px 0 6px">🪜 غيّر المرحلة</h4>
+  <div class="pipe">${Object.entries(STS).map(([k,s])=>`<button style="--c:${s.c}" class="${a.status===k?'on':(s.st>0&&s.st<x.st?'past':'')}" onclick="setStatus('${id}','${k}')">${s.ic} ${s.l}</button>`).join('')}</div>
+  ${a.status==='interview'?`<div class="card" style="background:var(--orangeSoft);border:0;margin-top:8px"><b>🎤 المقابلة</b><div class="small">${a.ivDate?fdl(a.ivDate)+' '+(a.ivTime||''):'بدون موعد'}${a.ivType?' · '+esc(a.ivType):''}${a.ivPlace?' · '+esc(a.ivPlace):''}</div>
+   <div class="btns"><button class="btn sm" onclick="setIv('${id}')">📅 الموعد</button>${a.ivDate?`<button class="btn sm sec2" onclick="icsApp('${id}')">🗓️ أضف للتقويم</button>`:''}<button class="btn sm pur" onclick="aiInterview('${id}')">🤖 جهّزه للمقابلة</button></div></div>`:''}
+  ${['applied','review'].includes(a.status)?`<div class="card" style="margin-top:8px;${followDue(a)?'background:var(--redSoft);border:0':''}"><b>🔔 المتابعة</b><div class="small">${followDue(a)?'<span class="flag">حان وقت المتابعة</span> · ':''}الموعد: ${fdl(nextFollow(a))}${a.followCount?` · تابعت ${a.followCount} مرة`:''}</div>
+   <div class="btns"><button class="btn sm ok" onclick="followed('${id}')">✅ تابعت معهم</button><button class="btn sm pur" onclick="aiFollow('${id}')">🤖 رسالة متابعة</button><button class="btn sm ghost" onclick="snoozeF('${id}')">⏰ أجّل</button></div></div>`:''}
+  <h4 style="margin:14px 0 6px">🤖 أدوات ذكية</h4><div class="btns" style="margin:0"><button class="btn sm pur" onclick="aiCover('${id}')">✍️ خطاب تقديم</button><button class="btn sm pur" onclick="aiInterview('${id}')">🎤 أسئلة المقابلة</button><button class="btn sm pur" onclick="aiFollow('${id}')">📧 رسالة متابعة</button></div>
+  <h4 style="margin:14px 0 6px">📎 المرفقات (صور التأكيد، رسائل، تسجيلات)</h4>
+  <div class="att" id="aAtt">${(a.atts||[]).map(t=>attHTML(t,id)).join('')}</div><div id="recBox" style="margin-top:6px"></div>
+  <div class="btns"><button class="btn sm sec2" onclick="pickAtt('${id}','cam')">📷 تصوير</button><button class="btn sm sec2" onclick="pickAtt('${id}','gal')">🖼️ صورة</button><button class="btn sm sec2" onclick="pickAtt('${id}','file')">📕 ملف</button><button class="btn sm sec2" id="recB" onclick="toggleRec('${id}')">🎙️ تسجيل صوت</button></div>
+  <h4 style="margin:16px 0 6px">🕘 السجل</h4><div class="tl">${hist.map(h=>{const s=STS[h.st]||{c:'#64748b',ic:'•',l:h.st};return `<div class="ev" style="--c:${s.c}"><b>${s.ic} ${s.l}</b>${h.note?` · <span class="small">${esc(h.note)}</span>`:''}<small>${fts(h.at)}</small></div>`}).join('')}
+   ${a.appliedAt?`<div class="ev" style="--c:#2563eb"><b>📨 تاريخ التقديم</b><small>${fdl(a.appliedAt)}</small></div>`:''}</div>
+  <div class="btns"><input id="evn" placeholder="أضف ملاحظة للسجل (اتصلوا، أرسلوا إيميل...)" style="flex:1"><button class="btn sm" onclick="addEv('${id}')">➕</button></div>`);
+  history.replaceState(null,'','#a='+id)}
+async function setStatus(id,st){const a=S.apps[id];if(a.status===st)return;let note='';
+  if(st==='rejected')note=prompt('سبب الرفض إن عرفته (اختياري):')||'';
+  a.status=st;a.statusAt=Date.now();if(st!=='saved'&&!a.appliedAt)a.appliedAt=today();a.history=[...(a.history||[]),{st,at:Date.now(),note}];await saveA(a);
+  if(st==='interview'){setIv(id);return}if(st==='offer'||st==='hired')confetti();
+  if(st==='hired'){const p=P(a.pid);if(p&&await ask(`🏆 مبروك! توقف البحث لـ ${first(p)} وتنقله للأرشيف؟`,'نعم')){p.hiredDone=true;p.hiredAt=today();await saveP(p)}}
+  toast(STS[st].ic+' '+STS[st].l);openApp(id);render()}
+function setIv(id){const a=S.apps[id];openModal(`<h3>📅 موعد المقابلة<button class="x" onclick="openApp('${id}')">×</button></h3>
+  <div class="form"><label>التاريخ<input type="date" id="ivd" value="${esc(a.ivDate||'')}"></label><label>الوقت<input type="time" id="ivt" value="${esc(a.ivTime||'')}"></label>
+  <label>النوع<select id="ivy">${['حضورية','أونلاين (فيديو)','هاتفية','اختبار تحريري','تقييم فني'].map(x=>`<option ${a.ivType===x?'selected':''}>${x}</option>`).join('')}</select></label>
+  <label>المكان / الرابط<input id="ivp" value="${esc(a.ivPlace||'')}"></label><label class="full">مع مين / ملاحظات<input id="ivn" value="${esc(a.ivNote||'')}"></label></div>
+  <div class="btns"><button class="btn big" onclick="saveIv('${id}')">💾 حفظ</button></div>`)}
+async function saveIv(id){const a=S.apps[id];a.ivDate=v('ivd');a.ivTime=v('ivt');a.ivType=v('ivy');a.ivPlace=v('ivp');a.ivNote=v('ivn');a.history=[...(a.history||[]),{st:'interview',at:Date.now(),note:'موعد: '+fd(a.ivDate)+' '+(a.ivTime||'')}];await saveA(a);toast('✓ انحفظ الموعد');openApp(id);render()}
+function icsApp(id){const a=S.apps[id],p=P(a.pid);const d=a.ivDate.replace(/-/g,'');const t=(a.ivTime||'09:00').replace(':','')+'00';const end=String(Math.min(23,+(a.ivTime||'09:00').slice(0,2)+1)).padStart(2,'0')+(a.ivTime||'09:00').slice(3,5)+'00';
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//masar//ar','BEGIN:VEVENT','UID:'+id+'@masar','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',`DTSTART:${d}T${t}`,`DTEND:${d}T${end}`,
+    'SUMMARY:مقابلة '+(p?first(p)+' - ':'')+a.company,'DESCRIPTION:'+[a.title,a.ivType,a.ivNote].filter(Boolean).join(' | '),'LOCATION:'+(a.ivPlace||''),'BEGIN:VALARM','TRIGGER:-PT12H','ACTION:DISPLAY','DESCRIPTION:مقابلة بكرة','END:VALARM','BEGIN:VALARM','TRIGGER:-PT2H','ACTION:DISPLAY','DESCRIPTION:المقابلة بعد ساعتين','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const u=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));const l=document.createElement('a');l.href=u;l.download='interview.ics';document.body.appendChild(l);l.click();l.remove()}
+async function followed(id){const a=S.apps[id];a.followCount=(a.followCount||0)+1;a.followedAt=Date.now();a.followUp=plus(FOLLOW());a.history=[...(a.history||[]),{st:a.status,at:Date.now(),note:'✅ تمت المتابعة رقم '+a.followCount}];await saveA(a);toast('✓ المتابعة الجاية '+fd(a.followUp));openApp(id);render()}
+async function snoozeF(id){const a=S.apps[id];a.followUp=plus(3);await saveA(a);toast('⏰ أجّلت 3 أيام');openApp(id);render()}
+async function addEv(id){const n=v('evn');if(!n)return;const a=S.apps[id];a.history=[...(a.history||[]),{st:a.status,at:Date.now(),note:n}];a.followedAt=Date.now();await saveA(a);openApp(id)}
+
+/* ================= المرفقات ================= */
+function pickAtt(id,src){docTarget={att:id};const el=src==='cam'?$('#fCam'):src==='gal'?$('#fGal'):$('#fDoc');el.value='';el.click()}
+async function addAttFile(id,f){toast('⏳ جاري الحفظ...');const isPdf=f.type==='application/pdf';if(isPdf&&f.size>7e6){toast('الملف كبير');return}
+  const data=isPdf?await readURL(f):await shrink(f);const th=isPdf?'':await shrink(f,220,.7);const bid=await blobPut(data);const a=S.apps[id];
+  a.atts=[...(a.atts||[]),{id:bid,k:isPdf?'pdf':'img',th,at:Date.now()}];await saveA(a);toast('✓ انحفظ');openApp(id)}
+function attHTML(t,aid){return `<div class="a" onclick="viewAtt('${t.id}','${t.k}')">${t.k==='img'?`<img src="${t.th||''}">`:t.k==='pdf'?'📕':`🎙️<small>${t.dur?fmtDur(t.dur):'صوت'}</small>`}<button class="del" onclick="event.stopPropagation();delAtt('${aid}','${t.id}')">×</button></div>`}
+const fmtDur=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');
+async function delAtt(aid,tid){if(!await ask('حذف المرفق؟','حذف'))return openApp(aid);const a=S.apps[aid];a.atts=(a.atts||[]).filter(x=>x.id!==tid);await saveA(a);blobDel(tid);openApp(aid)}
+async function viewAtt(id,k){const w=document.createElement('div');w.className='modal';w.style.zIndex=70;w.onclick=e=>{if(e.target===w)w.remove()};
+  w.innerHTML=`<div class="sheet" style="text-align:center"><h3>${k==='img'?'🖼️ صورة':k==='pdf'?'📕 ملف':'🎙️ تسجيل'}<button class="x" onclick="this.closest('.modal').remove()">×</button></h3><div class="empty">⏳ جاري التحميل...</div></div>`;document.body.appendChild(w);
+  const d=await blobGet(id);const box=w.querySelector('.empty');if(!d){box.textContent='تعذر التحميل';return}
+  box.outerHTML=k==='img'?`<img src="${d}" style="max-width:100%;max-height:75vh;border-radius:14px">`:k==='pdf'?`<a class="btn big" href="${URL.createObjectURL(dataToBlob(d))}" target="_blank" rel="noopener">فتح الملف</a>`:`<audio controls autoplay src="${d}" style="width:100%"></audio>`}
+async function toggleRec(aid){if(rec){rec.stop();return}
+  if(!navigator.mediaDevices||!window.MediaRecorder){toast('التسجيل غير مدعوم في هذا المتصفح');return}
+  try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});const mt=['audio/webm;codecs=opus','audio/mp4','audio/webm','audio/ogg'].find(x=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(x))||'';
+    const r=new MediaRecorder(stream,mt?{mimeType:mt,audioBitsPerSecond:32000}:{});const ch=[];const t0=Date.now();rec=r;r.ondataavailable=e=>e.data.size&&ch.push(e.data);
+    const tk=setInterval(()=>{const b=$('#recBox');if(b)b.innerHTML=`<div class="rec"><span class="dot"></span>جاري التسجيل ${fmtDur((Date.now()-t0)/1000)} · اضغط مرة ثانية للإيقاف</div>`;if(Date.now()-t0>180000)r.stop()},500);
+    const btn=$('#recB');if(btn)btn.textContent='⏹️ إيقاف';
+    r.onstop=async()=>{clearInterval(tk);rec=null;stream.getTracks().forEach(x=>x.stop());const b=$('#recBox');if(b)b.innerHTML='<div class="small muted">⏳ جاري الحفظ...</div>';
+      const blob=new Blob(ch,{type:r.mimeType||mt||'audio/webm'});const d=await readURL(blob);const id=await blobPut(d);const a=S.apps[aid];
+      a.atts=[...(a.atts||[]),{id,k:'aud',dur:(Date.now()-t0)/1000,at:Date.now()}];await saveA(a);openApp(aid);toast('🎙️ انحفظ التسجيل')};
+    r.start(1000)}catch(e){toast('ما تم السماح بالمايك')}}
+let SR=null;
+function dictate(el,btn){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(SR){SR.stop();return}
+  if(!R){toast('استخدم زر المايك 🎤 اللي في الكيبورد للكتابة بالصوت');$('#'+el).focus();return}
+  const r=new R();r.lang='ar-SA';r.continuous=true;r.interimResults=false;SR=r;btn.classList.add('on');const t=$('#'+el);
+  r.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)t.value+=(t.value?' ':'')+e.results[i][0].transcript};
+  r.onend=()=>{SR=null;btn.classList.remove('on')};r.onerror=()=>{SR=null;btn.classList.remove('on')};r.start()}
+
+/* ================= الفرص ================= */
+function leadCard(l){const p=P(l.pid);const dl=l.deadline?dBetween(today(),l.deadline):null;const m=+l.match||0;const mc=m>=75?'var(--green)':m>=50?'var(--gold)':'var(--red)';
+  return `<div class="lead ${l.status==='new'?'new':''}"><div class="ring sm" style="--p:${m};--c:${mc}"><div><b>${m||'?'}</b><small>تطابق</small></div></div>
+   <div style="min-width:0"><div class="tt">${esc(l.title||'وظيفة')}</div><div class="small muted">🏢 ${esc(l.company||'-')}${l.city?' · 📍'+esc(l.city):''}${p?' · '+pav(p,'mav')+' '+esc(first(p)):''}</div>
+   ${dl!=null?`<div class="small ${dl<=2?'flag':''}">⏰ ${dl<0?'انتهى التقديم':dl===0?'آخر يوم اليوم!':'يُغلق بعد '+dtx(dl)} (${fd(l.deadline)})</div>`:''}
+   ${l.reason?`<p>💬 ${esc(l.reason)}</p>`:''}${l.reqs?`<p>📋 ${esc(String(l.reqs).slice(0,260))}</p>`:''}
+   <div class="small muted" style="margin-top:4px">${l.source?'المصدر: '+esc(l.source)+' · ':''}أُضيفت ${dtx(dBetween(tsDate(l.createdAt),today()))==='اليوم'?'اليوم':'قبل '+dtx(dBetween(tsDate(l.createdAt),today()))}</div>
+   <div class="btns">${safeUrl(l.link)?`<a class="btn sm" href="${esc(safeUrl(l.link))}" target="_blank" rel="noopener" onclick="openKitLater('${l.pid}')">🔗 افتح وقدّم</a>`:''}
+    ${l.status==='new'?`<button class="btn sm ok" onclick="leadTo('${l._id}','applied')">✅ قدّمت</button><button class="btn sm sec2" onclick="leadTo('${l._id}','saved')">🔖 احفظ</button><button class="btn sm ghost" onclick="skipLead('${l._id}')">✖ تجاهل</button>`:`<span class="chip">${l.status==='applied'?'✅ تم التقديم':l.status==='saved'?'🔖 محفوظة':'✖ متجاهلة'}</span>${l.appId&&S.apps[l.appId]?`<button class="btn sm ghost" onclick="openApp('${l.appId}')">فتح التقديم</button>`:''}`}
+    <button class="btn sm ghost" onclick="delLead('${l._id}')">🗑️</button></div></div></div>`}
+function openKitLater(pid){setTimeout(()=>{if(document.visibilityState==='visible')openKit(pid)},1200)}
+function vLeads(){let list=scopeL();const cnt={new:list.filter(l=>l.status==='new').length,applied:list.filter(l=>l.status==='applied'||l.status==='saved').length,skip:list.filter(l=>l.status==='skip').length};
+  list=list.filter(l=>LF.st==='new'?l.status==='new':LF.st==='applied'?(l.status==='applied'||l.status==='saved'):l.status==='skip').sort((a,b)=>LF.st==='new'?((+b.match||0)-(+a.match||0)):(b.createdAt-a.createdAt));
+  return `${pchips()}<div class="card" style="background:linear-gradient(135deg,var(--priSoft),var(--card));border:1.5px solid var(--line)"><b>💡 كيف توصل الفرص هنا؟</b><div class="small muted">1) من شات Claude: انسخ نتائج البحث اليومي والصقها هنا.<br>2) أي إعلان تشوفه (واتساب، X، لينكدإن): الصق النص أو الرابط، أو صوّر الإعلان.<br>البرنامج يستخرج الشركة والمسمى والموعد ويحسب نسبة المطابقة لكل باحث.</div>
+   <div class="btns"><button class="btn" onclick="openLeadPaste()">📋 الصق فرص</button><button class="btn sec2" onclick="leadPhoto()">📷 صوّر إعلان</button></div></div>
+  <div class="seg">${[['new','جديدة','🆕'],['applied','قدّمت/محفوظة','✅'],['skip','متجاهلة','✖']].map(([k,l,i])=>`<button class="${LF.st===k?'on':''}" onclick="LF.st='${k}';render()">${i} ${l} <b>${cnt[k]}</b></button>`).join('')}</div>
+  ${list.map(leadCard).join('')||'<div class="card empty"><div class="e">💡</div>ما فيه فرص هنا</div>'}`}
+function openLeadPaste(pre){if(!people().length){toast('أضف باحث أول');editPerson();return}
+  openModal(`<h3>💡 الصق فرص وظيفية<button class="x" onclick="closeModal()">×</button></h3>
+  <label class="small muted">لمين؟<select id="lp_pid">${people().map(p=>`<option value="${p._id}" ${(CUR===p._id)?'selected':''}>${esc(p.name)}</option>`).join('')}${people().length>1?'<option value="auto">🤖 وزّعها على الأنسب تلقائياً</option>':''}</select></label>
+  <textarea id="lp_t" style="min-height:170px;margin-top:8px" placeholder="الصق هنا نتائج Claude أو نص الإعلان أو الروابط&#10;&#10;مثال:&#10;أرامكو | فني أجهزة دقيقة | الظهران | https://... | 2026-12-20">${esc(pre||'')}</textarea>
+  <label class="small muted" style="display:block;margin-top:6px">المصدر<select id="lp_src"><option>Claude</option><option>واتساب</option><option>X</option><option>لينكدإن</option><option>جدارات</option><option>صديق / معارف</option><option>أخرى</option></select></label>
+  <div class="btns"><button class="btn big" id="lpGo" onclick="parseLeads()">🤖 استخرج الفرص</button></div><div id="lpOut"></div>`)}
+function leadPhoto(){if(!aiCfg()){toast('قراءة الصور تحتاج مفتاح الذكاء الاصطناعي من الإعدادات');return}docTarget=null;const el=$('#fGal');el.value='';
+  el.onchange=async e=>{el.onchange=null;const f=e.target.files[0];if(!f)return;openLeadPaste();$('#lpOut').innerHTML='<div class="empty">⏳ أقرأ الإعلان...</div>';
+    try{const d=await shrink(f,1600,.85);const o=await aiVision(`هذه صورة إعلان وظيفة أو أكثر. استخرج نص كل وظيفة كاملاً (الشركة، المسمى، المدينة، الشروط، الرابط إن وجد، آخر موعد). أرجع JSON: {"text":"..."}`,d);$('#lp_t').value=o.text||'';parseLeads()}catch(err){$('#lpOut').innerHTML=`<div class="card warn">${esc(aiErrAr(err))}</div>`}
+};el.click()}
+function regexLeads(txt){const out=[];String(txt).split('\n').forEach(line=>{const s=line.trim();if(!s)return;
+  if(s.includes('|')){const c=s.replace(/^[\s\-•*\d.)]+/,'').split('|').map(x=>x.trim());if(c.length>=2&&!/^[-: ]+$/.test(c.join(''))&&!/الشركة\s*$/.test(c[0])){const link=c.find(isUrl)||'';const dl=(c.find(x=>/^\d{4}-\d{2}-\d{2}$/.test(toEn(x)))||'');
+    out.push({company:c[0],title:c[1],city:c[2]&&!isUrl(c[2])?c[2]:'',link,deadline:toEn(dl),reason:c[5]||c[c.length-1]&&!isUrl(c[c.length-1])&&c.length>4?c[c.length-1]:''})}return}
+  const u=s.match(/https?:\/\/\S+/);if(u)out.push({company:'',title:s.replace(u[0],'').replace(/^[\s\-•*\d.)]+/,'').trim().slice(0,90)||'وظيفة من رابط',link:u[0]})});
+  if(!out.length&&txt.trim())out.push({title:txt.trim().split('\n')[0].slice(0,90),reqs:txt.trim().slice(0,600)});return out}
+async function parseLeads(){const txt=$('#lp_t').value.trim();if(!txt){toast('الصق شي أول');return}const sel=v('lp_pid');$('#lpGo').disabled=true;$('#lpOut').innerHTML='<div class="empty">⏳ أحلل الفرص...</div>';
+  let jobs=[];const ps=sel==='auto'?activePeople():[S.people[sel]];
+  if(aiCfg()){try{const o=await aiText(`أنت خبير توظيف سعودي. استخرج كل وظيفة مستقلة من النص التالي، وقيّم مطابقتها لكل باحث.
+الباحثين:
+${ps.map(p=>`[${p._id}]\n${profileText(p)}`).join('\n---\n')}
+اليوم: ${today()}.
+أرجع JSON: {"jobs":[{"company":"","title":"","city":"","link":"رابط التقديم كما هو","deadline":"YYYY-MM-DD أو فارغ","reqs":"أهم الشروط باختصار","platform":"jadarat|linkedin|indeed|bayt|site|email|other","pid":"معرف الباحث الأنسب","match":رقم من 0 إلى 100,"reason":"سطر واحد: ليش يناسبه أو وش الناقص"}]}
+النص:
+"""${txt.slice(0,9000)}"""`);jobs=(o.jobs||[]).filter(j=>j&&(j.title||j.company))}catch(e){$('#lpOut').innerHTML=`<div class="small muted">${esc(aiErrAr(e))} · استخدمت القراءة المحلية</div>`}}
+  if(!jobs.length)jobs=regexLeads(txt).map(j=>{const best=ps.map(p=>({p,m:localMatch(p,[j.title,j.company,j.city,j.reqs].join(' '))})).sort((a,b)=>b.m-a.m)[0];return{...j,pid:best.p._id,match:best.m}});
+  const now=Date.now();let n=0,dup=0;
+  for(const j of jobs){const pid=S.people[j.pid]?j.pid:ps[0]._id;const exists=Object.values(S.leads).concat(allA()).some(x=>x.pid===pid&&((j.link&&x.link===j.link)||(norm(x.company)===norm(j.company)&&norm(x.title)===norm(j.title)&&j.company)));
+    if(exists){dup++;continue}
+    const l={pid,company:String(j.company||'').slice(0,120),title:String(j.title||'').slice(0,160),city:j.city||'',link:safeUrl(j.link)||'',deadline:/^\d{4}-\d{2}-\d{2}$/.test(j.deadline||'')?j.deadline:'',reqs:j.reqs||'',platform:PLAT[j.platform]?j.platform:'',match:Math.round(+j.match||0),reason:j.reason||'',source:v('lp_src'),status:'new',createdAt:now+n};
+    await dbSet('leads/'+uid('l'),l);n++}
+  closeModal();toast(`💡 أضفت ${n} فرصة${dup?` · ${dup} مكررة تجاهلتها`:''}`);LF.st='new';go('leads')}
+async function leadTo(id,st){const l=S.leads[id];editApp(null,l.pid,{title:l.title,company:l.company,city:l.city,link:l.link,deadline:l.deadline,match:l.match,platform:l.platform||(/jadarat/i.test(l.link)?'jadarat':/linkedin/i.test(l.link)?'linkedin':/indeed/i.test(l.link)?'indeed':/bayt/i.test(l.link)?'bayt':'site'),status:st,by:'me',notes:l.reason||'',leadId:id,appliedAt:st==='saved'?'':today()})}
+async function skipLead(id){const l=S.leads[id];l.status='skip';await dbSet('leads/'+id,clean(l));toast('✖ تجاهلتها');render()}
+async function delLead(id){await dbDel('leads/'+id);render()}
+
+/* ================= إضافة سريعة ================= */
+function addMenu(){openModal(`<h3>➕ إضافة<button class="x" onclick="closeModal()">×</button></h3><div class="opts">
+  <button class="opt" onclick="closeModal();editApp()"><span class="e">📨</span><div>تسجيل تقديم<small>قدّمت على وظيفة وتبي تتابعها</small></div></button>
+  <button class="opt" onclick="openLeadPaste()"><span class="e">💡</span><div>الصق فرص<small>نتائج Claude أو إعلانات</small></div></button>
+  <button class="opt" onclick="closeModal();leadPhoto()"><span class="e">📷</span><div>صوّر إعلان وظيفة<small>يقرأه ويضيفه للفرص</small></div></button>
+  <button class="opt" onclick="closeModal();editPerson()"><span class="e">👤</span><div>باحث جديد<small>شخص تبحث له عن وظيفة</small></div></button>
+  ${CUR!=='all'?`<button class="opt" onclick="addDoc('${CUR}')"><span class="e">📁</span><div>إرفاق مستند لـ ${esc(first(P(CUR)))}<small>سيرة، شهادة، هوية...</small></div></button>`:''}</div>`)}
+/* ================= البحث اليومي ================= */
+function dayKey(pid){return 'd_'+today()+'_'+pid}
+async function markSite(pid,k){const id=dayKey(pid);const d=S.daily[id]||{date:today(),pid,sites:{}};d.sites={...(d.sites||{}),[k]:Date.now()};await dbSet('daily/'+id,clean(d))}
+function searchStreak(pid){let s=0,d=new Date();const has=x=>{const r=S.daily['d_'+iso(x)+'_'+pid];return r&&Object.keys(r.sites||{}).length};if(!has(d))d=addDays(d,-1);while(has(d)&&s<400){s++;d=addDays(d,-1)}return s}
+function vSearch(){if(!people().length)return vHome();if(CUR==='all'||!S.people[CUR])CUR=activePeople()[0]?activePeople()[0]._id:people()[0]._id;const p=S.people[CUR];
+  const kws=kwOf(p),cities=citiesOf(p);if(!kws.includes(SKW))SKW=kws[0]||'';if(!cities.includes(SCITY))SCITY=cities[0]||'';
+  const done=(S.daily[dayKey(p._id)]||{}).sites||{};const nd=SITES.filter(s=>done[s.k]).length;const ap=appliedOn(today(),p._id);
+  return `${pchips(false)}
+  <div class="hero"><h3>🔎 بحث اليوم لـ ${esc(first(p))}</h3><p>${fdl(today())} · افتح المواقع وحدة وحدة، وأي وظيفة تناسبه قدّم عليها وسجّلها</p>
+   <div class="hstats"><div><b>${nd}/${SITES.length}</b><small>مواقع اليوم</small></div><div><b>${ap}/${TARGET()}</b><small>تقديمات اليوم</small></div><div><b>${searchStreak(p._id)}</b><small>🔥 أيام بحث</small></div><div><b>${leadsOf(p._id).filter(l=>l.status==='new').length}</b><small>فرص تنتظر</small></div></div></div>
+  <div class="card" style="margin-top:12px"><b>🏷️ كلمة البحث</b><div class="kw" style="margin-top:8px">${kws.map(k=>`<button class="${SKW===k?'on':''}" onclick="SKW=this.dataset.k;render()" data-k="${esc(k)}">${esc(k)}</button>`).join('')}<button onclick="addKw('${p._id}')">➕</button></div>
+   <b style="display:block;margin-top:10px">📍 المدينة</b><div class="kw" style="margin-top:8px">${cities.map(c=>`<button class="${SCITY===c?'on':''}" onclick="SCITY=this.dataset.k;render()" data-k="${esc(c)}">${esc(c)}</button>`).join('')}<button class="${SCITY===''?'on':''}" onclick="SCITY='';render()">كل المملكة</button></div>
+   ${!kws.length?'<p class="small flag">ما فيه مسميات مستهدفة، أضفها من ملف الباحث أو اضغط "🤖 حلّل ملفه"</p>':''}</div>
+  <div class="sites">${SITES.map(s=>`<a class="site ${done[s.k]?'done':''}" href="${esc(s.u(SKW,SCITY))}" target="_blank" rel="noopener" onclick="markSite('${p._id}','${s.k}')"><span class="e">${s.ic}</span>${s.l}</a>`).join('')}</div>
+  <div class="cl" style="margin-top:14px"><b>🤖 خلّ Claude يبحث عنه</b><div class="small muted" style="margin:4px 0 8px">انسخ طلب البحث الجاهز (فيه ملفه كامل والشركات اللي قدّم عليها عشان ما يكررها) والصقه في شات Claude. ولما يرد عليك، انسخ الرد والصقه هنا بزر "الصق النتائج".</div>
+   <div class="btns" style="margin:0"><button class="btn gold" onclick="copy(claudePrompt('${p._id}'),'طلب البحث');markSite('${p._id}','claude')">📋 انسخ طلب البحث</button><a class="btn sec2" href="https://claude.ai/new" target="_blank" rel="noopener">فتح Claude</a><button class="btn" onclick="CUR='${p._id}';openLeadPaste()">📥 الصق النتائج</button></div></div>
+  <h2 class="sec">🏢 شركات المنطقة الشرقية</h2><div class="kw">${COMP.map(c=>`<a class="chip" style="padding:6px 12px;font-size:13px;text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/search?q=${E(c+' وظائف '+SKW)}&tbs=qdr:m">${esc(c)}</a>`).join('')}</div>
+  <h2 class="sec">✅ قدّمت على شي الحين؟</h2><div class="btns" style="margin:0"><button class="btn big" onclick="editApp(null,'${p._id}')">📨 سجّل التقديم بسرعة</button><button class="btn big sec2" onclick="openKit('${p._id}')">🎒 حقيبة التقديم</button></div>`}
+async function addKw(pid){const k=prompt('اكتب مسمى وظيفي أو كلمة بحث:');if(!k)return;const p=S.people[pid];p.targets=[p.targets,k.trim()].filter(Boolean).join('، ');await saveP(p);SKW=k.trim();render()}
+function claudePrompt(pid){const p=S.people[pid];const done=appsOf(pid).map(a=>`- ${a.company} | ${a.title}`).concat(leadsOf(pid).filter(l=>l.status==='skip').map(l=>`- ${l.company} | ${l.title} (ما تناسبه)`));
+  return `ابحث لي اليوم (${fdl(today())}) عن وظائف جديدة ومفتوحة حالياً تناسب هذا الباحث عن عمل، وركّز على المنطقة الشرقية والمدن اللي يقبلها.
+
+${profileText(p)}
+
+${done.length?`لا تعيد هذي لأنه قدّم عليها أو استبعدناها:\n${done.slice(0,60).join('\n')}\n`:''}
+أبغى روابط تقديم مباشرة وحقيقية فقط، وتأكد إن الإعلان ما انتهى.
+أرسل النتائج بهذا الشكل بالضبط، كل وظيفة في سطر:
+الشركة | المسمى | المدينة | رابط التقديم | آخر موعد YYYY-MM-DD أو فاضي | ليش تناسبه في سطر`}
+
+/* ================= الذكاء الاصطناعي ================= */
+const aiCfg=()=>{const a=ST().ai;return a&&a.key?a:AIK};
+const cleanKey=k=>String(k||'').replace(/[^\x21-\x7E]/g,'');
+const GEM_MODELS=['gemini-flash-latest','gemini-2.5-flash','gemini-2.0-flash','gemini-flash-lite-latest'];
+async function gemini(ai,body,tmo=30000){const key=cleanKey(ai.key);if(!key)throw new Error('NOKEY');const models=ai.model?[ai.model,...GEM_MODELS]:GEM_MODELS;let last;
+  for(const m of [...new Set(models)]){let r;const url=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(key)}`;
+    for(let a=0;a<2&&!r;a++){const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),tmo);
+      try{r=await fetch(url,{method:'POST',body:JSON.stringify(body),signal:ac.signal})}catch(e){if(a)throw new Error('NET');await new Promise(z=>setTimeout(z,1200))}finally{clearTimeout(tm)}}
+    const j=await r.json().catch(()=>({}));if(r.ok)return j;last=new Error((j.error&&j.error.message)||('HTTP '+r.status));if(![404,429,500,503].includes(r.status))throw last}
+  throw last}
+async function claudeCall(ai,content,json){const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':cleanKey(ai.key),'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+  body:JSON.stringify({model:ai.model||'claude-haiku-5-5',max_tokens:4000,messages:[{role:'user',content}]})});const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||r.status);return (j.content||[]).map(c=>c.text||'').join('')}
+const gtxt=j=>((j.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||'').join('');
+const pjson=t=>{const m=String(t).match(/[\[{][\s\S]*[\]}]/);if(!m)throw new Error('nojson');return JSON.parse(m[0])};
+async function aiText(prompt){const ai=aiCfg();if(!ai||!ai.key)throw new Error('NOKEY');
+  if((ai.provider||'gemini')==='gemini')return pjson(gtxt(await gemini(ai,{contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:0.2}})));
+  return pjson(await claudeCall(ai,prompt+'\nأرجع JSON فقط.'))}
+async function aiPlain(prompt){const ai=aiCfg();if(!ai||!ai.key)throw new Error('NOKEY');
+  if((ai.provider||'gemini')==='gemini')return gtxt(await gemini(ai,{contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.5}},45000));return claudeCall(ai,prompt)}
+async function aiVision(prompt,dataUrl){const ai=aiCfg();if(!ai||!ai.key)throw new Error('NOKEY');const [h,b64]=dataUrl.split(',');const mime=(h.match(/data:([^;]+)/)||[])[1]||'image/jpeg';
+  if((ai.provider||'gemini')==='gemini')return pjson(gtxt(await gemini(ai,{contents:[{parts:[{text:prompt},{inline_data:{mime_type:mime,data:b64}}]}],generationConfig:{responseMimeType:'application/json',temperature:0.1}},60000)));
+  const blk=mime==='application/pdf'?{type:'document',source:{type:'base64',media_type:mime,data:b64}}:{type:'image',source:{type:'base64',media_type:mime,data:b64}};
+  return pjson(await claudeCall(ai,[blk,{type:'text',text:prompt+'\nأرجع JSON فقط.'}]))}
+function aiErrAr(e){const m=String(e&&e.message||e);
+  if(m==='NET'||/failed to fetch|load failed|networkerror|abort/i.test(m))return 'ما قدر يوصل لخوادم الذكاء الاصطناعي. جرب بيانات الجوال بدل الواي فاي.';
+  if(m==='NOKEY')return 'ما فيه مفتاح ذكاء اصطناعي، أضفه من الإعدادات (أو من برنامج الانتهاءات ويشتغل هنا تلقائياً)';
+  if(/API key not valid|API_KEY_INVALID/i.test(m))return 'المفتاح غير صحيح';if(/quota|RESOURCE_EXHAUSTED/i.test(m))return 'خلصت الحصة المجانية لليوم، جرب بكرة';return 'تعذر: '+m}
+function aiBox(title,html){openModal(`<h3>${title}<button class="x" onclick="closeModal()">×</button></h3><div id="aiB">${html||'<div class="empty">⏳ أفكر...</div>'}</div>`)}
+function aiShow(text,extra=''){const b=$('#aiB');if(!b)return;b.innerHTML=`<div class="ans" id="aiT">${esc(text)}</div><div class="btns"><button class="btn" onclick="copy($('#aiT').innerText,'النص')">📋 نسخ</button>${extra}</div>`}
+function aiFail(e){const b=$('#aiB');if(b)b.innerHTML=`<div class="card" style="background:var(--redSoft);color:var(--red);border:0">${esc(aiErrAr(e))}</div>`}
+const NEED=['name','nameEn','idNo','idExpiry','birth','gender','nationality','mobile','email','city','qual','major','school','gradYear','gpa','gpaOf','expYears','experience','skills','courses','langs','targets'];
+const NEEDL={name:'الاسم',nameEn:'الاسم بالإنجليزي',idNo:'رقم الهوية',idExpiry:'انتهاء الهوية',birth:'الميلاد',gender:'الجنس',nationality:'الجنسية',mobile:'الجوال',email:'الإيميل',city:'المدينة',qual:'المؤهل',major:'التخصص',school:'الجهة التعليمية',gradYear:'سنة التخرج',gpa:'المعدل',gpaOf:'المعدل من',expYears:'سنوات الخبرة',experience:'الخبرات',skills:'المهارات',courses:'الدورات',langs:'اللغات',targets:'المسميات المستهدفة'};
+async function aiReadDoc(pid,data){if(!aiCfg())return;const p=S.people[pid];aiBox('🤖 أقرأ المستند وأعبّي البيانات');
+  try{const o=await aiVision(`أنت تقرأ مستند لباحث عن عمل سعودي (سيرة ذاتية أو شهادة تخرج أو هوية وطنية أو كشف درجات أو شهادة دورة).
+استخرج فقط المعلومات الموجودة فعلاً في المستند، ولا تخمّن. التواريخ بصيغة YYYY-MM-DD ميلادي (حوّل الهجري للميلادي).
+المؤهل اختر من: ${QUAL.join('، ')}. المهارات والدورات واللغات نص مفصول بفواصل عربية.
+targets: اقترح 3 إلى 6 مسميات وظيفية مناسبة بالعربي والإنجليزي بناءً على التخصص (هذا الحقل الوحيد المسموح فيه الاقتراح).
+أرجع JSON بهذه المفاتيح (اترك الفارغ ""): {"docType":"cv|degree|id|trans|cert|exp|other",${NEED.map(k=>`"${k}":""`).join(',')}}`,data);
+    const rows=NEED.filter(k=>o[k]&&String(o[k]).trim()&&String(o[k]).trim()!==String(p[k]||'').trim());
+    if(!rows.length){$('#aiB').innerHTML='<div class="card">✓ قريته، وما فيه معلومات جديدة غير اللي في الملف.</div>';return}
+    $('#aiB').innerHTML=`<p class="small muted">لقيت هذي المعلومات. المعلّم عليها بتنحفظ (الفاضية في الملف معلّمة تلقائياً):</p>
+     <div class="opts">${rows.map(k=>`<label class="opt" style="font-weight:500"><input type="checkbox" data-k="${k}" ${!p[k]?'checked':''}><div style="flex:1"><b>${NEEDL[k]}</b><small style="color:var(--ink)">${esc(o[k])}</small>${p[k]?`<small>الحالي: ${esc(p[k])}</small>`:''}</div></label>`).join('')}</div>
+     <div class="btns"><button class="btn big" id="aiApply">✅ اعتمد</button></div>`;
+    $('#aiApply').onclick=async()=>{document.querySelectorAll('#aiB input:checked').forEach(c=>{const k=c.dataset.k;p[k]=['idNo','mobile','gradYear','expYears','gpaOf'].includes(k)?toEn(o[k]).replace(/[^\d.+]/g,''):String(o[k]).trim()});
+      const map={'ثانوية':'ثانوي','دبلوم':'دبلوم'};if(map[p.qual])p.qual=map[p.qual];await saveP(p);closeModal();toast('✓ تحدّث ملف الباحث');render()}}
+  catch(e){aiFail(e)}}
+async function aiProfile(pid){const p=S.people[pid];aiBox('🤖 تحليل ملف '+esc(first(p)));
+  try{const o=await aiText(`أنت مستشار توظيف في السعودية تعرف سوق المنطقة الشرقية (أرامكو والبتروكيماويات والصناعة والمقاولين).
+حلّل ملف هذا الباحث:
+${profileText(p)}
+أرجع JSON: {"summary":"ملخص من 3 أسطر: نقاط قوته وأنسب مجالات له وأهم نصيحة","keywords":["8 إلى 12 كلمة بحث ومسمى وظيفي بالعربي والإنجليزي تستخدم في مواقع التوظيف"],"companies":["8 شركات أو جهات مناسبة له في الشرقية"],"gaps":["نواقص لو أكملها تزيد فرصه (دورة، شهادة، مهارة)"],"bio":"نبذة تعريفية احترافية قصيرة بصيغة المتكلم تصلح لخانة نبذة عنك في مواقع التوظيف"}`);
+    p.aiSummary=o.summary||'';p.aiKw=(o.keywords||[]).slice(0,12);p.aiBio=o.bio||p.aiBio||'';p.aiComp=o.companies||[];p.aiGaps=o.gaps||[];await saveP(p);
+    $('#aiB').innerHTML=`<div class="ans">${esc(o.summary||'')}</div><h4>🏷️ كلمات البحث (انضافت للبحث اليومي)</h4><div class="kw">${p.aiKw.map(k=>`<span class="chip">${esc(k)}</span>`).join('')}</div>
+     <h4>🏢 جهات مناسبة له</h4><div class="kw">${(o.companies||[]).map(k=>`<a class="chip" target="_blank" rel="noopener" href="https://www.google.com/search?q=${E(k+' وظائف')}">${esc(k)}</a>`).join('')}</div>
+     ${(o.gaps||[]).length?`<h4>📈 يزيد فرصه لو أكمل</h4><ul>${o.gaps.map(g=>`<li>${esc(g)}</li>`).join('')}</ul>`:''}<h4>✍️ النبذة</h4><div class="ans" id="aiT">${esc(o.bio||'')}</div><div class="btns"><button class="btn" onclick="copy($('#aiT').innerText,'النبذة')">📋 نسخ النبذة</button></div>`;render()}
+  catch(e){aiFail(e)}}
+async function aiBio(pid){const p=S.people[pid];aiBox('✍️ نبذة تعريفية');try{const t=await aiPlain(`اكتب نبذة تعريفية احترافية قصيرة (4 أسطر) بالعربي ثم ترجمتها بالإنجليزي، بصيغة المتكلم، لهذا الباحث عن عمل، تصلح لخانة "نبذة عنك" في جدارات ولينكدإن. بدون مبالغة وبدون شرطات طويلة.\n${profileText(p)}`);
+  p.aiBio=t.trim();await saveP(p);aiShow(t)}catch(e){aiFail(e)}}
+async function aiCover(id){const a=S.apps[id],p=P(a.pid);aiBox('✍️ خطاب تقديم');try{const t=await aiPlain(`اكتب خطاب تقديم (Cover Letter) احترافي ومختصر لهذه الوظيفة، نسخة بالعربي ونسخة بالإنجليزي. اربط مهارات الباحث بمتطلبات الوظيفة بشكل صادق بدون مبالغة، وبدون شرطات طويلة.
+الوظيفة: ${a.title} في ${a.company}${a.city?' - '+a.city:''}. ${a.notes||''}
+${profileText(p)}`);aiShow(t)}catch(e){aiFail(e)}}
+async function aiFollow(id){const a=S.apps[id],p=P(a.pid);aiBox('📧 رسالة متابعة');try{const t=await aiPlain(`اكتب رسالة متابعة مهذبة وقصيرة (إيميل أو واتساب) لجهة التوظيف عن طلب تقديم مر عليه ${appDays(a)} يوم بدون رد. نسخة عربي ونسخة إنجليزي، مع عنوان للإيميل. بدون شرطات طويلة.
+الوظيفة: ${a.title} - ${a.company}. ${a.ref?'رقم الطلب: '+a.ref:''} المتقدم: ${p.name}، جواله ${p.mobile||''}، إيميله ${p.email||''}. تاريخ التقديم ${a.appliedAt}.`);
+  aiShow(t,`<button class="btn ok" onclick="closeModal();followed('${id}')">✅ أرسلتها (سجّل متابعة)</button>`)}catch(e){aiFail(e)}}
+async function aiInterview(id){const a=S.apps[id],p=P(a.pid);aiBox('🎤 التجهيز للمقابلة');try{const t=await aiPlain(`جهّز هذا الباحث لمقابلة وظيفية. اكتب بالعربي البسيط:
+1) نبذة سريعة عن الشركة ووش تتوقع منه.
+2) أهم 10 أسئلة متوقعة (فنية وشخصية) مع إجابة مقترحة مختصرة مبنية على ملفه.
+3) 3 أسئلة يسألها هو في آخر المقابلة.
+4) نصائح اللبس والوقت والأوراق اللي يجيبها معه.
+بدون شرطات طويلة.
+الوظيفة: ${a.title} في ${a.company}. نوع المقابلة: ${a.ivType||'غير محدد'}.
+${profileText(p)}`);aiShow(t)}catch(e){aiFail(e)}}
+
+/* ================= المساعد ================= */
+let ASK={pid:'',q:'',ans:''};
+function tips(p){const T=[];const L=appsOf(p._id),s=stats(L),c=completeness(p);
+  if(c.pct<80)T.push(['🧩','كمّل الملف أول',`الملف ${c.pct}% وناقصه: ${c.miss.slice(0,5).join('، ')}. الملف الكامل يسرّع التقديم ويحسّن المطابقة.`]);
+  if(!(p.docs||[]).some(d=>d.k==='cv'))T.push(['📄','ارفق السيرة الذاتية','أغلب الشركات تطلب السيرة، وبدونها ما يقدر البرنامج يحلل ملفه ويطابقه.']);
+  if(!appliedOn(today(),p._id))T.push(['🎯','ما قدّم اليوم',`الهدف ${TARGET()} تقديمات يومياً. افتح البحث اليومي أو الصق فرص Claude.`]);
+  if(s.follow)T.push(['🔔',`${s.follow} طلبات تحتاج متابعة`,'إيميل أو اتصال مهذب بعد أسبوع من التقديم يرفع فرصة الرد بشكل واضح.']);
+  if(s.total>=15&&s.rate<10)T.push(['🔍','نسبة الرد ضعيفة',`قدّم ${s.total} مرة والرد ${s.rate}%. غالباً السيرة ما تطابق الأنظمة الآلية (ATS) أو التقديم على وظائف تطلب خبرة. اسأل المساعد "ليش ما يجيني رد".`]);
+  if(s.iv>=2&&!s.offer)T.push(['🎤','مقابلات بدون عروض','ركّز على التجهيز للمقابلات: استخدم زر "جهّزه للمقابلة" في كل تقديم.']);
+  const pl={};L.forEach(a=>{const k=a.platform||'other';pl[k]=pl[k]||{n:0,r:0};pl[k].n++;if(respDays(a)!=null)pl[k].r++});
+  const best=Object.entries(pl).filter(([k,x])=>x.n>=3).sort((a,b)=>b[1].r/b[1].n-a[1].r/a[1].n)[0];if(best&&best[1].r)T.push(['📊','أفضل منصة له',`${PLAT[best[0]].l}: ${Math.round(best[1].r/best[1].n*100)}% نسبة رد. ركّز عليها أكثر.`]);
+  if(p.idExpiry&&dBetween(today(),p.idExpiry)<60)T.push(['🪪','الهوية قربت تنتهي','جددها من أبشر، بعض المنصات توقف التقديم إذا الهوية منتهية.']);
+  if(!T.length)T.push(['✨','ماشي صح','استمر على البحث اليومي والمتابعة، والنتائج تجي مع الاستمرار.']);return T}
+const FAQ=[['نفاذ أو جدارات ما يفتح','جرّب من متصفح Safari أو Chrome بدل المتصفح الداخلي، وحدّث تطبيق نفاذ، وتأكد إن رقم الجوال المسجل في أبشر هو نفسه. إذا تعلّق التسجيل، امسح بيانات الموقع من إعدادات المتصفح وادخل مرة ثانية.'],
+  ['ما يجيه أي رد','1) خل السيرة بسيطة (بدون جداول وصور) عشان الأنظمة الآلية تقراها.\n2) استخدم نفس كلمات الإعلان في السيرة.\n3) قدّم على وظائف تناسب خبرته (حديث تخرج = تدريب منتهي بالتوظيف وTrainee).\n4) تابع بعد أسبوع.\n5) فعّل ملف لينكدإن وخله "متاح للعمل".'],
+  ['نسيت كلمة مرور موقع توظيف','استخدم "نسيت كلمة المرور" في الموقع نفسه، والرابط يوصل لإيميل الباحث. سجّل اسم المستخدم في خانة التقديم هنا عشان ما يضيع، وخل كلمات المرور في مدير كلمات المرور بالجوال.'],
+  ['الملف كبير وما يرفع في الموقع','أغلب المواقع تقبل حتى 2 ميجا. صوّر المستند من هنا (البرنامج يصغّره تلقائياً) أو اطبع السيرة من تبويب التقارير واحفظها PDF.'],
+  ['مقابلة أونلاين','جرّب الكاميرا والمايك قبلها بيوم، خلفية هادئة، إنترنت ثابت، وادخل قبل الموعد بـ 5 دقايق. استخدم زر "جهّزه للمقابلة".'],
+  ['وصله عرض، وش يسوي؟','لا يوافق شفهياً قبل ما يشوف العرض مكتوب: الراتب الأساسي والبدلات والتأمين والسكن وساعات العمل وفترة التجربة. إذا عنده أكثر من مقابلة، يطلب مهلة 3 إلى 5 أيام بأدب.']];
+function vAssist(){if(!people().length)return vHome();if(!ASK.pid||!S.people[ASK.pid])ASK.pid=CUR!=='all'&&S.people[CUR]?CUR:people()[0]._id;const p=S.people[ASK.pid];
+  return `<div class="seg">${people().map(x=>`<button class="${ASK.pid===x._id?'on':''}" onclick="ASK.pid='${x._id}';ASK.ans='';render()">${pav(x,'mav')} ${esc(first(x))}</button>`).join('')}</div>
+  <h2 class="sec" style="margin-top:6px">💡 نصائح ذكية لـ ${esc(first(p))}</h2>${tips(p).map(([e,b,t])=>`<div class="tip"><span class="e">${e}</span><div><b>${esc(b)}</b><p>${esc(t)}</p></div></div>`).join('')}
+  <h2 class="sec">🤖 اسأل المساعد</h2><div class="card"><div class="btns" style="margin:0 0 8px">${[['📅','خطة اليوم','اعطني خطة عملية لليوم: وش أسوي له بالترتيب عشان يتوظف أسرع؟'],['🔍','ليش ما يجيه رد؟','حلل بياناته وقل لي ليش ما يجي رد كافي وكيف أحسّن'],['📄','حسّن السيرة','اقترح تحسينات محددة على سيرته الذاتية ونص جاهز للأقسام'],['🏷️','مسميات بديلة','اقترح مسميات وظيفية بديلة وأقل منافسة يقدر يقدّم عليها'],['💰','الراتب المتوقع','وش الراتب المتوقع لمؤهله في الشرقية وكيف يفاوض؟']].map(([i,l,q])=>`<button class="btn sm pur" onclick="askAI(this.dataset.q)" data-q="${esc(q)}">${i} ${l}</button>`).join('')}</div>
+   <div style="display:flex;gap:6px"><textarea id="askq" placeholder="اكتب أي سؤال أو مشكلة تواجهك في التوظيف...">${esc(ASK.q)}</textarea><button class="btn ghost mic" onclick="dictate('askq',this)">🎤</button></div>
+   <div class="btns"><button class="btn" onclick="askAI(v('askq'))">إرسال</button></div><div id="askA">${ASK.ans?`<div class="ans" style="margin-top:10px">${esc(ASK.ans)}</div>`:''}</div></div>
+  <h2 class="sec">🛠️ حلول المشاكل الشائعة</h2>${FAQ.map(([q,a])=>`<details class="faq"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}`}
+async function askAI(q){if(!q)return;ASK.q=q;const p=S.people[ASK.pid];const L=appsOf(p._id);$('#askA').innerHTML='<div class="empty">⏳ أفكر...</div>';
+  try{const t=await aiPlain(`أنت مستشار توظيف سعودي خبير ومباشر. جاوب بالعربي البسيط وبنقاط عملية قصيرة، بدون شرطات طويلة. اليوم ${today()}.
+ملف الباحث:
+${profileText(p)}
+إحصائيات: ${JSON.stringify(stats(L))}
+آخر التقديمات: ${L.slice(-25).map(a=>`${a.company} | ${a.title} | ${STS[a.status].l} | ${appDays(a)} يوم | ${PLAT[a.platform]?.l||''}`).join('\n')}
+السؤال: ${q}`);ASK.ans=t;$('#askA').innerHTML=`<div class="ans" style="margin-top:10px">${esc(t)}</div>`}catch(e){$('#askA').innerHTML=`<div class="card" style="color:var(--red)">${esc(aiErrAr(e))}</div>`}}
+
+/* ================= التقارير ================= */
+const REPS=[['all','📋','الشامل','كل الباحثين والنتائج'],['person','👤','ملف باحث','بياناته وكل تقديماته'],['log','📨','سجل التقديمات','بالمدد والحالات'],['follow','🔔','المتابعات','اللي تحتاج تواصل'],['iv','🎤','المقابلات','المواعيد والنتائج'],['plat','📊','أداء المنصات','وين يجي الرد'],['act','📈','النشاط','أسبوعي وشهري'],['time','⏱️','تحليل الوقت','مدة كل مرحلة'],['cv','📄','السيرة الذاتية','جاهزة للطباعة']];
+function vRep(){const ps=people();if(!ps.length)return vHome();if(['person','cv'].includes(repType)&&!S.people[repPerson])repPerson=ps[0]._id;
+  const body={all:repAll,person:repPersonR,log:repLog,follow:repFollow,iv:repIv,plat:repPlat,act:repAct,time:repTime,cv:repCV}[repType]();
+  return `<div class="noprint"><div class="rcards">${REPS.map(([k,e,l,s])=>`<button class="rc ${repType===k?'on':''}" onclick="repType='${k}';render()"><span class="e">${e}</span><b>${l}</b><small>${s}</small></button>`).join('')}</div>
+  <div class="filters" style="margin-top:12px"><select onchange="repPerson=this.value;render()">${['person','cv'].includes(repType)?'':'<option value="">👥 كل الباحثين</option>'}${ps.map(p=>`<option value="${p._id}" ${repPerson===p._id?'selected':''}>${esc(p.name)}</option>`).join('')}</select>
+   ${repType==='cv'?`<select onchange="cvLang=this.value;render()"><option value="ar" ${cvLang==='ar'?'selected':''}>عربي</option><option value="en" ${cvLang==='en'?'selected':''}>English</option></select>`:`<select onchange="repDays=+this.value;render()">${[[0,'كل الفترات'],[7,'آخر أسبوع'],[30,'آخر شهر'],[90,'آخر 3 أشهر'],[365,'آخر سنة']].map(([d,l])=>`<option value="${d}" ${repDays===d?'selected':''}>${l}</option>`).join('')}</select>`}
+   <button class="btn" onclick="window.print()">🖨️ طباعة / PDF</button></div></div>${body}`}
+const repA=()=>allA().filter(a=>(!repPerson||a.pid===repPerson)&&(!repDays||(a.appliedAt||tsDate(a.createdAt))>=plus(-repDays)));
+const rhead=(t,sub)=>`<div class="rh"><div><h2>${t}</h2><p>${sub||''}</p></div><div style="text-align:left;font-size:12px;color:#6b8590">🎯 مسار<br>${fdl(today())}<br>${new Date().toLocaleTimeString('ar-SA-u-nu-latn',{hour:'2-digit',minute:'2-digit'})}</div></div>`;
+const scope=()=>`${repPerson?esc(P(repPerson).name):'كل الباحثين'} · ${repDays?'آخر '+repDays+' يوم':'كل الفترات'}`;
+const rk=(a)=>`<div class="rk">${a.map(([l,x,c])=>`<div><b style="color:${c||'inherit'}">${x}</b><small>${l}</small></div>`).join('')}</div>`;
+const sign=()=>`<div class="sign"><span>أُعد بواسطة: ${esc(ownerName())}</span><span>التوقيع: ..................</span></div>`;
+function appTable(L,cols){return `<div class="tbl"><table><thead><tr><th>#</th>${cols.includes('p')?'<th>الباحث</th>':''}<th>الوظيفة</th><th>الشركة</th><th>المنصة</th><th>التقديم</th><th>الحالة</th><th>الأيام</th><th>بدون رد</th></tr></thead><tbody>
+  ${L.map((a,i)=>`<tr><td>${i+1}</td>${cols.includes('p')?`<td>${esc(first(P(a.pid)))}</td>`:''}<td>${esc(a.title)}</td><td>${esc(a.company)}</td><td>${(PLAT[a.platform]||PLAT.other).l}</td><td>${fd(a.appliedAt)}</td><td style="color:${STS[a.status].c};font-weight:600">${STS[a.status].ic} ${STS[a.status].l}</td><td><b>${appDays(a)}</b></td><td>${isAct(a)?silentDays(a):'-'}</td></tr>`).join('')||'<tr><td colspan="9" style="text-align:center">لا يوجد</td></tr>'}</tbody></table></div>`}
+function repAll(){const L=repA(),s=stats(L);const ps=repPerson?[P(repPerson)]:people();
+  return `<div class="rep">${rhead('📋 التقرير الشامل لمتابعة التوظيف',scope())}
+  ${rk([['باحثين',ps.length],['تقديمات',s.total,'#2563eb'],['نشطة',s.act,'#7c3aed'],['مقابلات',s.iv,'#ea580c'],['عروض',s.offer,'#c27c0e'],['توظيف',s.hired,'#16a34a'],['مرفوض',s.rej,'#dc2626'],['نسبة الرد',s.rate+'%'],['متوسط الرد',s.avgResp?s.avgResp+' يوم':'-'],['تحتاج متابعة',s.follow,'#d03b2f']])}
+  <h4>🪜 المسار</h4>${funnel(L)}
+  <h4>👥 ملخص كل باحث</h4><div class="tbl"><table><thead><tr><th>الباحث</th><th>المؤهل</th><th>أيام البحث</th><th>تقديم</th><th>نشط</th><th>مقابلة</th><th>عرض</th><th>نسبة الرد</th><th>الحالة</th></tr></thead><tbody>
+  ${ps.map(p=>{const x=stats(L.filter(a=>a.pid===p._id));return `<tr><td><b>${esc(p.name)}</b></td><td>${esc([p.qual,p.major].filter(Boolean).join(' - '))}</td><td>${searchDays(p)}</td><td>${x.total}</td><td>${x.act}</td><td>${x.iv}</td><td>${x.offer}</td><td>${x.rate}%</td><td>${p.hiredDone?'🏆 توظّف':'🔎 يبحث'}</td></tr>`}).join('')}</tbody></table></div>
+  <h4>🔥 الأبرز الآن</h4>${appTable(L.filter(a=>['interview','offer'].includes(a.status)||followDue(a)),'p')}${sign()}</div>`}
+function repPersonR(){const p=P(repPerson),L=repA(),s=stats(L),c=completeness(p);
+  return `<div class="rep">${rhead('👤 ملف الباحث: '+esc(p.name),scope())}
+  <div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap">${p.photo?`<img src="${p.photo}" style="width:90px;height:90px;border-radius:16px;object-fit:cover">`:''}
+  <table style="flex:1;min-width:260px"><tbody>${[['الجوال',p.mobile],['الإيميل',p.email],['رقم الهوية',p.idNo],['الميلاد',fd(p.birth)],['المدينة',p.city],['المؤهل',[p.qual,p.major].filter(Boolean).join(' - ')],['الجهة',p.school],['التخرج',p.gradYear],['المعدل',p.gpa?(p.gpa+(p.gpaOf?' / '+p.gpaOf:'')):''],['الخبرة',(p.expYears||0)+' سنة'],['المستهدف',p.targets],['اكتمال الملف',c.pct+'%']].filter(r=>r[1]).map(([l,x])=>`<tr><th style="width:120px">${l}</th><td>${esc(x)}</td></tr>`).join('')}</tbody></table></div>
+  <h4>📁 المستندات</h4><p>${Object.entries(DOCK).map(([k,d])=>`${(p.docs||[]).some(x=>x.k===k)?'✅':'⬜'} ${d.l}`).join(' · ')}</p>
+  <h4>📊 الأرقام</h4>${rk([['أيام البحث',searchDays(p)],['تقديمات',s.total,'#2563eb'],['نشطة',s.act,'#7c3aed'],['مقابلات',s.iv,'#ea580c'],['عروض',s.offer,'#c27c0e'],['نسبة الرد',s.rate+'%'],['متوسط الرد',s.avgResp?s.avgResp+' يوم':'-'],['متوسط الانتظار',s.avgDays+' يوم']])}
+  <h4>📨 التقديمات</h4>${appTable(L.sort((a,b)=>(a.appliedAt||'').localeCompare(b.appliedAt||'')),'')}${p.aiSummary?`<h4>🤖 التقييم</h4><p style="white-space:pre-wrap">${esc(p.aiSummary)}</p>`:''}${sign()}</div>`}
+function repLog(){const L=repA().sort((a,b)=>(b.appliedAt||'').localeCompare(a.appliedAt||''));return `<div class="rep">${rhead('📨 سجل التقديمات',scope()+' · '+L.length+' تقديم')}${appTable(L,'p')}
+  <p class="small muted">الأيام: من تاريخ التقديم إلى اليوم (أو إلى تاريخ الإغلاق). بدون رد: أيام بدون أي حركة على الطلب.</p>${sign()}</div>`}
+function repFollow(){const L=repA().filter(isAct).sort((a,b)=>silentDays(b)-silentDays(a));const due=L.filter(followDue);
+  return `<div class="rep">${rhead('🔔 تقرير المتابعات',scope())}${rk([['تحتاج متابعة الآن',due.length,'#d03b2f'],['نشطة',L.length],['أطول انتظار',L[0]?silentDays(L[0])+' يوم':'-']])}
+  <h4>تحتاج تواصل</h4><div class="tbl"><table><thead><tr><th>الباحث</th><th>الوظيفة</th><th>الشركة</th><th>التقديم</th><th>بدون رد</th><th>تابعت</th><th>التواصل</th><th>الرقم المرجعي</th></tr></thead><tbody>
+  ${due.map(a=>`<tr><td>${esc(first(P(a.pid)))}</td><td>${esc(a.title)}</td><td>${esc(a.company)}</td><td>${fd(a.appliedAt)}</td><td><b style="color:#d03b2f">${silentDays(a)}</b></td><td>${a.followCount||0}</td><td>${esc(a.contact||'')}</td><td>${esc(a.ref||'')}</td></tr>`).join('')||'<tr><td colspan="8" style="text-align:center">✨ ما فيه متابعات متأخرة</td></tr>'}</tbody></table></div>
+  <h4>كل النشطة حسب مدة الانتظار</h4>${appTable(L,'p')}${sign()}</div>`}
+function repIv(){const L=repA().filter(a=>a.ivDate||(a.history||[]).some(h=>h.st==='interview')).sort((a,b)=>(a.ivDate||'').localeCompare(b.ivDate||''));
+  const res=L.filter(a=>STS[a.status].st>=5||a.status==='hired').length;
+  return `<div class="rep">${rhead('🎤 تقرير المقابلات',scope())}${rk([['مقابلات',L.length,'#ea580c'],['قادمة',L.filter(ivSoon).length],['تحولت لعرض',res,'#16a34a'],['نسبة النجاح',L.length?Math.round(res/L.length*100)+'%':'-']])}
+  <div class="tbl"><table><thead><tr><th>الباحث</th><th>الوظيفة</th><th>الشركة</th><th>الموعد</th><th>النوع</th><th>المكان</th><th>النتيجة</th></tr></thead><tbody>
+  ${L.map(a=>`<tr><td>${esc(first(P(a.pid)))}</td><td>${esc(a.title)}</td><td>${esc(a.company)}</td><td>${a.ivDate?fdl(a.ivDate)+' '+(a.ivTime||''):'-'}</td><td>${esc(a.ivType||'')}</td><td>${esc(a.ivPlace||'')}</td><td style="color:${STS[a.status].c}">${STS[a.status].ic} ${STS[a.status].l}</td></tr>`).join('')||'<tr><td colspan="7" style="text-align:center">لا يوجد</td></tr>'}</tbody></table></div>${sign()}</div>`}
+function repPlat(){const L=repA().filter(a=>a.status!=='saved');const rows=Object.entries(PLAT).map(([k,x])=>{const l=L.filter(a=>(a.platform||'other')===k);const r=l.filter(a=>respDays(a)!=null);
+  return{k,x,n:l.length,r:r.length,iv:l.filter(a=>(a.history||[]).some(h=>h.st==='interview')).length,of:l.filter(a=>['offer','hired'].includes(a.status)).length,rd:Math.round(avg(r.map(respDays)))}}).filter(r=>r.n).sort((a,b)=>b.n-a.n);
+  const mx=Math.max(1,...rows.map(r=>r.n));const by=Object.entries(BY).map(([k,l])=>[l,L.filter(a=>(a.by||'me')===k).length]).filter(x=>x[1]);
+  return `<div class="rep">${rhead('📊 أداء المنصات وطرق التقديم',scope())}<div class="hbars">${rows.map(r=>`<div class="hb"><span>${r.x.ic} ${r.x.l}</span><div class="tr"><i style="width:${r.n/mx*100}%"></i></div><b>${r.n}</b></div>`).join('')}</div>
+  <div class="tbl" style="margin-top:12px"><table><thead><tr><th>المنصة</th><th>تقديمات</th><th>ردود</th><th>نسبة الرد</th><th>مقابلات</th><th>عروض</th><th>متوسط الرد</th></tr></thead><tbody>
+  ${rows.map(r=>`<tr><td>${r.x.ic} ${r.x.l}</td><td>${r.n}</td><td>${r.r}</td><td><b>${Math.round(r.r/r.n*100)}%</b></td><td>${r.iv}</td><td>${r.of}</td><td>${r.rd?r.rd+' يوم':'-'}</td></tr>`).join('')}</tbody></table></div>
+  <h4>👤 من قدّم</h4>${rk(by)}${sign()}</div>`}
+function repAct(){const L=repA().filter(a=>a.appliedAt&&a.status!=='saved');const wk=[...Array(12)].map((_,i)=>{const e=addDays(new Date(),-7*(11-i)),s=addDays(e,-6);return{l:fd(iso(s)).slice(0,5),n:L.filter(a=>a.appliedAt>=iso(s)&&a.appliedAt<=iso(e)).length}});
+  const mo={};L.forEach(a=>{const k=a.appliedAt.slice(0,7);mo[k]=(mo[k]||0)+1});const mx=Math.max(1,...wk.map(x=>x.n));const dw=DAYN.map((d,i)=>[d,L.filter(a=>pd(a.appliedAt).getDay()===i).length]);const mx2=Math.max(1,...dw.map(x=>x[1]));
+  return `<div class="rep">${rhead('📈 تقرير النشاط',scope())}${rk([['تقديمات',L.length],['متوسط أسبوعي',nf(L.length/12)],['أيام فيها تقديم',new Set(L.map(a=>a.appliedAt)).size],['أفضل أسبوع',Math.max(...wk.map(x=>x.n))]])}
+  <h4>آخر 12 أسبوع</h4><div class="vbars">${wk.map(x=>`<div class="vb"><b>${x.n||''}</b><i style="height:${x.n/mx*100}%"></i>${x.l}</div>`).join('')}</div>
+  <h4>حسب الشهر</h4><div class="tbl"><table><thead><tr><th>الشهر</th><th>تقديمات</th></tr></thead><tbody>${Object.keys(mo).sort().reverse().map(k=>`<tr><td>${k}</td><td>${mo[k]}</td></tr>`).join('')}</tbody></table></div>
+  <h4>حسب يوم الأسبوع</h4><div class="hbars">${dw.map(([d,n])=>`<div class="hb"><span>${d}</span><div class="tr"><i style="width:${n/mx2*100}%"></i></div><b>${n}</b></div>`).join('')}</div>${sign()}</div>`}
+function repTime(){const L=repA();const ps=repPerson?[P(repPerson)]:people();
+  const stg=['applied','review','test','interview','offer'].map(k=>{const d=[];L.forEach(a=>{const h=a.history||[];const i=h.findIndex(x=>x.st===k);if(i>=0){const nx=h.slice(i+1).find(x=>x.st!==k);d.push(dBetween(tsDate(h[i].at),tsDate(nx?nx.at:Date.now())))}});return[STS[k],d]});
+  return `<div class="rep">${rhead('⏱️ تحليل الوقت',scope())}
+  <h4>متوسط الأيام في كل مرحلة</h4><div class="tbl"><table><thead><tr><th>المرحلة</th><th>عدد</th><th>متوسط</th><th>أقل</th><th>أكثر</th></tr></thead><tbody>${stg.map(([s,d])=>`<tr><td>${s.ic} ${s.l}</td><td>${d.length}</td><td><b>${d.length?Math.round(avg(d)):'-'}</b></td><td>${d.length?Math.min(...d):'-'}</td><td>${d.length?Math.max(...d):'-'}</td></tr>`).join('')}</tbody></table></div>
+  <h4>لكل باحث</h4><div class="tbl"><table><thead><tr><th>الباحث</th><th>بداية البحث</th><th>أيام البحث</th><th>أول تقديم</th><th>أول رد بعد</th><th>أول مقابلة بعد</th><th>متوسط الرد</th></tr></thead><tbody>
+  ${ps.map(p=>{const l=L.filter(a=>a.pid===p._id&&a.appliedAt);const f=l.map(a=>a.appliedAt).sort()[0];const st=p.startAt||f;const fr=l.map(a=>(a.history||[]).find(h=>STS[h.st]&&STS[h.st].st>=2)).filter(Boolean).map(h=>h.at).sort()[0];const fi=l.map(a=>(a.history||[]).find(h=>h.st==='interview')).filter(Boolean).map(h=>h.at).sort()[0];
+   return `<tr><td>${esc(p.name)}</td><td>${fd(st)}</td><td><b>${searchDays(p)}</b></td><td>${fd(f)}</td><td>${fr&&st?dtx(dBetween(st,tsDate(fr))):'-'}</td><td>${fi&&st?dtx(dBetween(st,tsDate(fi))):'-'}</td><td>${stats(l).avgResp||'-'}</td></tr>`}).join('')}</tbody></table></div>
+  <h4>أطول التقديمات انتظاراً</h4>${appTable(L.filter(isAct).sort((a,b)=>appDays(b)-appDays(a)).slice(0,15),'p')}${sign()}</div>`}
+function repCV(){const p=P(repPerson);const en=cvLang==='en';const sp=s=>String(s||'').split(/[،,\n]+/).map(x=>x.trim()).filter(Boolean);
+  const L=en?{c:'Contact',e:'Education',x:'Experience',s:'Skills',co:'Courses & Certificates',l:'Languages',pr:'Profile',gpa:'GPA',y:'years'}:{c:'التواصل',e:'التعليم',x:'الخبرات',s:'المهارات',co:'الدورات والشهادات',l:'اللغات',pr:'نبذة',gpa:'المعدل',y:'سنوات'};
+  const bio=en?(String(p.aiBio||'').split(/\n\s*\n/).find(x=>/[a-z]/i.test(x))||''):(String(p.aiBio||'').split(/\n\s*\n/).find(x=>/[؀-ۿ]/.test(x))||'');
+  return `<div class="noprint card small" style="background:var(--goldSoft);border:0">💡 ${en?'النسخة الإنجليزية تستخدم الاسم بالإنجليزي والنبذة. لو بعض الحقول بالعربي، عدّلها في ملف الباحث أو اطلب من المساعد يترجمها.':'لتحسين السيرة: اضغط "🤖 حلّل ملفه" يكتب النبذة، واطبعها PDF وارفقها في المواقع.'}</div>
+  <div class="cv" dir="${en?'ltr':'rtl'}"><div class="cvh">${p.photo?`<img src="${p.photo}">`:''}<div><h1>${esc(en?(p.nameEn||p.name):p.name)}</h1><div class="ttl">${esc(sp(p.targets)[0]||p.major||'')}</div>
+   <div class="ct">${p.mobile?`<span>📱 <span class="num">${esc(p.mobile)}</span></span>`:''}${p.email?`<span>✉️ ${esc(p.email)}</span>`:''}${p.city?`<span>📍 ${esc(p.city)}</span>`:''}${p.linkedin?`<span>🔗 ${esc(p.linkedin)}</span>`:''}${p.license?`<span>🚗 ${en?'Driving license':'رخصة قيادة'}</span>`:''}</div></div></div>
+  ${bio?`<h3>${L.pr}</h3><p>${esc(bio)}</p>`:''}
+  <h3>${L.e}</h3><p><b>${esc([p.qual,p.major].filter(Boolean).join(' - '))}</b></p><p>${esc(p.school||'')}${p.gradYear?' · '+esc(p.gradYear):''}${p.gpa?` · ${L.gpa}: ${esc(p.gpa)}${p.gpaOf?' / '+esc(p.gpaOf):''}`:''}</p>
+  ${p.experience||+p.expYears?`<h3>${L.x}</h3>${+p.expYears?`<p>${esc(p.expYears)} ${L.y}</p>`:''}<ul>${sp(p.experience).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+  ${p.skills?`<h3>${L.s}</h3><ul>${sp(p.skills).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+  ${p.courses?`<h3>${L.co}</h3><ul>${sp(p.courses).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+  ${p.langs?`<h3>${L.l}</h3><p>${esc(p.langs)}</p>`:''}</div>`}
+
+/* ================= الإعدادات ================= */
+function vSet(){const s=ST(),ai=s.ai||{};
+  return `<div class="card"><h3 style="margin-top:0">⚙️ عام</h3><div class="form"><label>اسمك (يظهر في التقارير)<input id="sOwn" value="${esc(ownerName())}"></label>
+   <label>المتابعة بعد كم يوم من التقديم؟<input id="sFol" type="number" value="${FOLLOW()}"></label><label>هدف التقديمات اليومي لكل باحث<input id="sTar" type="number" value="${TARGET()}"></label>
+   <label>بعد كم يوم بدون رد تنتقل لـ "بدون رد"؟<input id="sExp" type="number" value="${+s.expireDays||45}"></label></div>
+   <div class="btns"><button class="btn" onclick="saveGen()">💾 حفظ</button></div></div>
+  <div class="card"><h3 style="margin-top:0">🎨 الشكل</h3><div class="btns" style="margin:0"><button class="btn ghost" onclick="toggleTheme()">🌓 ليلي / نهاري</button>
+   ${[['','عادي'],['l','كبير'],['xl','كبير جداً']].map(([k,l])=>`<button class="btn ${(localStorage.getItem('jb_fs')||'')===k?'':'ghost'}" onclick="localStorage.setItem('jb_fs','${k}');applyTheme()">🔠 ${l}</button>`).join('')}</div></div>
+  <div class="card"><h3 style="margin-top:0">🤖 الذكاء الاصطناعي</h3><p class="small muted">${ai.key?'✅ مفتاح خاص بهذا البرنامج':AIK?'✅ يستخدم مفتاح برنامج الانتهاءات تلقائياً':'⚠️ ما فيه مفتاح. تقدر تاخذ مفتاح Gemini مجاني من aistudio.google.com'}</p>
+   <div class="form"><label>المزود<select id="aiProv"><option value="gemini" ${(ai.provider||'gemini')==='gemini'?'selected':''}>Google Gemini (مجاني)</option><option value="claude" ${ai.provider==='claude'?'selected':''}>Claude</option></select></label>
+   <label>المفتاح<input id="aiKey" dir="ltr" type="password" value="${esc(ai.key||'')}" placeholder="${AIK?'فاضي = مفتاح الانتهاءات':''}"></label><label>الموديل (اختياري)<input id="aiModel" dir="ltr" value="${esc(ai.model||'')}"></label></div>
+   <div class="btns"><button class="btn" onclick="saveAI()">💾 حفظ واختبار</button></div><div id="aiTest" class="small"></div></div>
+  <div class="card"><h3 style="margin-top:0">💾 النسخ الاحتياطي</h3><p class="small muted">البيانات محفوظة في السحابة وتتزامن بين كل أجهزتك. النسخة هنا للاحتياط (بدون الملفات والصور).</p>
+   <div class="btns"><button class="btn sec2" onclick="backup()">⬇️ تنزيل نسخة</button><button class="btn ghost" onclick="$('#restoreFile').click()">⬆️ استرجاع</button></div></div>
+  <div class="card small muted">🎯 مسار · جزء من برامجك · ${fbUser?esc(fbUser.email):''}</div>`}
+async function saveGen(){await dbSet('settings/main',{...clean(ST()),ownerName:v('sOwn'),followDays:+v('sFol')||7,dailyTarget:+v('sTar')||3,expireDays:+v('sExp')||45});toast('تم الحفظ ✓');render()}
+async function saveAI(){const ai={provider:v('aiProv'),key:cleanKey(v('aiKey')),model:v('aiModel')};await dbSet('settings/main',{...clean(ST()),ai});$('#aiTest').textContent='⏳ اختبار...';
+  try{const o=await aiText('أرجع JSON: {"ok":true}');$('#aiTest').innerHTML=o.ok?'<span style="color:var(--green)">✅ الذكاء الاصطناعي شغال</span>':'رد غير متوقع'}catch(e){$('#aiTest').innerHTML=`<span style="color:var(--red)">${esc(aiErrAr(e))}</span>`}}
+function backup(){const d={v:1,at:new Date().toISOString(),people:Object.values(S.people).map(p=>({...p,photo:undefined})),apps:Object.values(S.apps),leads:Object.values(S.leads),settings:S.settings.main||{}};
+  const u=URL.createObjectURL(new Blob([JSON.stringify(d,null,1)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='masar-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove()}
+$('#restoreFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!await ask(`استرجاع ${(d.people||[]).length} باحث و ${(d.apps||[]).length} تقديم؟ (يضيف ويحدّث بدون حذف)`,'استرجاع'))return;
+  for(const p of d.people||[]){const o=S.people[p._id]||{};await dbSet('people/'+p._id,clean({...p,photo:o.photo||p.photo||''}))}for(const a of d.apps||[])await dbSet('apps/'+a._id,clean(a));for(const l of d.leads||[])await dbSet('leads/'+l._id,clean(l));toast('✓ تم الاسترجاع')}catch(err){toast('ملف غير صالح')}});
+
+/* ================= مساعدات الواجهة ================= */
+function openModal(html){$('#sheet').innerHTML=html;$('#modal').classList.remove('hidden');document.body.style.overflow='hidden';$('#sheet').scrollTop=0}
+function closeModal(){if(rec)try{rec.stop()}catch(e){}if(SR)try{SR.stop()}catch(e){}$('#modal').classList.add('hidden');document.body.style.overflow='';if(location.hash)history.replaceState(null,'',location.pathname)}
+function ask(msg,okLabel='تأكيد'){return new Promise(res=>{const w=document.createElement('div');w.className='modal';w.style.zIndex=75;
+  w.innerHTML=`<div class="sheet" style="max-width:420px"><p style="font-size:16px;margin:4px 0 14px;white-space:pre-wrap">${esc(msg)}</p><div class="btns"><button class="btn" id="okB">${esc(okLabel)}</button><button class="btn ghost" id="noB">إلغاء</button></div></div>`;
+  document.body.appendChild(w);w.querySelector('#okB').onclick=()=>{w.remove();res(true)};w.querySelector('#noB').onclick=()=>{w.remove();res(false)};w.onclick=e=>{if(e.target===w){w.remove();res(false)}}})}
+function applyTheme(){document.documentElement.dataset.theme=localStorage.getItem('jb_theme')||'';document.documentElement.dataset.fs=localStorage.getItem('jb_fs')||'';if(fbUser)schedule_render()}
+function toggleTheme(){localStorage.setItem('jb_theme',localStorage.getItem('jb_theme')==='dark'?'':'dark');applyTheme()}
+function confetti(){const c=['#0f6e8c','#2ba6c6','#f6c445','#16a34a','#db2777','#7c3aed'];for(let i=0;i<36;i++){const d=document.createElement('div');d.className='cf';d.style.background=c[i%c.length];
+  d.style.setProperty('--x',(Math.random()*500-250)+'px');d.style.setProperty('--y',(Math.random()*-380+60)+'px');d.style.setProperty('--r',(Math.random()*720)+'deg');document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+applyTheme();
+</script>
+</body></html>
