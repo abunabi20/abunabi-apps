@@ -356,11 +356,18 @@ const dayWord=n=>{n=Math.abs(n);return n===1?'يوم':n===2?'يومين':n<=10?'
 const dtx=n=>{n=Math.abs(n);return n===0?'اليوم':n===1?'يوم واحد':n===2?'يومين':n+' '+dayWord(n)};
 const tsDate=ms=>ms?iso(new Date(ms)):'';
 const fts=ms=>ms?new Date(ms).toLocaleString('ar-SA-u-nu-latn-ca-gregory',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
-function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2800)}
+function toast(m,undo){const t=$('#toast');t.innerHTML=`<span>${esc(m)}</span>`+(undo?' <button id="undoB" style="border:0;background:#f6c445;color:#123544;border-radius:10px;padding:5px 11px;font-weight:700;font-family:inherit;margin-inline-start:8px">تراجع ↩︎</button>':'');t.classList.add('on');clearTimeout(t._h);
+  if(undo)$('#undoB').onclick=()=>{t.classList.remove('on');undo()};t._h=setTimeout(()=>t.classList.remove('on'),undo?7000:2800)}
 const ST=()=>S.settings.main||{};
 const FOLLOW=()=>+ST().followDays||7;
 const TARGET=()=>+ST().dailyTarget||3;
 const ownerName=()=>ST().ownerName||'محمد نبي الهاجري';
+// التواصل الموحّد: كل التقديمات على جوالك وإيميلك
+const MY_MOB=()=>toEn(ST().myMobile||'').replace(/[^\d+]/g,'');
+const MY_MAIL=()=>ST().myEmail||'abunabi@gmail.com';
+const useMine=()=>ST().useMine!==false;
+const cMob=p=>useMine()&&MY_MOB()?MY_MOB():(p&&p.mobile)||MY_MOB();
+const cMail=p=>useMine()?MY_MAIL():(p&&p.email)||MY_MAIL();
 function copy(t,label){const done=()=>toast('📋 انسخ'+(label?': '+label:''));
   if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(done).catch(()=>fallbackCopy(t,done));else fallbackCopy(t,done)}
 function fallbackCopy(t,done){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity=0;document.body.appendChild(a);a.select();try{document.execCommand('copy');done()}catch(e){toast('تعذر النسخ')}a.remove()}
@@ -420,11 +427,11 @@ const appliedOn=(d,pid)=>allA().filter(a=>a.appliedAt===d&&a.status!=='saved'&&(
 function streakApply(pid){let s=0;let d=new Date();if(!appliedOn(iso(d),pid))d=addDays(d,-1);while(appliedOn(iso(d),pid)&&s<400){s++;d=addDays(d,-1)}return s}
 // اكتمال الملف
 const PFIELDS=[['name','الاسم',8],['mobile','الجوال',8],['email','الإيميل',8],['idNo','رقم الهوية',5],['birth','تاريخ الميلاد',4],['city','المدينة',5],['qual','المؤهل',8],['major','التخصص',8],['school','الجهة التعليمية',4],['gradYear','سنة التخرج',4],['skills','المهارات',7],['targets','المسميات المستهدفة',9],['langs','اللغات',3],['photo','الصورة',3]];
-function completeness(p){let got=0,all=0;const miss=[];PFIELDS.forEach(([k,l,w])=>{all+=w;if(p[k]&&String(p[k]).trim())got+=w;else miss.push(l)});
+function completeness(p){let got=0,all=0;const miss=[];PFIELDS.forEach(([k,l,w])=>{all+=w;const val=k==='mobile'?cMob(p):k==='email'?cMail(p):p[k];if(val&&String(val).trim())got+=w;else miss.push(k==='mobile'?'جوالك (من الإعدادات)':l)});
   ['cv','degree','id'].forEach(k=>{all+=6;if((p.docs||[]).some(d=>d.k===k))got+=6;else miss.push(DOCK[k].l)});return{pct:Math.round(got/all*100),miss}}
 const kwOf=p=>{const a=String(p.targets||'').split(/[،,\n]+/).map(x=>x.trim()).filter(Boolean);(p.aiKw||[]).forEach(k=>{if(!a.includes(k))a.push(k)});if(!a.length&&p.major)a.push(p.major);return a.slice(0,14)};
 const citiesOf=p=>{const a=String(p.cities||p.city||'').split(/[،,\n]+/).map(x=>x.trim()).filter(Boolean);return a.length?a:['الدمام']};
-function profileText(p){return [`الاسم: ${p.name||''}`,p.nameEn?`الاسم بالإنجليزي: ${p.nameEn}`:'',p.birth?`تاريخ الميلاد: ${p.birth}`:'',p.gender?`الجنس: ${p.gender}`:'',`المدينة: ${p.city||''}`,p.cities?`المدن المقبولة للعمل: ${p.cities}`:'',
+function profileText(p){return [`الاسم: ${p.name||''}`,p.nameEn?`الاسم بالإنجليزي: ${p.nameEn}`:'',p.birth?`تاريخ الميلاد: ${p.birth}`:'',p.gender?`الجنس: ${p.gender}`:'',`المدينة: ${p.city||''}`,`جوال التواصل: ${cMob(p)}`,`إيميل التواصل: ${cMail(p)}`,p.cities?`المدن المقبولة للعمل: ${p.cities}`:'',
   `المؤهل: ${p.qual||''} ${p.major?'في '+p.major:''}`,p.school?`الجهة التعليمية: ${p.school}`:'',p.gradYear?`سنة التخرج: ${p.gradYear}`:'',p.gpa?`المعدل: ${p.gpa}${p.gpaOf?' من '+p.gpaOf:''}`:'',
   `سنوات الخبرة: ${p.expYears||0}`,p.experience?`الخبرات: ${p.experience}`:'',p.skills?`المهارات: ${p.skills}`:'',p.courses?`الدورات والشهادات: ${p.courses}`:'',p.langs?`اللغات: ${p.langs}`:'',
   p.license?'لديه رخصة قيادة':'',p.targets?`المسميات المستهدفة: ${p.targets}`:'',p.salaryMin?`أقل راتب مقبول: ${p.salaryMin} ريال`:'',p.notes?`ملاحظات: ${p.notes}`:''].filter(Boolean).join('\n')}
@@ -460,7 +467,7 @@ auth.onAuthStateChanged(u=>{
     },err=>{clearTimeout(timer);$('#sync').textContent=err.code==='permission-denied'?'⛔ بدون صلاحية':'⚠️ خطأ اتصال';schedule_render()}))});
   fs.collection('apps').doc('renewals').collection('settings').doc('main').get().then(d=>{const a=d.exists&&d.data().ai;if(a&&a.key)AIK=a}).catch(()=>{});
 });
-function onFirstLoad(){const h=location.hash;if(h.startsWith('#a=')&&S.apps[h.slice(3)])openApp(h.slice(3));else if(h.startsWith('#p=')&&S.people[h.slice(3)]){tab='people';PERSON=h.slice(3);render()}
+function onFirstLoad(){if(!MY_MOB())setTimeout(()=>toast('📞 حط جوالك مرة وحدة في الإعدادات، وكل التقديمات تصير عليه'),1500);const h=location.hash;if(h.startsWith('#a=')&&S.apps[h.slice(3)])openApp(h.slice(3));else if(h.startsWith('#p=')&&S.people[h.slice(3)]){tab='people';PERSON=h.slice(3);render()}
   autoExpire()}
 // تقديمات بدون أي رد لفترة طويلة تنتقل تلقائياً لـ "بدون رد"
 async function autoExpire(){const lim=+ST().expireDays||45;for(const a of allA()){if(['applied','review'].includes(a.status)&&silentDays(a)>=lim&&appDays(a)>=lim){
@@ -539,7 +546,7 @@ function vPerson(p){const c=completeness(p),s=stats(appsOf(p._id));const docs=p.
   return `<button class="btn sm ghost noprint" onclick="PERSON=null;render()">→ رجوع للباحثين</button>
   <div class="card" style="margin-top:10px;border-top:5px solid ${pcol(p)}"><div class="ph">${pav(p)}<div style="flex:1;min-width:0"><h2 style="margin:0;font-size:21px">${esc(p.name)}</h2>
    <div class="muted small">${esc([p.qual,p.major,p.school].filter(Boolean).join(' · '))}${p.gradYear?' · '+esc(p.gradYear):''}</div>
-   <div class="small" style="margin-top:4px">${p.mobile?`📱 <a href="tel:${esc(p.mobile)}" class="num">${esc(p.mobile)}</a> `:''}${p.email?` ✉️ <span class="num">${esc(p.email)}</span>`:''}</div></div>
+   <div class="small" style="margin-top:4px">${cMob(p)?`📱 <a href="tel:${esc(cMob(p))}" class="num">${esc(cMob(p))}</a> `:''}${cMail(p)?` ✉️ <span class="num">${esc(cMail(p))}</span>`:''}</div></div>
    <div class="ring" style="--p:${c.pct};--c:${c.pct>=80?'var(--green)':'var(--gold)'}"><div><b>${c.pct}%</b><small>اكتمال</small></div></div></div>
    ${c.miss.length?`<div class="small muted" style="margin-top:8px">🧩 ناقص: ${c.miss.join('، ')}</div>`:''}
    <div class="btns"><button class="btn" onclick="openKit('${p._id}')">🎒 حقيبة التقديم</button><button class="btn sec2" onclick="CUR='${p._id}';go('search')">🔎 ابحث له</button><button class="btn sec2" onclick="editApp(null,'${p._id}')">➕ تقديم</button>
@@ -566,7 +573,7 @@ function editPerson(id){const p=id?{...S.people[id]}:{createdAt:Date.now(),color
    ${f('name','الاسم الكامل *','text','class="full"')}${f('nameEn','الاسم بالإنجليزي')}${f('idNo','رقم الهوية الوطنية')}${f('idExpiry','انتهاء الهوية','date')}${f('birth','تاريخ الميلاد','date')}
    <label>الجنس<select id="f_gender"><option value="">-</option>${['ذكر','أنثى'].map(x=>`<option ${p.gender===x?'selected':''}>${x}</option>`).join('')}</select></label>
    ${f('nationality','الجنسية')}<label>الحالة الاجتماعية<select id="f_marital"><option value="">-</option>${['أعزب','متزوج','أخرى'].map(x=>`<option ${p.marital===x?'selected':''}>${x}</option>`).join('')}</select></label>
-   <div class="fsec">📞 التواصل</div>${f('mobile','رقم الجوال *','tel')}${f('email','الإيميل','email')}${f('city','مدينة السكن')}${f('cities','المدن المقبولة للعمل')}
+   <div class="fsec">📞 التواصل</div><div class="full hint" style="background:var(--greenSoft);color:var(--green);padding:8px 10px;border-radius:12px">📞 التواصل في كل التقديمات على ${useMine()?`جوالك ${esc(MY_MOB()||'(حطه في الإعدادات)')} وإيميلك ${esc(MY_MAIL())}`:'بيانات الباحث'}. خانات الباحث تحت اختيارية.</div>${f('mobile','جوال الباحث (اختياري)','tel')}${f('email','إيميل الباحث (اختياري)','email')}${f('city','مدينة السكن')}${f('cities','المدن المقبولة للعمل')}
    <label>رخصة قيادة<select id="f_license"><option value="">لا</option><option value="1" ${p.license?'selected':''}>نعم</option></select></label>${f('linkedin','رابط لينكدإن','url')}
    <div class="fsec">🎓 التعليم</div><label>المؤهل<select id="f_qual"><option value="">-</option>${QUAL.map(x=>`<option ${p.qual===x?'selected':''}>${x}</option>`).join('')}</select></label>
    ${f('major','التخصص')}${f('school','الجامعة / الكلية')}${f('gradYear','سنة التخرج','number')}${f('gpa','المعدل')}${f('gpaOf','المعدل من','number')}
@@ -588,10 +595,10 @@ async function markHired(id){const p=S.people[id];p.hiredDone=!p.hiredDone;p.hir
 function pickPhoto(src){docTarget={photo:1};const el=src==='cam'?$('#fCam'):$('#fGal');el.value='';el.click()}
 
 /* ================= حقيبة التقديم ================= */
-function openKit(pid){const p=S.people[pid];const rows=[['الاسم',p.name],['الاسم بالإنجليزي',p.nameEn],['رقم الهوية',p.idNo],['تاريخ الميلاد',p.birth],['الجوال',p.mobile],['الجوال بصيغة دولية',p.mobile?'+966'+String(p.mobile).replace(/^\+?966|^0/,''):''],['الإيميل',p.email],['المدينة',p.city],
+function openKit(pid){const p=S.people[pid];const rows=[['الاسم',p.name],['الاسم بالإنجليزي',p.nameEn],['رقم الهوية',p.idNo],['تاريخ الميلاد',p.birth],['الجوال',cMob(p)],['الجوال بصيغة دولية',cMob(p)?'+966'+String(cMob(p)).replace(/^\+?966|^0/,''):''],['الإيميل',cMail(p)],['المدينة',p.city],
    ['المؤهل',p.qual],['التخصص',p.major],['الجهة التعليمية',p.school],['سنة التخرج',p.gradYear],['المعدل',p.gpa?(p.gpa+(p.gpaOf?' / '+p.gpaOf:'')):''],['سنوات الخبرة',p.expYears],['المهارات',p.skills],['اللغات',p.langs],['لينكدإن',p.linkedin],['نبذة قصيرة',p.aiBio||'']].filter(r=>r[1]);
   openModal(`<h3>🎒 حقيبة التقديم · ${esc(first(p))}<button class="x" onclick="closeModal()">×</button></h3>
-  <p class="small muted">وأنت تعبّي نموذج التقديم في أي موقع: اضغط على أي خانة تنسخ، والصقها في الموقع. والمستندات تقدر ترسلها أو تحفظها من تحت.</p>
+  <p class="small muted">📞 الجوال والإيميل هنا هي حقك عشان كل الردود توصلك. وأنت تعبّي نموذج التقديم في أي موقع: اضغط على أي خانة تنسخ، والصقها في الموقع. والمستندات تقدر ترسلها أو تحفظها من تحت.</p>
   <div class="kit">${rows.map(([l,x],i)=>`<button onclick="copy(this.dataset.v,'${esc(l)}');this.classList.add('cp')" data-v="${esc(x)}"><b>${esc(x)}</b><span>${esc(l)} 📋</span></button>`).join('')}</div>
   <h4 style="margin:16px 0 6px">📁 المستندات</h4><div class="opts">${(p.docs||[]).map(d=>`<div class="opt" style="cursor:default"><span class="e">${(DOCK[d.k]||DOCK.other).ic}</span><div style="flex:1">${esc(d.n||(DOCK[d.k]||DOCK.other).l)}<small>${d.mime==='application/pdf'?'PDF':'صورة'}</small></div><button class="btn sm sec2" onclick="shareDoc('${pid}','${d.id}')">📤 إرسال/حفظ</button></div>`).join('')||'<div class="empty">ما فيه مستندات</div>'}</div>
   <div class="btns"><button class="btn pur" onclick="aiBio('${pid}')">🤖 اكتب نبذة تعريفية</button><button class="btn sec2" onclick="closeModal();editApp(null,'${pid}')">➕ سجّل تقديم جديد</button></div>`)}
@@ -756,14 +763,74 @@ function leadCard(l){const p=P(l.pid);const dl=l.deadline?dBetween(today(),l.dea
    ${dl!=null?`<div class="small ${dl<=2?'flag':''}">⏰ ${dl<0?'انتهى التقديم':dl===0?'آخر يوم اليوم!':'يُغلق بعد '+dtx(dl)} (${fd(l.deadline)})</div>`:''}
    ${l.reason?`<p>💬 ${esc(l.reason)}</p>`:''}${l.reqs?`<p>📋 ${esc(String(l.reqs).slice(0,260))}</p>`:''}
    <div class="small muted" style="margin-top:4px">${l.source?'المصدر: '+esc(l.source)+' · ':''}أُضيفت ${dtx(dBetween(tsDate(l.createdAt),today()))==='اليوم'?'اليوم':'قبل '+dtx(dBetween(tsDate(l.createdAt),today()))}</div>
-   <div class="btns">${safeUrl(l.link)?`<a class="btn sm" href="${esc(safeUrl(l.link))}" target="_blank" rel="noopener" onclick="openKitLater('${l.pid}')">🔗 افتح وقدّم</a>`:''}
-    ${l.status==='new'?`<button class="btn sm ok" onclick="leadTo('${l._id}','applied')">✅ قدّمت</button><button class="btn sm sec2" onclick="leadTo('${l._id}','saved')">🔖 احفظ</button><button class="btn sm ghost" onclick="skipLead('${l._id}')">✖ تجاهل</button>`:`<span class="chip">${l.status==='applied'?'✅ تم التقديم':l.status==='saved'?'🔖 محفوظة':'✖ متجاهلة'}</span>${l.appId&&S.apps[l.appId]?`<button class="btn sm ghost" onclick="openApp('${l.appId}')">فتح التقديم</button>`:''}`}
+   <div class="btns">${l.status==='new'?applyBtns(l):''}
+    ${l.status==='new'?`<button class="btn sm ok" onclick="leadTo('${l._id}','applied')">✅ قدّمت (يدوي)</button><button class="btn sm sec2" onclick="leadTo('${l._id}','saved')">🔖 احفظ</button><button class="btn sm ghost" onclick="skipLead('${l._id}')">✖ تجاهل</button>`:`<span class="chip">${l.status==='applied'?'✅ تم التقديم':l.status==='saved'?'🔖 محفوظة':'✖ متجاهلة'}</span>${l.appId&&S.apps[l.appId]?`<button class="btn sm ghost" onclick="openApp('${l.appId}')">فتح التقديم</button>`:''}`}
     <button class="btn sm ghost" onclick="delLead('${l._id}')">🗑️</button></div></div></div>`}
 function openKitLater(pid){setTimeout(()=>{if(document.visibilityState==='visible')openKit(pid)},1200)}
+/* ================= التقديم الآلي ================= */
+const EMRE=/[\w.+-]+@[\w-]+\.[\w.]+/;
+const leadMail=l=>{const s=String(l.link||'');if(/^mailto:/i.test(s))return s.slice(7).split('?')[0];const m=(String(l.email||'')+' '+String(l.reqs||'')+' '+String(l.reason||'')).match(EMRE);return m?m[0]:''};
+function applyBtns(l){const u=safeUrl(l.link),m=leadMail(l);
+  return `${u?`<button class="btn sm" onclick="applyNow('${l._id}')">🚀 قدّم الآن</button>`:''}${m?`<button class="btn sm gold" onclick="applyMail('${l._id}')">📧 قدّم بالإيميل</button>`:''}`}
+const PEND='jb_pending';
+function applyNow(lid,queue){const l=S.leads[lid];if(!l)return;const u=safeUrl(l.link);if(!u){if(leadMail(l))return applyMail(lid);toast('ما فيه رابط');return}
+  try{localStorage.setItem(PEND,JSON.stringify({lid,t0:Date.now(),queue:queue||null}))}catch(e){}
+  const p=P(l.pid);const pack=[p.name,cMob(p),cMail(p)].filter(Boolean).join('\n');copy(pack,'الاسم والجوال والإيميل');
+  window.open(u,'_blank','noopener')}
+async function autoApplied(lid,how){const l=S.leads[lid];if(!l||l.status!=='new')return null;const pf=/jadarat/i.test(l.link)?'jadarat':/linkedin/i.test(l.link)?'linkedin':/indeed/i.test(l.link)?'indeed':/bayt/i.test(l.link)?'bayt':how==='mail'?'email':(l.platform&&PLAT[l.platform]?l.platform:'site');
+  const id=uid('a');const a={pid:l.pid,title:l.title||'وظيفة',company:l.company||'-',city:l.city||'',link:l.link||'',deadline:l.deadline||'',match:l.match||'',platform:pf,status:'applied',appliedAt:today(),by:'me',
+    contact:'',notes:l.reason||'',leadId:lid,createdAt:Date.now(),statusAt:Date.now(),auto:true,history:[{st:'applied',at:Date.now(),note:how==='mail'?'📧 أُرسلت السيرة بالإيميل':'🚀 سُجّل تلقائياً بعد فتح رابط التقديم'}]};
+  await dbSet('apps/'+id,a);l.status='applied';l.appId=id;await dbSet('leads/'+lid,clean(l));return id}
+async function undoAuto(lid,aid){const l=S.leads[lid];await dbDel('apps/'+aid);if(l){l.status='new';delete l.appId;await dbSet('leads/'+lid,clean(l))}toast('↩︎ رجعت الفرصة للقائمة');render()}
+document.addEventListener('visibilitychange',async()=>{if(document.visibilityState!=='visible'||!fbUser)return;let pd0=null;try{pd0=JSON.parse(localStorage.getItem(PEND)||'null')}catch(e){}if(!pd0)return;
+  localStorage.removeItem(PEND);const sec=(Date.now()-pd0.t0)/1000;const l=S.leads[pd0.lid];if(!l)return;
+  if(sec<20){toast('رجعت بسرعة، ما سجلته. إذا قدّمت اضغط ✅ قدّمت');if(pd0.queue)queueNext(pd0.queue);return}
+  const aid=await autoApplied(pd0.lid,'link');if(!aid)return;const n=appliedOn(today(),l.pid);
+  toast(`✅ تم التقديم: ${l.title} · ${l.company} (${n} اليوم)`,()=>undoAuto(pd0.lid,aid));if(n===TARGET())confetti();render();if(pd0.queue)setTimeout(()=>queueNext(pd0.queue),900)});
+// قدّم على الكل بالترتيب
+function startQueue(){const list=scopeL().filter(l=>l.status==='new'&&(safeUrl(l.link)||leadMail(l))&&(+l.match||0)>=(+ST().minMatch||0)).sort((a,b)=>(+b.match||0)-(+a.match||0));
+  if(!list.length){toast('ما فيه فرص جديدة فيها رابط');return}queueNext(list.map(l=>l._id),true)}
+function queueNext(ids,first){const rest=ids.filter(id=>S.leads[id]&&S.leads[id].status==='new');if(!rest.length){closeModal();if(!first){confetti();toast('🏁 خلصت الطابور، كل الفرص انقدّم عليها')}return}
+  const l=S.leads[rest[0]],p=P(l.pid),m=leadMail(l),u=safeUrl(l.link);
+  openModal(`<h3>⚡ طابور التقديم · باقي ${rest.length}<button class="x" onclick="closeModal()">×</button></h3>
+  <div class="card" style="border-right:5px solid var(--pri)"><div style="font-size:17px;font-weight:700">${esc(l.title)}</div><div class="small muted">🏢 ${esc(l.company||'')}${l.city?' · 📍'+esc(l.city):''} · ${pav(p,'mav')} ${esc(first_(p))} · 🎯 ${l.match||'?'}%</div>${l.reason?`<p class="small" style="margin:6px 0 0">💬 ${esc(l.reason)}</p>`:''}</div>
+  <p class="small muted">اضغط قدّم، يفتح الإعلان وينسخ الاسم والجوال والإيميل. لما ترجع للبرنامج يسجله "تم التقديم" تلقائياً ويجيب لك اللي بعده.</p>
+  <div class="btns">${u?`<button class="btn big" onclick="closeModal();applyNow('${l._id}',${esc(JSON.stringify(rest.slice(1)))})">🚀 قدّم الآن</button>`:''}${m?`<button class="btn big gold" onclick="applyMail('${l._id}',${esc(JSON.stringify(rest.slice(1)))})">📧 بالإيميل</button>`:''}
+   <button class="btn ghost" onclick="skipLead('${l._id}');queueNext(${esc(JSON.stringify(rest.slice(1)))})">⏭️ تخطّى</button><button class="btn sec2" onclick="openKit('${l.pid}')">🎒 الحقيبة</button></div>`)}
+const first_=p=>first(p);
+// التقديم بالإيميل: يكتب الرسالة ويرفق السيرة
+async function applyMail(lid,queue){const l=S.leads[lid],p=P(l.pid),to=leadMail(l);if(!to){toast('ما لقيت إيميل');return}
+  openModal(`<h3>📧 تقديم بالإيميل<button class="x" onclick="closeModal()">×</button></h3><div id="amB"><div class="empty">⏳ أجهز الرسالة والسيرة...</div></div>`);
+  let subj=`Application for ${l.title} - ${p.nameEn||p.name}`,body=`السلام عليكم ورحمة الله وبركاته،
+
+أتقدم لكم بطلب التوظيف على وظيفة "${l.title}" لدى ${l.company||'شركتكم'}. أحمل ${[p.qual,p.major].filter(Boolean).join(' في ')}${p.school?' من '+p.school:''}${p.gradYear?' (تخرج '+p.gradYear+')':''}.
+
+مرفق لكم السيرة الذاتية والشهادة، وأتطلع لفرصة المقابلة.
+
+للتواصل:
+الجوال: ${cMob(p)}
+الإيميل: ${cMail(p)}
+
+${p.name}`;
+  if(aiCfg()){try{const o=await aiText(`اكتب إيميل تقديم على وظيفة، قصير ومحترف، بالعربي ثم ترجمته بالإنجليزي في نفس الرسالة، بدون شرطات طويلة. اختم ببيانات التواصل هذي بالضبط: الجوال ${cMob(p)} والإيميل ${cMail(p)}. الوظيفة: ${l.title} في ${l.company||''}. ${l.reqs||''}
+${profileText(p)}
+أرجع JSON: {"subject":"","body":""}`);if(o.body){subj=o.subject||subj;body=o.body}}catch(e){}}
+  const docs=(p.docs||[]).filter(d=>['cv','degree'].includes(d.k));
+  $('#amB').innerHTML=`<div class="kit"><button onclick="copy('${esc(to)}','الإيميل');this.classList.add('cp')"><b>${esc(to)}</b><span>إلى 📋</span></button><button onclick="copy($('#amS').value,'العنوان');this.classList.add('cp')"><b id="amSt">${esc(subj)}</b><span>العنوان 📋</span></button></div>
+   <input id="amS" type="hidden" value="${esc(subj)}"><textarea id="amT" style="min-height:220px;margin-top:8px">${esc(body)}</textarea>
+   <p class="small muted">المرفقات: ${docs.length?docs.map(d=>DOCK[d.k].ic+' '+DOCK[d.k].l).join('، '):'<span class="flag">ما فيه سيرة مرفقة، ارفقها من ملف الباحث</span>'}</p>
+   <div class="btns"><button class="btn big" id="amGo">📤 أرسل مع المرفقات</button><a class="btn sec2" id="amMt" href="mailto:${esc(to)}?subject=${E(subj)}&body=${E(body)}">✉️ فتح الإيميل بدون مرفقات</a></div>
+   <p class="hint">"أرسل مع المرفقات" يفتح قائمة المشاركة بالجوال: اختر Gmail، والصق عنوان المرسل إليه (انسخ تلقائياً).</p>`;
+  $('#amT').oninput=()=>{$('#amMt').href=`mailto:${to}?subject=${E(subj)}&body=${E($('#amT').value)}`};
+  $('#amGo').onclick=async()=>{copy(to,'إيميل الشركة');const files=[];for(const d of docs){const data=await blobGet(d.id);if(data){const b=dataToBlob(data);files.push(new File([b],docFileName(p,d),{type:b.type}))}}
+    const txt=$('#amT').value;let sent=false;
+    try{if(navigator.canShare&&files.length&&navigator.canShare({files})){await navigator.share({files,title:subj,text:txt});sent=true}else{location.href=$('#amMt').href;sent=true}}catch(e){if(e&&e.name==='AbortError'){toast('ما انرسل');return}location.href=$('#amMt').href;sent=true}
+    if(sent){const aid=await autoApplied(lid,'mail');closeModal();if(aid){const a=S.apps[aid];a.contact=to;await saveA(a);toast(`✅ تم التقديم بالإيميل: ${l.title}`,()=>undoAuto(lid,aid))}render();if(queue)setTimeout(()=>queueNext(queue),900)}}}
 function vLeads(){let list=scopeL();const cnt={new:list.filter(l=>l.status==='new').length,applied:list.filter(l=>l.status==='applied'||l.status==='saved').length,skip:list.filter(l=>l.status==='skip').length};
   list=list.filter(l=>LF.st==='new'?l.status==='new':LF.st==='applied'?(l.status==='applied'||l.status==='saved'):l.status==='skip').sort((a,b)=>LF.st==='new'?((+b.match||0)-(+a.match||0)):(b.createdAt-a.createdAt));
   return `${pchips()}<div class="card" style="background:linear-gradient(135deg,var(--priSoft),var(--card));border:1.5px solid var(--line)"><b>💡 كيف توصل الفرص هنا؟</b><div class="small muted">1) من شات Claude: انسخ نتائج البحث اليومي والصقها هنا.<br>2) أي إعلان تشوفه (واتساب، X، لينكدإن): الصق النص أو الرابط، أو صوّر الإعلان.<br>البرنامج يستخرج الشركة والمسمى والموعد ويحسب نسبة المطابقة لكل باحث.</div>
    <div class="btns"><button class="btn" onclick="openLeadPaste()">📋 الصق فرص</button><button class="btn sec2" onclick="leadPhoto()">📷 صوّر إعلان</button></div></div>
+  ${cnt.new?`<div class="card" style="background:linear-gradient(135deg,#0f6e8c,#1aa39d);color:#fff;border:0"><b style="font-size:16px">⚡ قدّم على الكل</b><div class="small" style="opacity:.92">${cnt.new} فرصة جديدة. يفتحها لك وحدة ورا الثانية من الأعلى مطابقة، وكل ما رجعت يسجلها "تم التقديم" ويجيب اللي بعدها.</div><div class="btns"><button class="btn big" style="background:#fff;color:#0f6e8c" onclick="startQueue()">🚀 ابدأ الطابور</button></div></div>`:''}
   <div class="seg">${[['new','جديدة','🆕'],['applied','قدّمت/محفوظة','✅'],['skip','متجاهلة','✖']].map(([k,l,i])=>`<button class="${LF.st===k?'on':''}" onclick="LF.st='${k}';render()">${i} ${l} <b>${cnt[k]}</b></button>`).join('')}</div>
   ${list.map(leadCard).join('')||'<div class="card empty"><div class="e">💡</div>ما فيه فرص هنا</div>'}`}
 function openLeadPaste(pre){if(!people().length){toast('أضف باحث أول');editPerson();return}
@@ -777,9 +844,9 @@ function leadPhoto(){if(!aiCfg()){toast('قراءة الصور تحتاج مفت
     try{const d=await shrink(f,1600,.85);const o=await aiVision(`هذه صورة إعلان وظيفة أو أكثر. استخرج نص كل وظيفة كاملاً (الشركة، المسمى، المدينة، الشروط، الرابط إن وجد، آخر موعد). أرجع JSON: {"text":"..."}`,d);$('#lp_t').value=o.text||'';parseLeads()}catch(err){$('#lpOut').innerHTML=`<div class="card warn">${esc(aiErrAr(err))}</div>`}
 };el.click()}
 function regexLeads(txt){const out=[];String(txt).split('\n').forEach(line=>{const s=line.trim();if(!s)return;
-  if(s.includes('|')){const c=s.replace(/^[\s\-•*\d.)]+/,'').split('|').map(x=>x.trim());if(c.length>=2&&!/^[-: ]+$/.test(c.join(''))&&!/الشركة\s*$/.test(c[0])){const link=c.find(isUrl)||'';const dl=(c.find(x=>/^\d{4}-\d{2}-\d{2}$/.test(toEn(x)))||'');
+  if(s.includes('|')){const c=s.replace(/^[\s\-•*\d.)]+/,'').split('|').map(x=>x.trim());if(c.length>=2&&!/^[-: ]+$/.test(c.join(''))&&!/الشركة\s*$/.test(c[0])){const link=c.find(isUrl)||((c.join(' ').match(EMRE)||[])[0]?'mailto:'+c.join(' ').match(EMRE)[0]:'');const dl=(c.find(x=>/^\d{4}-\d{2}-\d{2}$/.test(toEn(x)))||'');
     out.push({company:c[0],title:c[1],city:c[2]&&!isUrl(c[2])?c[2]:'',link,deadline:toEn(dl),reason:c[5]||c[c.length-1]&&!isUrl(c[c.length-1])&&c.length>4?c[c.length-1]:''})}return}
-  const u=s.match(/https?:\/\/\S+/);if(u)out.push({company:'',title:s.replace(u[0],'').replace(/^[\s\-•*\d.)]+/,'').trim().slice(0,90)||'وظيفة من رابط',link:u[0]})});
+  const em=s.match(EMRE);if(em&&!/https?:/.test(s)){out.push({company:'',title:s.replace(em[0],'').replace(/^[\s\-•*\d.)]+/,'').trim().slice(0,90)||'وظيفة بالإيميل',link:'mailto:'+em[0],email:em[0]});return}const u=s.match(/https?:\/\/\S+/);if(u)out.push({company:'',title:s.replace(u[0],'').replace(/^[\s\-•*\d.)]+/,'').trim().slice(0,90)||'وظيفة من رابط',link:u[0]})});
   if(!out.length&&txt.trim())out.push({title:txt.trim().split('\n')[0].slice(0,90),reqs:txt.trim().slice(0,600)});return out}
 async function parseLeads(){const txt=$('#lp_t').value.trim();if(!txt){toast('الصق شي أول');return}const sel=v('lp_pid');$('#lpGo').disabled=true;$('#lpOut').innerHTML='<div class="empty">⏳ أحلل الفرص...</div>';
   let jobs=[];const ps=sel==='auto'?activePeople():[S.people[sel]];
@@ -787,14 +854,14 @@ async function parseLeads(){const txt=$('#lp_t').value.trim();if(!txt){toast('ا
 الباحثين:
 ${ps.map(p=>`[${p._id}]\n${profileText(p)}`).join('\n---\n')}
 اليوم: ${today()}.
-أرجع JSON: {"jobs":[{"company":"","title":"","city":"","link":"رابط التقديم كما هو","deadline":"YYYY-MM-DD أو فارغ","reqs":"أهم الشروط باختصار","platform":"jadarat|linkedin|indeed|bayt|site|email|other","pid":"معرف الباحث الأنسب","match":رقم من 0 إلى 100,"reason":"سطر واحد: ليش يناسبه أو وش الناقص"}]}
+أرجع JSON: {"jobs":[{"company":"","title":"","city":"","link":"رابط التقديم كما هو","email":"إيميل التقديم إذا الإعلان يطلب إرسال السيرة بالإيميل","deadline":"YYYY-MM-DD أو فارغ","reqs":"أهم الشروط باختصار","platform":"jadarat|linkedin|indeed|bayt|site|email|other","pid":"معرف الباحث الأنسب","match":رقم من 0 إلى 100,"reason":"سطر واحد: ليش يناسبه أو وش الناقص"}]}
 النص:
 """${txt.slice(0,9000)}"""`);jobs=(o.jobs||[]).filter(j=>j&&(j.title||j.company))}catch(e){$('#lpOut').innerHTML=`<div class="small muted">${esc(aiErrAr(e))} · استخدمت القراءة المحلية</div>`}}
   if(!jobs.length)jobs=regexLeads(txt).map(j=>{const best=ps.map(p=>({p,m:localMatch(p,[j.title,j.company,j.city,j.reqs].join(' '))})).sort((a,b)=>b.m-a.m)[0];return{...j,pid:best.p._id,match:best.m}});
   const now=Date.now();let n=0,dup=0;
   for(const j of jobs){const pid=S.people[j.pid]?j.pid:ps[0]._id;const exists=Object.values(S.leads).concat(allA()).some(x=>x.pid===pid&&((j.link&&x.link===j.link)||(norm(x.company)===norm(j.company)&&norm(x.title)===norm(j.title)&&j.company)));
     if(exists){dup++;continue}
-    const l={pid,company:String(j.company||'').slice(0,120),title:String(j.title||'').slice(0,160),city:j.city||'',link:safeUrl(j.link)||'',deadline:/^\d{4}-\d{2}-\d{2}$/.test(j.deadline||'')?j.deadline:'',reqs:j.reqs||'',platform:PLAT[j.platform]?j.platform:'',match:Math.round(+j.match||0),reason:j.reason||'',source:v('lp_src'),status:'new',createdAt:now+n};
+    const l={pid,company:String(j.company||'').slice(0,120),title:String(j.title||'').slice(0,160),city:j.city||'',link:safeUrl(j.link)||(EMRE.test(String(j.link||j.email||''))?'mailto:'+String(j.link||j.email).match(EMRE)[0]:''),email:(String(j.email||j.link||'').match(EMRE)||[''])[0],deadline:/^\d{4}-\d{2}-\d{2}$/.test(j.deadline||'')?j.deadline:'',reqs:j.reqs||'',platform:PLAT[j.platform]?j.platform:'',match:Math.round(+j.match||0),reason:j.reason||'',source:v('lp_src'),status:'new',createdAt:now+n};
     await dbSet('leads/'+uid('l'),l);n++}
   closeModal();toast(`💡 أضفت ${n} فرصة${dup?` · ${dup} مكررة تجاهلتها`:''}`);LF.st='new';go('leads')}
 async function leadTo(id,st){const l=S.leads[id];editApp(null,l.pid,{title:l.title,company:l.company,city:l.city,link:l.link,deadline:l.deadline,match:l.match,platform:l.platform||(/jadarat/i.test(l.link)?'jadarat':/linkedin/i.test(l.link)?'linkedin':/indeed/i.test(l.link)?'indeed':/bayt/i.test(l.link)?'bayt':'site'),status:st,by:'me',notes:l.reason||'',leadId:id,appliedAt:st==='saved'?'':today()})}
@@ -834,6 +901,7 @@ ${profileText(p)}
 
 ${done.length?`لا تعيد هذي لأنه قدّم عليها أو استبعدناها:\n${done.slice(0,60).join('\n')}\n`:''}
 أبغى روابط تقديم مباشرة وحقيقية فقط، وتأكد إن الإعلان ما انتهى.
+إذا الوظيفة تستقبل السير بالإيميل، حط الإيميل مكان الرابط.
 أرسل النتائج بهذا الشكل بالضبط، كل وظيفة في سطر:
 الشركة | المسمى | المدينة | رابط التقديم | آخر موعد YYYY-MM-DD أو فاضي | ليش تناسبه في سطر`}
 
@@ -899,7 +967,7 @@ async function aiCover(id){const a=S.apps[id],p=P(a.pid);aiBox('✍️ خطاب 
 الوظيفة: ${a.title} في ${a.company}${a.city?' - '+a.city:''}. ${a.notes||''}
 ${profileText(p)}`);aiShow(t)}catch(e){aiFail(e)}}
 async function aiFollow(id){const a=S.apps[id],p=P(a.pid);aiBox('📧 رسالة متابعة');try{const t=await aiPlain(`اكتب رسالة متابعة مهذبة وقصيرة (إيميل أو واتساب) لجهة التوظيف عن طلب تقديم مر عليه ${appDays(a)} يوم بدون رد. نسخة عربي ونسخة إنجليزي، مع عنوان للإيميل. بدون شرطات طويلة.
-الوظيفة: ${a.title} - ${a.company}. ${a.ref?'رقم الطلب: '+a.ref:''} المتقدم: ${p.name}، جواله ${p.mobile||''}، إيميله ${p.email||''}. تاريخ التقديم ${a.appliedAt}.`);
+الوظيفة: ${a.title} - ${a.company}. ${a.ref?'رقم الطلب: '+a.ref:''} المتقدم: ${p.name}، جواله ${cMob(p)||''}، إيميله ${cMail(p)||''}. تاريخ التقديم ${a.appliedAt}.`);
   aiShow(t,`<button class="btn ok" onclick="closeModal();followed('${id}')">✅ أرسلتها (سجّل متابعة)</button>`)}catch(e){aiFail(e)}}
 async function aiInterview(id){const a=S.apps[id],p=P(a.pid);aiBox('🎤 التجهيز للمقابلة');try{const t=await aiPlain(`جهّز هذا الباحث لمقابلة وظيفية. اكتب بالعربي البسيط:
 1) نبذة سريعة عن الشركة ووش تتوقع منه.
@@ -969,7 +1037,7 @@ function repAll(){const L=repA(),s=stats(L);const ps=repPerson?[P(repPerson)]:pe
 function repPersonR(){const p=P(repPerson),L=repA(),s=stats(L),c=completeness(p);
   return `<div class="rep">${rhead('👤 ملف الباحث: '+esc(p.name),scope())}
   <div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap">${p.photo?`<img src="${p.photo}" style="width:90px;height:90px;border-radius:16px;object-fit:cover">`:''}
-  <table style="flex:1;min-width:260px"><tbody>${[['الجوال',p.mobile],['الإيميل',p.email],['رقم الهوية',p.idNo],['الميلاد',fd(p.birth)],['المدينة',p.city],['المؤهل',[p.qual,p.major].filter(Boolean).join(' - ')],['الجهة',p.school],['التخرج',p.gradYear],['المعدل',p.gpa?(p.gpa+(p.gpaOf?' / '+p.gpaOf:'')):''],['الخبرة',(p.expYears||0)+' سنة'],['المستهدف',p.targets],['اكتمال الملف',c.pct+'%']].filter(r=>r[1]).map(([l,x])=>`<tr><th style="width:120px">${l}</th><td>${esc(x)}</td></tr>`).join('')}</tbody></table></div>
+  <table style="flex:1;min-width:260px"><tbody>${[['الجوال',cMob(p)],['الإيميل',cMail(p)],['رقم الهوية',p.idNo],['الميلاد',fd(p.birth)],['المدينة',p.city],['المؤهل',[p.qual,p.major].filter(Boolean).join(' - ')],['الجهة',p.school],['التخرج',p.gradYear],['المعدل',p.gpa?(p.gpa+(p.gpaOf?' / '+p.gpaOf:'')):''],['الخبرة',(p.expYears||0)+' سنة'],['المستهدف',p.targets],['اكتمال الملف',c.pct+'%']].filter(r=>r[1]).map(([l,x])=>`<tr><th style="width:120px">${l}</th><td>${esc(x)}</td></tr>`).join('')}</tbody></table></div>
   <h4>📁 المستندات</h4><p>${Object.entries(DOCK).map(([k,d])=>`${(p.docs||[]).some(x=>x.k===k)?'✅':'⬜'} ${d.l}`).join(' · ')}</p>
   <h4>📊 الأرقام</h4>${rk([['أيام البحث',searchDays(p)],['تقديمات',s.total,'#2563eb'],['نشطة',s.act,'#7c3aed'],['مقابلات',s.iv,'#ea580c'],['عروض',s.offer,'#c27c0e'],['نسبة الرد',s.rate+'%'],['متوسط الرد',s.avgResp?s.avgResp+' يوم':'-'],['متوسط الانتظار',s.avgDays+' يوم']])}
   <h4>📨 التقديمات</h4>${appTable(L.sort((a,b)=>(a.appliedAt||'').localeCompare(b.appliedAt||'')),'')}${p.aiSummary?`<h4>🤖 التقييم</h4><p style="white-space:pre-wrap">${esc(p.aiSummary)}</p>`:''}${sign()}</div>`}
@@ -1011,7 +1079,7 @@ function repCV(){const p=P(repPerson);const en=cvLang==='en';const sp=s=>String(
   const bio=en?(String(p.aiBio||'').split(/\n\s*\n/).find(x=>/[a-z]/i.test(x))||''):(String(p.aiBio||'').split(/\n\s*\n/).find(x=>/[؀-ۿ]/.test(x))||'');
   return `<div class="noprint card small" style="background:var(--goldSoft);border:0">💡 ${en?'النسخة الإنجليزية تستخدم الاسم بالإنجليزي والنبذة. لو بعض الحقول بالعربي، عدّلها في ملف الباحث أو اطلب من المساعد يترجمها.':'لتحسين السيرة: اضغط "🤖 حلّل ملفه" يكتب النبذة، واطبعها PDF وارفقها في المواقع.'}</div>
   <div class="cv" dir="${en?'ltr':'rtl'}"><div class="cvh">${p.photo?`<img src="${p.photo}">`:''}<div><h1>${esc(en?(p.nameEn||p.name):p.name)}</h1><div class="ttl">${esc(sp(p.targets)[0]||p.major||'')}</div>
-   <div class="ct">${p.mobile?`<span>📱 <span class="num">${esc(p.mobile)}</span></span>`:''}${p.email?`<span>✉️ ${esc(p.email)}</span>`:''}${p.city?`<span>📍 ${esc(p.city)}</span>`:''}${p.linkedin?`<span>🔗 ${esc(p.linkedin)}</span>`:''}${p.license?`<span>🚗 ${en?'Driving license':'رخصة قيادة'}</span>`:''}</div></div></div>
+   <div class="ct">${cMob(p)?`<span>📱 <span class="num">${esc(cMob(p))}</span></span>`:''}${cMail(p)?`<span>✉️ ${esc(cMail(p))}</span>`:''}${p.city?`<span>📍 ${esc(p.city)}</span>`:''}${p.linkedin?`<span>🔗 ${esc(p.linkedin)}</span>`:''}${p.license?`<span>🚗 ${en?'Driving license':'رخصة قيادة'}</span>`:''}</div></div></div>
   ${bio?`<h3>${L.pr}</h3><p>${esc(bio)}</p>`:''}
   <h3>${L.e}</h3><p><b>${esc([p.qual,p.major].filter(Boolean).join(' - '))}</b></p><p>${esc(p.school||'')}${p.gradYear?' · '+esc(p.gradYear):''}${p.gpa?` · ${L.gpa}: ${esc(p.gpa)}${p.gpaOf?' / '+esc(p.gpaOf):''}`:''}</p>
   ${p.experience||+p.expYears?`<h3>${L.x}</h3>${+p.expYears?`<p>${esc(p.expYears)} ${L.y}</p>`:''}<ul>${sp(p.experience).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
@@ -1023,7 +1091,10 @@ function repCV(){const p=P(repPerson);const en=cvLang==='en';const sp=s=>String(
 function vSet(){const s=ST(),ai=s.ai||{};
   return `<div class="card"><h3 style="margin-top:0">⚙️ عام</h3><div class="form"><label>اسمك (يظهر في التقارير)<input id="sOwn" value="${esc(ownerName())}"></label>
    <label>المتابعة بعد كم يوم من التقديم؟<input id="sFol" type="number" value="${FOLLOW()}"></label><label>هدف التقديمات اليومي لكل باحث<input id="sTar" type="number" value="${TARGET()}"></label>
-   <label>بعد كم يوم بدون رد تنتقل لـ "بدون رد"؟<input id="sExp" type="number" value="${+s.expireDays||45}"></label></div>
+   <label>بعد كم يوم بدون رد تنتقل لـ "بدون رد"؟<input id="sExp" type="number" value="${+s.expireDays||45}"></label>
+   <label>أقل نسبة مطابقة تدخل طابور التقديم<input id="sMin" type="number" value="${+s.minMatch||0}"></label>
+   <div class="fsec">📞 التواصل في كل التقديمات</div><label>جوالك<input id="sMob" type="tel" dir="ltr" value="${esc(MY_MOB())}" placeholder="05xxxxxxxx"></label><label>إيميلك<input id="sMail" type="email" dir="ltr" value="${esc(MY_MAIL())}"></label>
+   <label class="full" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="sUse" ${useMine()?'checked':''}> استخدم جوالي وإيميلي دائماً بدل بيانات الباحث (السيرة والحقيبة والإيميلات وطلب البحث)</label></div>
    <div class="btns"><button class="btn" onclick="saveGen()">💾 حفظ</button></div></div>
   <div class="card"><h3 style="margin-top:0">🎨 الشكل</h3><div class="btns" style="margin:0"><button class="btn ghost" onclick="toggleTheme()">🌓 ليلي / نهاري</button>
    ${[['','عادي'],['l','كبير'],['xl','كبير جداً']].map(([k,l])=>`<button class="btn ${(localStorage.getItem('jb_fs')||'')===k?'':'ghost'}" onclick="localStorage.setItem('jb_fs','${k}');applyTheme()">🔠 ${l}</button>`).join('')}</div></div>
@@ -1034,7 +1105,7 @@ function vSet(){const s=ST(),ai=s.ai||{};
   <div class="card"><h3 style="margin-top:0">💾 النسخ الاحتياطي</h3><p class="small muted">البيانات محفوظة في السحابة وتتزامن بين كل أجهزتك. النسخة هنا للاحتياط (بدون الملفات والصور).</p>
    <div class="btns"><button class="btn sec2" onclick="backup()">⬇️ تنزيل نسخة</button><button class="btn ghost" onclick="$('#restoreFile').click()">⬆️ استرجاع</button></div></div>
   <div class="card small muted">🎯 مسار · جزء من برامجك · ${fbUser?esc(fbUser.email):''}</div>`}
-async function saveGen(){await dbSet('settings/main',{...clean(ST()),ownerName:v('sOwn'),followDays:+v('sFol')||7,dailyTarget:+v('sTar')||3,expireDays:+v('sExp')||45});toast('تم الحفظ ✓');render()}
+async function saveGen(){await dbSet('settings/main',{...clean(ST()),ownerName:v('sOwn'),followDays:+v('sFol')||7,dailyTarget:+v('sTar')||3,expireDays:+v('sExp')||45,minMatch:+v('sMin')||0,myMobile:toEn(v('sMob')).replace(/[^\d+]/g,''),myEmail:v('sMail')||'abunabi@gmail.com',useMine:$('#sUse').checked});toast('تم الحفظ ✓');render()}
 async function saveAI(){const ai={provider:v('aiProv'),key:cleanKey(v('aiKey')),model:v('aiModel')};await dbSet('settings/main',{...clean(ST()),ai});$('#aiTest').textContent='⏳ اختبار...';
   try{const o=await aiText('أرجع JSON: {"ok":true}');$('#aiTest').innerHTML=o.ok?'<span style="color:var(--green)">✅ الذكاء الاصطناعي شغال</span>':'رد غير متوقع'}catch(e){$('#aiTest').innerHTML=`<span style="color:var(--red)">${esc(aiErrAr(e))}</span>`}}
 function backup(){const d={v:1,at:new Date().toISOString(),people:Object.values(S.people).map(p=>({...p,photo:undefined})),apps:Object.values(S.apps),leads:Object.values(S.leads),settings:S.settings.main||{}};
