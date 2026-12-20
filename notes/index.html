@@ -230,6 +230,24 @@ input[type=checkbox]{width:auto}
 .hshop{display:flex;gap:8px;overflow-x:auto;margin-top:12px;scrollbar-width:none}.hshop::-webkit-scrollbar{display:none}
 .hshop button{flex:0 0 auto;display:flex;align-items:center;gap:8px;border:0;border-radius:16px;padding:10px 14px;background:color-mix(in srgb,var(--sc) 13%,var(--card));color:var(--ink);font-family:inherit;font-size:14px;cursor:pointer;border-right:5px solid var(--sc)}
 .hshop span{font-size:20px}.hshop i{font-style:normal;background:var(--sc);color:#fff;border-radius:999px;padding:0 8px;font-weight:700;font-size:12.5px}
+/* المقاسات */
+.mhero{display:flex;justify-content:space-between;align-items:center;gap:12px;background:linear-gradient(135deg,#0f766e,#0891b2 60%,#38bdf8);color:#fff;border-radius:24px;padding:18px;margin-bottom:12px;box-shadow:0 14px 30px rgba(8,145,178,.3);flex-wrap:wrap}
+.mhero h2{margin:2px 0;font-size:23px}.mstats{display:flex;gap:8px}.mstats div{background:rgba(255,255,255,.18);border-radius:14px;padding:6px 12px;text-align:center;line-height:1.2}.mstats b{display:block;font-size:20px}.mstats small{font-size:11px}
+.mcard{display:flex;gap:12px;background:var(--card);border-radius:20px;box-shadow:var(--sh);padding:12px;cursor:pointer;border:1.5px solid var(--line);align-items:center}
+.mcard:hover{border-color:var(--c)}
+.mvis{width:132px;height:100px;border-radius:14px;background:color-mix(in srgb,var(--c) 7%,var(--card2));flex:0 0 auto;display:grid;place-items:center;overflow:hidden;position:relative}
+.mvis img{width:100%;height:100%;object-fit:cover}.mvis .mdg{width:100%;height:100%}
+.mbad{position:absolute;bottom:5px;right:5px;left:5px;background:rgba(0,0,0,.62);color:#fff;font-size:11.5px;border-radius:8px;padding:2px 6px;text-align:center;font-weight:700;direction:ltr}
+.mbody{flex:1;min-width:0}.mbody b{display:block;font-size:16px;margin:1px 0}
+.mdim{font-size:19px;font-weight:700;color:var(--c);direction:ltr;text-align:right;margin-bottom:4px;font-variant-numeric:tabular-nums}
+.mbig{background:color-mix(in srgb,var(--c) 7%,var(--card));border-radius:20px;padding:14px;text-align:center}.mbig .mdg{width:100%;max-width:380px;height:auto}
+.mnum{font-size:30px;font-weight:700;color:var(--c);direction:ltr;font-variant-numeric:tabular-nums}
+.tips{background:var(--goldSoft);border-radius:16px;padding:12px 14px;margin-top:10px;display:grid;gap:6px;font-size:14px}
+.mcats{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}
+.mcats button{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:8px 4px;cursor:pointer;font-family:inherit;font-size:12.5px;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:2px}
+.mcats button span{font-size:22px}.mcats button.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,var(--card));font-weight:700}
+.buybox{border:2px dashed var(--line);border-radius:18px;padding:12px;margin-top:14px}.buybox .buyf{display:none}.buybox.on{border-color:var(--gold);background:var(--goldSoft)}.buybox.on .buyf{display:grid}
+.smode{text-align:center;padding:10px 0}.smode .sbig{background:color-mix(in srgb,var(--c) 10%,var(--card));border-radius:20px;margin:10px 0;padding:14px}.smode .sbig b{font-size:40px;color:var(--c);direction:ltr;display:block;font-variant-numeric:tabular-nums}
 /* الإنجازات */
 .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
 .bdg{background:var(--card);border-radius:16px;padding:12px;text-align:center;box-shadow:var(--sh)}
@@ -358,12 +376,12 @@ const PRI={3:{l:'عاجل',ic:'🔥'},2:{l:'عادي',ic:''},1:{l:'غير مست
 const REPEAT={'':'بدون تكرار',d:'يومي',w:'أسبوعي',m:'شهري',y:'سنوي'};
 const NCOL=['#ffffff','#fff3bf','#ffe0d4','#ddf4d5','#d6eaff','#ece0ff','#ffdcee','#e9e8ef'];
 const PAL=['#5443d1','#0e9bd8','#16a34a','#db2777','#e09310','#0d9488','#dc2626','#7c3aed','#2563eb','#65a30d'];
-const COLS=['people','tasks','notes','info','settings'];
-const TABS=[['home','اليوم','🏠'],['people','الطلبات','👥'],['shop','التسوق','🛒'],['tasks','كل المهام','✅'],['notes','الملاحظات','📝'],['info','معلوماتي','📚'],['wins','إنجازاتي','🏆'],['rep','التقارير','📊'],['set','الإعدادات','⚙️']];
+const COLS=['people','tasks','notes','info','meas','settings'];
+const TABS=[['home','اليوم','🏠'],['people','الطلبات','👥'],['shop','التسوق','🛒'],['meas','المقاسات','📐'],['tasks','كل المهام','✅'],['notes','الملاحظات','📝'],['info','معلوماتي','📚'],['wins','إنجازاتي','🏆'],['rep','التقارير','📊'],['set','الإعدادات','⚙️']];
 const MOTIV=['ابدأ بأصغر خطوة، الباقي يجي ورا بعض 💪','مهمة وحدة الحين أحسن من عشر بكرة','عشر دقايق تركيز تخلص اللي أجّلته أسبوع','كل مهمة تخلصها تريح بالك وتكسبك نقاط ⭐','المتأخر ما ينحل بالتفكير، ينحل بأول حركة','قسّمها لين تصير سهلة، وبعدها ابدأ','أنت قدها، خلنا نشيل واحدة من القائمة الحين'];
 
 /* ================= الحالة ================= */
-const S={people:{},tasks:{},notes:{},info:{},settings:{}};
+const S={people:{},tasks:{},notes:{},info:{},meas:{},settings:{},del:{}};
 let base=null,fbUser=null,unsubs=[],tab='home',loaded=false,PERSON=null,AIK=null;
 let F={st:'open',sort:'near',type:'all',pp:'all',q:''},PF={sort:'type',showDone:false,dir:'in'},NF={q:'',tag:''};
 let repType='summary',repDays=30,repPerson='',repFrom='',repTo='';
@@ -418,7 +436,7 @@ const tyStyle=k=>{const c=TY(k).c;return `--c:${c};--s:${c}22`};
 /* ================= قاعدة البيانات ================= */
 function ref(path){const[c,id]=path.split('/');return base.collection(c).doc(id)}
 async function dbSet(path,data){if(!base){toast('سجّل الدخول أولاً');throw new Error('nodb')}
-  const [c,id]=path.split('/');if(S[c])S[c][id]={...JSON.parse(JSON.stringify(data)),_id:id};
+  const [c,id]=path.split('/');if(S[c]){const o={...JSON.parse(JSON.stringify(data)),_id:id};if(data.deleted){delete S[c][id];(S.del[c]=S.del[c]||{})[id]=o}else{S[c][id]=o;if(S.del[c])delete S.del[c][id]}}
   try{await ref(path).set(JSON.parse(JSON.stringify(data)))}catch(e){toast('تعذر الحفظ: '+(e.code||e.message||'خطأ'));throw e}}
 async function dbDel(path){if(!base)return;const [c,id]=path.split('/');if(S[c])delete S[c][id];try{await ref(path).delete()}catch(e){toast('تعذر الحذف')}}
 const saveT=t=>dbSet('tasks/'+t._id,clean(t));
@@ -578,7 +596,7 @@ auth.onAuthStateChanged(u=>{
   const ok=new Set();
   const timer=setTimeout(()=>{if(ok.size<COLS.length)$('#sync').textContent='⚠️ بدون اتصال'},10000);
   COLS.forEach(c=>{unsubs.push(base.collection(c).onSnapshot({includeMetadataChanges:true},snap=>{
-      S[c]=Object.fromEntries(snap.docs.map(d=>[d.id,{...d.data(),_id:d.id}]));
+      const all=snap.docs.map(d=>[d.id,{...d.data(),_id:d.id}]);S[c]=Object.fromEntries(all.filter(x=>!x[1].deleted));S.del[c]=Object.fromEntries(all.filter(x=>x[1].deleted));
       if(!snap.metadata.fromCache)ok.add(c);
       if(ok.size===COLS.length){clearTimeout(timer);$('#sync').textContent=snap.metadata.hasPendingWrites?'⏳ حفظ':'✅ متزامن';
         if(!loaded){loaded=true;setTimeout(onFirstLoad,800)}}
@@ -589,7 +607,8 @@ auth.onAuthStateChanged(u=>{
 });
 function onFirstLoad(){dailyNotify();checkRecurring();
   const h=location.hash;if(h.startsWith('#t=')&&S.tasks[h.slice(3)]){openTask(h.slice(3));return}
-  if(ST().coach!==false&&localStorage.getItem('nt_coach')!==today()&&openT().some(t=>stOf(t)==='late')){localStorage.setItem('nt_coach',today());setTimeout(()=>coach(),600)}}
+  autoPurge();
+  if(ST().coach===true&&localStorage.getItem('nt_coach')!==today()&&openT().some(t=>stOf(t)==='late')){localStorage.setItem('nt_coach',today());setTimeout(()=>coach(),600)}}
 
 /* ================= العرض ================= */
 function go(t){tab=t;PERSON=null;SELMODE=false;SHOP.sel=false;SEL.clear();window.scrollTo(0,0);render()}
@@ -597,7 +616,7 @@ function render(){
   if(!fbUser)return;
   const late=openT().filter(t=>stOf(t)==='late').length;
   $('#tabbar').innerHTML=TABS.map(([k,l,i])=>`<button class="tab ${tab===k?'on':''}" onclick="go('${k}')">${i} ${l}${k==='home'&&late?`<span class="bd">${late}</span>`:''}</button>`).join('');
-  const f={home:vHome,people:vPeople,shop:vShop,tasks:vTasks,notes:vNotes,info:vInfo,wins:vWins,rep:vRep,set:vSet}[tab];
+  const f={home:vHome,people:vPeople,shop:vShop,meas:vMeas,tasks:vTasks,notes:vNotes,info:vInfo,wins:vWins,rep:vRep,set:vSet}[tab];
   const keep={};document.querySelectorAll('#main textarea[id^=pp_]').forEach(t=>{if(t.value)keep[t.id]=t.value});
   $('#main').innerHTML=f();Object.entries(keep).forEach(([k,x])=>{const e=document.getElementById(k);if(e)e.value=x});
   const p=totalPts(),L=levelOf(p);$('#ptsPill').textContent=`⭐ ${p} · مستوى ${L.L}`;
@@ -621,7 +640,7 @@ function vHome(){const O=openT();const late=O.filter(t=>stOf(t)==='late'),tod=O.
   const top=sortTasks(late,'late').slice(0,3);
   const soon=sortTasks(O.filter(t=>t.status==='open'&&t.due&&daysTo(t)<=1),'near').slice(0,12);
   const pins=Object.values(S.notes).filter(n=>n.pin).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,4);
-  return `${late.length?`<div class="lateBar" onclick="coach()"><span class="n">${late.length}</span><div style="flex:1">طلبات متأخرة تنتظرك<div class="small" style="font-weight:500">مجموع التأخير ${sum(late,lateDays)} يوم · اضغط وخل المساعد يرتبها معك</div></div><span>🤖</span></div>`:''}
+  return `${late.length?`<div class="lateBar"><span class="n">${late.length}</span><div style="flex:1">متأخرة<div class="small" style="font-weight:500">مجموع التأخير ${sum(late,lateDays)} يوم · رتّبها كلها بضغطة وحدة</div></div><button class="btn sm" style="background:var(--red)" onclick="bulkLate()">📅 رتّبها</button></div>`:''}
   ${hero}
   <div class="kpis" style="margin-top:12px">${kp('var(--red)','⏰','متأخرة',late.length,"F.st='late';go('tasks')")}${kp('var(--orange)','📍','اليوم',tod.length,"F.st='today';go('tasks')")}${kp('var(--pri)','🗓️','خلال أسبوع',wk.length,"F.st='week';go('tasks')")}${kp('var(--pink)','⏳','بانتظار غيري',wait.length,"F.st='waiting';go('tasks')")}${kp('var(--green)','✅','أنجزت اليوم',dToday,"F.st='done';go('tasks')")}</div>
   ${(()=>{const st=Object.entries(STORES()).map(([k,x])=>[k,x,listItems(k).length]).filter(a=>a[2]);return st.length?`<div class="hshop">${st.map(([k,x,n])=>`<button style="--sc:${x.c}" onclick="SHOP.cur='${k}';go('shop')"><span>${x.ic}</span><b>${esc(x.n)}</b><i>${n}</i></button>`).join('')}</div>`:''})()}
@@ -706,7 +725,7 @@ async function remindOut(id){const t=S.tasks[id];const p=personOf(t);
   t.reminded=(t.reminded||0)+1;logReason(t,'ذكّرته بالواتساب');await saveT(t);toast('🔔 انفتح الواتساب بالتذكير');openTask(id)}
 
 /* ----- كل المهام ----- */
-function vTasks(){const all=allT();const q=norm(F.q);
+function vTasks(){if(F.st==='trash')return `<div class="seg" style="margin-top:4px"><button onclick="F.st='open';render()">→ رجوع للمهام</button><button class="on">🗑️ السلة وخط الرجعة</button></div>`+vTrash();const all=allT();const q=norm(F.q);
   let a=all.filter(t=>{const st=stOf(t);
     if(F.st==='open'&&!isOpen(t))return false;if(F.st==='late'&&st!=='late')return false;if(F.st==='today'&&!(isOpen(t)&&(st==='today'||st==='late')))return false;
     if(F.st==='week'&&!(isOpen(t)&&t.due&&daysTo(t)<=7))return false;if(F.st==='waiting'&&t.status!=='waiting')return false;if(F.st==='done'&&t.status!=='done')return false;if(F.st==='cancel'&&t.status!=='cancel')return false;
@@ -720,7 +739,7 @@ function vTasks(){const all=allT();const q=norm(F.q);
     const gk=t=>{if(!isOpen(t))return 'later';const d=daysTo(t);if(d==null)return 'none';if(d<0)return 'late';if(d===0)return 'today';if(d===1)return 'tom';if(d<=7)return 'week';return 'later'};
     body=G.map(([k,l])=>{const x=a.filter(t=>gk(t)===k);return x.length?`<div class="grp">${l} <span class="n">(${x.length})</span></div>${x.map(t=>taskRow(t)).join('')}`:''}).join('')}
   else body=a.map(t=>taskRow(t)).join('');
-  const SEG=[['open','المفتوحة'],['late','المتأخرة'],['today','اليوم'],['week','أسبوع'],['waiting','بانتظار'],['done','المنجزة'],['cancel','الملغية'],['all','الكل']];
+  const SEG=[['open','المفتوحة'],['late','المتأخرة'],['today','اليوم'],['week','أسبوع'],['waiting','بانتظار'],['done','المنجزة'],['cancel','الملغية'],['all','الكل'],['trash','🗑️ السلة']];
   return `<div class="seg" style="margin-top:4px">${SEG.map(([k,l])=>`<button class="${F.st===k?'on':''}" onclick="F.st='${k}';render()">${l}</button>`).join('')}</div>
   <div class="filters"><input placeholder="🔍 بحث" value="${esc(F.q)}" oninput="F.q=this.value;clearTimeout(window._sq);window._sq=setTimeout(()=>{render();const e=document.querySelector('.filters input');e.focus();e.setSelectionRange(e.value.length,e.value.length)},350)">
    <select onchange="F.sort=this.value;render()">${[['near','الأقرب انتهاءً'],['type','حسب النوع'],['person','حسب الشخص'],['pri','الأولوية'],['late','الأكثر تأخيراً'],['old','الأقدم'],['new','الأحدث']].map(([k,l])=>`<option value="${k}" ${F.sort===k?'selected':''}>ترتيب: ${l}</option>`).join('')}</select>
@@ -793,7 +812,7 @@ async function saveTaskForm(id){const title=v('tt');if(!title){toast('اكتب �
   Object.assign(t,{title,personId:v('tp'),type:v('tty'),due:nd,time:v('ttime'),pri:+v('tpri'),repeat:v('trep'),list:v('tlist'),cost:v('tcost')?+v('tcost'):'',est:v('test')?+v('test'):'',details:v('tdet')});
   if(id&&S.tasks[id].type!==t.type){const L=learnFrom(t.title,t.type);if(L)await dbSet('settings/main',{...clean(ST()),learn:L})}
   const nid=id||uid('t');await dbSet('tasks/'+nid,t);toast('تم الحفظ ✓');if(!id){editT=nid;openTask(nid)}else closeModal();render()}
-async function delTask(id){if(!await ask('حذف المهمة نهائياً؟ (للإلغاء العادي استخدم زر إلغاء الطلب)','حذف'))return;const t=S.tasks[id];
+async function delTask(id){closeModal();await softDel('tasks',id);return;const t=S.tasks[id];
   for(const a of t.atts||[])blobDel(a.id);await dbDel('tasks/'+id);closeModal();toast('انحذفت');render()}
 function askWait(id){openModal(`<h3>⏳ بانتظار مين؟<button class="x" onclick="closeModal()">×</button></h3><input id="wf" placeholder="مثال: رد المدير، الفني، البنك"><div class="btns"><button class="btn" onclick="const t=S.tasks['${id}'];logReason(t,'بانتظار '+v('wf'));setStatus('${id}','waiting',{waitFor:v('wf')});closeModal()">حفظ</button></div>`)}
 async function toggleStep(tid,sid,on){const t=S.tasks[tid];const s=(t.steps||[]).find(x=>x.id===sid);if(!s)return;s.d=on;await saveT(t);
@@ -923,7 +942,7 @@ async function coachAct(a){const id=coachQ[0];const t=S.tasks[id];coachDone++;
     ${[[0,'اليوم'],[1,'بكرة'],[3,'بعد 3 أيام'],[7,'الأسبوع الجاي']].map(([d,l])=>`<button class="opt" onclick="coachPost('${id}',${d})"><span class="e">📆</span><div>${l}<small>${fdl(plus(d))}</small></div></button>`).join('')}</div>`);return}
   if(a==='wait'){openModal(`<h3>⏳ تنتظر مين؟<button class="x" onclick="coachStep()">×</button></h3><input id="wf" placeholder="مثال: رد المدير، الفني"><div class="btns"><button class="btn" onclick="coachWait('${id}')">حفظ</button></div>`);return}
   if(a==='forgot'){logReason(t,'سبب التأخير: نسيان');t.due=today();t.pri=3;await saveT(t);coachQ.shift();toast('📍 صارت لليوم وعاجلة');coachStep();return}
-  if(a==='drop'){logReason(t,'ألغيت: ما عادت مطلوبة');t.status='cancel';await saveT(t);coachQ.shift();toast('انشالت من القائمة');coachStep();return}}
+  if(a==='drop'){const prev=clean(t);logReason(t,'ألغيت: ما عادت مطلوبة');t.status='cancel';await saveT(t);coachQ.shift();toast('انشالت من القائمة (تلقاها في السلة)',async()=>{await dbSet('tasks/'+id,prev);toast('رجعت ↩︎');render()});coachStep();return}}
 async function coachPost(id,d){const t=S.tasks[id];if(!t.origDue)t.origDue=t.due;t.due=plus(d);t.postponed=(t.postponed||0)+1;await saveT(t);coachQ.shift();toast('📅 '+fdl(t.due));coachStep()}
 async function coachWait(id){const t=S.tasks[id];logReason(t,'سبب التأخير: بانتظار '+v('wf'));t.status='waiting';t.waitFor=v('wf');await saveT(t);coachQ.shift();coachStep()}
 
@@ -960,9 +979,9 @@ function shrink(file,max=1400,q=.8){return new Promise((res,rej)=>{const fr=new 
 async function onImgs(files){files=[...files];if(!files.length)return;
   if(imgTarget==='person'){const d=await shrink(files[0],320,.82);editN.photo=d;$('#pphoto').innerHTML=`<div class="pav"><img src="${d}"></div>`;return}
   toast('⏳ جاري حفظ الصور...');
-  for(const f of files){try{const full=await shrink(f);const th=await shrink(f,imgTarget==='info'?420:260,.72);const id=await blobPut(full);const a={id,k:'img',th,at:Date.now()};
-    if(imgTarget==='task'){const t=S.tasks[editT];t.atts=[...(t.atts||[]),a];await saveT(t)}else if(imgTarget==='note'||imgTarget==='info'){editN.atts=[...(editN.atts||[]),a]}}catch(e){toast('تعذر حفظ صورة')}}
-  if(imgTarget==='task')openTask(editT);else if(imgTarget==='note'||imgTarget==='info')$('#nAtt').innerHTML=(editN.atts||[]).map(a=>attHTML(a,'n')).join('');toast('✓ انحفظت')}
+  for(const f of files){try{const full=await shrink(f);const th=await shrink(f,imgTarget==='info'||imgTarget==='meas'?420:260,.72);const id=await blobPut(full);const a={id,k:'img',th,at:Date.now()};
+    if(imgTarget==='task'){const t=S.tasks[editT];t.atts=[...(t.atts||[]),a];await saveT(t)}else if(imgTarget==='note'||imgTarget==='info'||imgTarget==='meas'){editN.atts=[...(editN.atts||[]),a]}}catch(e){toast('تعذر حفظ صورة')}}
+  if(imgTarget==='task')openTask(editT);else if(imgTarget==='note'||imgTarget==='info'||imgTarget==='meas')$('#nAtt').innerHTML=(editN.atts||[]).map(a=>attHTML(a,'n')).join('');toast('✓ انحفظت')}
 $('#imgCam').addEventListener('change',e=>onImgs(e.target.files));$('#imgGal').addEventListener('change',e=>onImgs(e.target.files));
 function attHTML(a,kind,tid){const del=kind==='t'?`delAtt('${tid}','${a.id}')`:`editN.atts=editN.atts.filter(x=>x.id!=='${a.id}');blobDel('${a.id}');this.closest('.a').remove()`;
   return `<div class="a" onclick="viewAtt('${a.id}','${a.k}')">${a.k==='img'?`<img src="${a.th||''}">`:`🎙️<small>${a.dur?fmtDur(a.dur):'صوت'}</small>`}<button class="del" onclick="event.stopPropagation();${del}">×</button></div>`}
@@ -1020,7 +1039,7 @@ function openNote(id,mode){const n=id?S.notes[id]:{color:NCOL[1],tags:[],check:m
 function drawChk(){$('#nChk').innerHTML=editN.check.map((c,i)=>`<div class="step ${c.d?'dn':''}"><input type="checkbox" ${c.d?'checked':''} onchange="editN.check[${i}].d=this.checked;this.parentNode.classList.toggle('dn',this.checked)"><input style="border:0;padding:4px;background:transparent" value="${esc(c.t)}" oninput="editN.check[${i}].t=this.value" placeholder="بند..." onkeydown="if(event.key==='Enter'){editN.check.splice(${i+1},0,{t:'',d:false});drawChk();setTimeout(()=>document.querySelectorAll('#nChk input:not([type=checkbox])')[${i+1}].focus(),30)}"><button class="mini" style="width:28px;height:28px" onclick="editN.check.splice(${i},1);drawChk()">×</button></div>`).join('')}
 function noteData(){return{title:v('nt'),body:$('#nb').value,color:editN.color||'#ffffff',tags:v('ntag').split(/[،,]/).map(x=>x.trim().replace(/^#/,'')).filter(Boolean),personId:v('nper'),pin:$('#npin').checked,check:editN.check.filter(c=>c.t.trim()),atts:editN.atts||[],at:Date.now(),createdAt:editN.createdAt||Date.now()}}
 async function saveNote(){const d=noteData();if(!d.title&&!d.body.trim()&&!d.check.length&&!d.atts.length){toast('الملاحظة فاضية');return}await dbSet('notes/'+(editN._id||uid('n')),d);closeModal();toast('تم الحفظ ✓');render()}
-async function delNote(id){if(!await ask('حذف الملاحظة؟','حذف'))return openNote(id);for(const a of S.notes[id].atts||[])blobDel(a.id);await dbDel('notes/'+id);closeModal();render()}
+async function delNote(id){closeModal();await softDel('notes',id)}
 async function noteToTask(){const d=noteData();const title=d.title||d.body.split('\n')[0].slice(0,120);const nid=uid('t');
   await dbSet('tasks/'+nid,{title,details:d.title?d.body:d.body.split('\n').slice(1).join('\n'),personId:d.personId||'me',type:detectType(d.title+' '+d.body),pri:detectPri(d.body),due:detectDate(d.body)||defaultDue(2),status:'open',createdAt:Date.now(),steps:d.check.map(c=>({id:uid('s'),t:c.t,d:c.d})),atts:d.atts});
   toast('➡️ صارت مهمة');openTask(nid)}
@@ -1106,6 +1125,150 @@ function splitAnd(s){let rest=s.trim();const lv=rest.match(LEADV);if(lv)rest=res
   if(parts.length===2&&g<2&&!lv)return [s.trim()];
   if(parts.length>=3||g>=1)return parts;return [s.trim()]}
 
+/* ================= المقاسات ================= */
+const MCATS={rug:{l:'زوالي وفرش',ic:'🟫',c:'#b45309'},furn:{l:'أثاث وكنب',ic:'🛋️',c:'#7c3aed'},bath:{l:'مغاسل وسباكة',ic:'🚰',c:'#0891b2'},frame:{l:'لوحات وبراويز',ic:'🖼️',c:'#db2777'},
+  curtain:{l:'ستائر ونوافذ',ic:'🪟',c:'#0d9488'},appl:{l:'أجهزة وشاشات',ic:'📺',c:'#2563eb'},door:{l:'أبواب وفتحات',ic:'🚪',c:'#a16207'},car:{l:'السيارة',ic:'🚗',c:'#475569'},other:{l:'أخرى',ic:'📌',c:'#64748b'}};
+const MPLACES=['المجلس','الصالة','غرفة النوم','المطبخ','الحمام','المدخل','الحوش','المكتب','المزرعة','الملحق'];
+const RUGS=[[160,230],[200,300],[250,350],[300,400],[350,450],[400,500],[400,600],[500,700]];
+let MF={q:'',place:'',st:'all'},MU='cm';
+const mc=k=>MCATS[k]||MCATS.other;
+const cmTo=(v,u)=>u==='in'?r2(v/2.54):u==='m'?r2(v/100):u==='ft'?r2(v/30.48):r2(v);
+const UL={cm:'سم',m:'م',in:'إنش',ft:'قدم'};
+function mTask(m){return m.taskId&&S.tasks[m.taskId]||null}
+function mState(m){const t=mTask(m);if(m.bought||(t&&t.status==='done'))return 'have';if(m.need&&t&&isOpen(t))return 'need';return 'ref'}
+function dimTxt(m,u=MU){const d=m.dims||{};const f=x=>x?cmTo(+x,u):null;
+  if(m.shape==='round')return d.w?`⌀ ${f(d.w)} ${UL[u]}`:'';const a=[f(d.w),f(d.l),f(d.h)].filter(x=>x!=null);return a.length?a.join(' × ')+' '+UL[u]:''}
+function mDiagram(m,big){const d=m.dims||{};const W=big?300:150,H=big?190:96;const c=mc(m.cat).c;const w=+d.w||0,l=+d.l||0,h=+d.h||0;
+  const lab=(x)=>x?cmTo(x,MU)+' '+UL[MU]:'';const fs=big?14:11;
+  if(m.shape==='round'&&w){const r=Math.min(W,H)/2-16;return `<svg viewBox="0 0 ${W} ${H}" class="mdg"><circle cx="${W/2}" cy="${H/2}" r="${r}" fill="${c}22" stroke="${c}" stroke-width="2.5"/><line x1="${W/2-r}" y1="${H/2}" x2="${W/2+r}" y2="${H/2}" stroke="${c}" stroke-width="1.5" stroke-dasharray="4 3"/><text x="${W/2}" y="${H/2-6}" text-anchor="middle" font-size="${fs}" fill="${c}" font-weight="700">⌀ ${lab(w)}</text></svg>`}
+  const A=w||h||1,B=l||(w&&h?h:0)||0;const vert=!B&&h&&!w;
+  let rw,rh;if(vert){rw=W*0.22;rh=H-34}else{const k=Math.min((W-56)/A,(H-36)/(B||A*0.6));rw=A*k;rh=(B||A*0.6)*k}
+  const x0=(W-rw)/2+8,y0=(H-rh)/2+6;
+  const lw=vert?'':lab(w),ll=vert?lab(h):lab(B===h&&!l?h:l);
+  return `<svg viewBox="0 0 ${W} ${H}" class="mdg"><rect x="${x0}" y="${y0}" width="${rw}" height="${rh}" rx="${big?8:5}" fill="${c}1f" stroke="${c}" stroke-width="2.5"/>
+   ${lw?`<line x1="${x0}" y1="${y0-9}" x2="${x0+rw}" y2="${y0-9}" stroke="${c}" stroke-width="1.4" marker-start="url(#ar)" marker-end="url(#ar)"/><text x="${x0+rw/2}" y="${y0-14}" text-anchor="middle" font-size="${fs}" fill="${c}" font-weight="700">${lw}</text>`:''}
+   ${ll?`<line x1="${x0-9}" y1="${y0}" x2="${x0-9}" y2="${y0+rh}" stroke="${c}" stroke-width="1.4"/><text x="${x0-14}" y="${y0+rh/2}" text-anchor="middle" font-size="${fs}" fill="${c}" font-weight="700" transform="rotate(-90 ${x0-14} ${y0+rh/2})">${ll}</text>`:''}
+   ${h&&l&&w?`<text x="${x0+rw/2}" y="${y0+rh/2+5}" text-anchor="middle" font-size="${fs-1}" fill="${c}">ارتفاع ${lab(h)}</text>`:''}</svg>`}
+function mTips(m){const d=m.dims||{},w=+d.w||0,l=+d.l||0,h=+d.h||0;const T=[];
+  if(w&&l&&m.shape!=='round')T.push(`📐 المساحة ${r2(w*l/1e4)} م² · المحيط ${r2(2*(w+l)/100)} م`);
+  if(w)T.push(`🔁 بالإنش: ${dimTxt(m,'in')} · بالمتر: ${dimTxt(m,'m')}`);
+  if(m.cat==='rug'&&w&&l){const a=Math.max(w,l),b=Math.min(w,l);const fit=RUGS.filter(([x,y])=>y<=a-50&&x<=b-50).pop();
+    T.push(`🟫 لو هذا مقاس الغرفة: خل بين الزولية والجدار 25 إلى 45 سم. أنسب زولية تقريباً ${r2(b-60)}×${r2(a-60)} سم${fit?`، وأقرب مقاس جاهز في السوق ${fit[0]}×${fit[1]}`:''}`)}
+  if(m.cat==='frame'&&w)T.push(`🖼️ اللوحة المثالية عرضها ثلثين المساحة تقريباً: ${Math.round(w*0.6)} إلى ${Math.round(w*0.75)} سم، وخل منتصفها على ارتفاع 145 إلى 150 سم من الأرض`);
+  if(m.cat==='curtain'&&w)T.push(`🪟 عرض القماش ضعف عرض النافذة (${Math.round(w*2)} سم) عشان يطلع مكسّر حلو، والعمود أطول من النافذة بـ 20 إلى 30 سم من كل جهة (${Math.round(w+50)} سم)${h?`، وركّبه فوق النافذة بـ 15 سم`:''}`);
+  if(m.cat==='appl'&&w)T.push(`📺 أكبر شاشة تدخل هالعرض تقريباً ${Math.floor((w-4)/2.54/0.872)} إنش (بإطار 2 سم من كل جهة)`);
+  if(m.cat==='bath'&&w)T.push(`🚰 اختر مغسلة أو كبت عرضه ${Math.round(w-2)} سم أو أقل، وتأكد من مكان مخرج الماي قبل الشراء`);
+  if(m.cat==='door'&&w)T.push(`🚪 أي أثاث بيدخل من هنا لازم يكون أضيق من ${Math.round(w-3)} سم${h?` وأقصر من ${Math.round(h-3)} سم`:''}`);
+  if(m.cat==='furn'&&w&&l)T.push(`🛋️ خل ممر 60 إلى 90 سم حول الأثاث عشان المشي يكون مريح`);
+  if(m.tol)T.push(`↔️ المقبول: من ${Math.max(0,w-m.tol)} إلى ${w+ +m.tol} سم`);return T}
+function measCard(m){const c=mc(m.cat);const st=mState(m);const t=mTask(m);const img=(m.atts||[]).find(a=>a.k==='img');
+  return `<div class="mcard" style="--c:${c.c}" onclick="openMeas('${m._id}')">
+   <div class="mvis">${img?`<img src="${img.th}">`:mDiagram(m)}${img&&(m.dims||{}).w?`<div class="mbad">${dimTxt(m)}</div>`:''}</div>
+   <div class="mbody"><div class="small" style="color:var(--c);font-weight:600">${c.ic} ${esc(c.l)}${m.place?' · 📍 '+esc(m.place):''}${m.pin?' · 📌':''}</div>
+    <b>${esc(m.title||'بدون اسم')}</b><div class="mdim">${dimTxt(m)||'<span class="muted small">بدون مقاس</span>'}</div>
+    ${st==='need'?`<span class="chip s-${stOf(t)}">🛒 أبي أشتري · ${cdBox(t).n} ${cdBox(t).u}</span>`:st==='have'?'<span class="chip s-done">✅ اشتريته</span>':''}</div></div>`}
+function vMeas(){const q=norm(MF.q);const all=Object.values(S.meas);
+  let a=all.filter(m=>(!MF.place||m.place===MF.place)&&(MF.st==='all'||mState(m)===MF.st||(MF.st!=='all'&&MF.st===m.cat))&&(!q||norm([m.title,m.place,m.notes,mc(m.cat).l,dimTxt(m,'cm'),dimTxt(m,'in')].join(' ')).includes(q)));
+  a.sort((x,y)=>(mState(y)==='need')-(mState(x)==='need')||(y.pin?1:0)-(x.pin?1:0)||(y.at||0)-(x.at||0));
+  const places=[...new Set(all.map(m=>m.place).filter(Boolean))];const need=all.filter(m=>mState(m)==='need');
+  const late=need.filter(m=>stOf(mTask(m))==='late');
+  return `<div class="mhero"><div><div class="small" style="opacity:.9">مرجعك وقت الشراء</div><h2>📐 المقاسات</h2><div class="small">قِس مرة وحدة، واشترِ وأنت متأكد</div></div>
+   <div class="mstats"><div><b>${all.length}</b><small>مقاس</small></div><div><b>${need.length}</b><small>أبي أشتري</small></div><div><b>${all.filter(m=>mState(m)==='have').length}</b><small>اشتريته</small></div></div></div>
+  ${late.length?`<div class="lateBar" onclick="MF.st='need';render()"><span class="n">${late.length}</span><div style="flex:1">مشتريات متأخرة<div class="small" style="font-weight:500">المقاس جاهز عندك، ناقص بس المشوار 💪 ${esc(mTask(late[0]).title.slice(0,40))}</div></div><span>🛒</span></div>`:''}
+  <div class="btns" style="margin:0 0 10px"><button class="btn" onclick="openMeas()">＋ مقاس جديد</button><button class="btn sec2" onclick="openMeas(null,true)">📷 صوّر وقِس</button>
+   <div class="seg" style="margin:0;padding:0">${['cm','m','in'].map(u=>`<button class="${MU===u?'on':''}" onclick="MU='${u}';render()">${UL[u]}</button>`).join('')}</div></div>
+  <div class="filters"><input placeholder="🔍 دوّر باسم أو مكان أو رقم (مثل 300)" value="${esc(MF.q)}" oninput="MF.q=this.value;clearTimeout(window._mq);window._mq=setTimeout(()=>{render();const e=document.querySelector('.filters input');e.focus();e.setSelectionRange(e.value.length,e.value.length)},350)"></div>
+  <div class="seg"><button class="${MF.st==='all'?'on':''}" onclick="MF.st='all';render()">الكل</button><button class="${MF.st==='need'?'on':''}" onclick="MF.st='need';render()">🛒 أبي أشتري (${need.length})</button><button class="${MF.st==='have'?'on':''}" onclick="MF.st='have';render()">✅ اشتريته</button>${Object.entries(MCATS).filter(([k])=>all.some(m=>m.cat===k)).map(([k,x])=>`<button class="${MF.st===k?'on':''}" onclick="MF.st='${k}';render()">${x.ic} ${x.l}</button>`).join('')}</div>
+  ${places.length?`<div class="seg"><button class="${!MF.place?'on':''}" onclick="MF.place='';render()">📍 كل الأماكن</button>${places.map(p=>`<button class="${MF.place===p?'on':''}" onclick="MF.place='${esc(p)}';render()">${esc(p)}</button>`).join('')}</div>`:''}
+  ${a.length?`<div class="grid g2">${a.map(measCard).join('')}</div>`:`<div class="card empty"><div class="e">📏</div><b>قِس الحين، وارتاح وقت الشراء</b><p class="small">مثلاً: أرضية المجلس عشان الزولية، مكان المغسلة، الجدار اللي تبي تعلق عليه لوحة، النافذة للستارة، مكان الشاشة.</p><button class="btn" onclick="openMeas()">＋ أول مقاس</button></div>`}`}
+function openMeas(id,cam){if(!id){editMeas(null,cam);return}const m=S.meas[id];const c=mc(m.cat);const t=mTask(m);const st=mState(m);const imgs=(m.atts||[]).filter(a=>a.k==='img');
+  openModal(`<h3><span>${c.ic} ${esc(m.title||'')}</span><button class="x" onclick="closeModal()">×</button></h3>
+  <div class="mbig" style="--c:${c.c}">${mDiagram(m,true)}<div class="mnum">${dimTxt(m)||'-'}</div><div class="seg" style="justify-content:center;margin:6px 0 0">${['cm','m','in','ft'].map(u=>`<button class="${MU===u?'on':''}" onclick="MU='${u}';openMeas('${id}');render()">${UL[u]}</button>`).join('')}</div></div>
+  ${imgs.length?`<div class="att" style="margin-top:10px">${imgs.map(a=>`<div class="a" onclick="viewAtt('${a.id}','img')"><img src="${a.th}"></div>`).join('')}</div>`:''}
+  <div class="small" style="margin-top:10px">${m.place?'📍 '+esc(m.place)+' · ':''}<span class="chip" style="--c:${c.c};--s:${c.c}22">${c.ic} ${esc(c.l)}</span>${m.tol?' · سماحية ±'+m.tol+' سم':''}</div>
+  ${m.notes?`<p style="white-space:pre-wrap">${esc(m.notes)}</p>`:''}
+  ${mTips(m).length?`<div class="tips">${mTips(m).map(x=>`<div>${x}</div>`).join('')}</div>`:''}
+  ${st==='need'?`<div class="trow s-${stOf(t)}" style="grid-template-columns:1fr auto;margin-top:12px"><div><b>🛒 مهمة الشراء</b><div class="small muted">${t.list&&STO(t.list)?STO(t.list).ic+' '+esc(STO(t.list).n)+' · ':''}${fdl(t.due)}${m.budget?' · الميزانية '+money(m.budget):''}</div>${(t.steps||[]).length?`<div class="small">🧩 ${stepsInfo(t).d}/${stepsInfo(t).n}${(t.steps.find(s=>!s.d)||{}).t?' · التالي: '+esc(t.steps.find(s=>!s.d).t):''}</div>`:''}</div><div class="cdb"><b>${cdBox(t).n}</b><small>${cdBox(t).u}</small></div></div>
+   <div class="btns"><button class="btn ok" onclick="measBought('${id}')">✅ اشتريته</button><button class="btn sec2" onclick="startFocus('${t._id}',10)">▶️ 10 دقايق أدوّر له</button><button class="btn ghost" onclick="openTask('${t._id}')">تفاصيل المهمة</button></div>`
+   :st==='have'?`<div class="card" style="margin-top:12px;background:var(--greenSoft)">✅ اشتريته${m.boughtAt?' في '+fd(tsDate(m.boughtAt)):''}. المقاس باقي مرجع لك.</div>`
+   :`<button class="btn gold" style="margin-top:12px" onclick="editMeas('${id}',false,true)">🛒 أبي أشتري له شي</button>`}
+  <div class="btns" style="margin-top:14px"><button class="btn" onclick="editMeas('${id}')">✏️ تعديل</button><button class="btn ghost" onclick="storeMode('${id}')">📏 وضع المحل</button><button class="btn ghost" onclick="shareMeas('${id}')">📤 مشاركة</button></div>`)}
+function storeMode(id){const m=S.meas[id];openModal(`<div class="smode" style="--c:${mc(m.cat).c}"><button class="x" style="float:left" onclick="openMeas('${id}')">×</button><div class="small">${mc(m.cat).ic} ${esc(m.title)}</div>
+  ${['cm','in','m'].map(u=>`<div class="sbig"><b>${dimTxt(m,u)}</b></div>`).join('')}${m.tol?`<div>المقبول ±${m.tol} سم</div>`:''}${m.budget?`<div>💰 الميزانية ${money(m.budget)}</div>`:''}</div>`)}
+function editMeas(id,cam,buy){const m=id?S.meas[id]:{cat:'rug',shape:'rect',unit:'cm',dims:{},atts:[]};const u=m.unit||'cm';const t=id?mTask(m):null;
+  editN={...clean(m),_id:id||'',atts:[...(m.atts||[])]};const dv=x=>x?cmTo(+x,u):'';const need=buy||(m.need&&t&&isOpen(t));
+  openModal(`<h3>${id?'✏️ تعديل المقاس':'📐 مقاس جديد'}<button class="x" onclick="${id?`openMeas('${id}')`:'closeModal()'}">×</button></h3>
+  <div class="fsec" style="margin:0 0 6px">وش تقيس؟</div>
+  <div class="mcats">${Object.entries(MCATS).map(([k,x])=>`<button class="${m.cat===k?'on':''}" style="--c:${x.c}" onclick="editN.cat='${k}';document.querySelectorAll('.mcats button').forEach(b=>b.classList.remove('on'));this.classList.add('on')"><span>${x.ic}</span>${x.l}</button>`).join('')}</div>
+  <div class="form" style="margin-top:10px"><label class="full">الاسم<input id="mt" value="${esc(m.title||'')}" placeholder="مثال: أرضية المجلس، مكان المغسلة، جدار الصالة"></label>
+  <label>المكان<input id="mp" list="mpl" value="${esc(m.place||'')}" placeholder="المجلس"></label><datalist id="mpl">${[...new Set([...Object.values(S.meas).map(x=>x.place).filter(Boolean),...MPLACES])].map(p=>`<option>${esc(p)}</option>`).join('')}</datalist>
+  <label>الشكل<select id="msh"><option value="rect" ${m.shape!=='round'?'selected':''}>▭ مستطيل / مربع</option><option value="round" ${m.shape==='round'?'selected':''}>◯ دائري</option></select></label>
+  <label>الوحدة<select id="mu">${['cm','m','in'].map(x=>`<option value="${x}" ${u===x?'selected':''}>${UL[x]}</option>`).join('')}</select></label>
+  <label>العرض (أو القطر)<input id="mw" type="number" inputmode="decimal" value="${dv((m.dims||{}).w)}"></label>
+  <label>الطول / العمق<input id="ml" type="number" inputmode="decimal" value="${dv((m.dims||{}).l)}"></label>
+  <label>الارتفاع<input id="mh" type="number" inputmode="decimal" value="${dv((m.dims||{}).h)}"></label>
+  <label>السماحية ± (سم، اختياري)<input id="mtol" type="number" value="${m.tol||''}" placeholder="مثلاً 5"></label>
+  <label class="full">ملاحظات<div style="position:relative"><textarea id="mn" placeholder="مثال: من الجدار للجدار، بدون الباب. اللون المطلوب بيج">${esc(m.notes||'')}</textarea><button class="mini mic" id="mic_m" style="position:absolute;left:6px;bottom:8px" onclick="dictate('mn','mic_m')">🎤</button></div></label></div>
+  <div class="fsec" style="margin:12px 0 6px">📷 صورة المكان أو الشي</div><div class="att" id="nAtt">${editN.atts.map(a=>attHTML(a,'n')).join('')}</div>
+  <div class="btns"><button class="btn sm ghost" onclick="pickImg('meas','cam')">📷 تصوير</button><button class="btn sm ghost" onclick="pickImg('meas','gal')">🖼️ الاستديو</button></div>
+  <div class="buybox ${need?'on':''}" id="buyBox"><label style="display:flex;gap:10px;align-items:center;font-weight:700;cursor:pointer"><input type="checkbox" id="mneed" ${need?'checked':''} onchange="$('#buyBox').classList.toggle('on',this.checked)"> 🛒 أبي أشتري له شي (يصير مهمة بعداد وتنضاف لقائمة المحل)</label>
+   <div class="form buyf" style="margin-top:8px"><label>وش تبي تشتري؟<input id="mwhat" value="${esc(m.what||'')}" placeholder="زولية، مغسلة، برواز..."></label>
+   <label>متى ودك تخلص؟<input type="date" id="mdue" value="${t&&t.due||plus(7)}"></label>
+   <label>من وين؟<select id="mst"><option value="">بدون محل محدد</option>${Object.entries(STORES()).map(([k,x])=>`<option value="${k}" ${t&&t.list===k?'selected':''}>${x.ic} ${esc(x.n)}</option>`).join('')}</select></label>
+   <label>الميزانية (ر.س)<input id="mbud" type="number" value="${m.budget||''}"></label></div></div>
+  <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="mpin" ${m.pin?'checked':''}> 📌 تثبيت في الأعلى</label>
+  <div class="btns" style="margin-top:14px"><button class="btn big" onclick="saveMeas()">💾 حفظ</button>${id?`<button class="btn warn" onclick="delMeas('${id}')">🗑️ حذف</button>`:''}</div>`);
+  if(cam)setTimeout(()=>pickImg('meas','cam'),200)}
+async function saveMeas(){const u=v('mu');const toCm=x=>x===''?'':u==='m'?r2(+x*100):u==='in'?r2(+x*2.54):r2(+x);
+  const id=editN._id||uid('m');const old=S.meas[id]||{};
+  const m={...clean(old),cat:editN.cat||old.cat||'other',title:v('mt'),place:v('mp'),shape:v('msh'),unit:u,dims:{w:toCm(v('mw')),l:toCm(v('ml')),h:toCm(v('mh'))},tol:+v('mtol')||'',notes:$('#mn').value.trim(),atts:editN.atts||[],pin:$('#mpin').checked,at:Date.now(),createdAt:old.createdAt||Date.now(),what:v('mwhat'),budget:+v('mbud')||''};
+  if(!m.title&&!m.dims.w&&!m.atts.length){toast('اكتب اسم أو مقاس');return}if(!m.title)m.title=mc(m.cat).l;
+  const need=$('#mneed').checked;let t=old.taskId&&S.tasks[old.taskId];
+  if(need){const what=m.what||({rug:'زولية',bath:'مغسلة',frame:'لوحة',curtain:'ستارة',appl:'شاشة',furn:'أثاث'}[m.cat]||'غرض');
+    const title=`${what} لـ${m.place||m.title} (${dimTxt(m,'cm')||'المقاس محفوظ'})`;
+    const data={title,details:`📐 ${m.title}: ${dimTxt(m,'cm')}${m.tol?' ±'+m.tol+' سم':''}${m.budget?'\n💰 الميزانية '+m.budget+' ر.س':''}${m.notes?'\n'+m.notes:''}`,type:'buy',list:v('mst'),due:v('mdue')||plus(7),cost:m.budget||'',measId:id};
+    if(t&&isOpen(t)){Object.assign(t,data);await saveT(t)}
+    else{const tid=uid('t');await dbSet('tasks/'+tid,{...data,personId:'me',pri:2,status:'open',createdAt:Date.now(),atts:[],
+      steps:['دوّر أونلاين 10 دقايق وقارن 3 خيارات','خذ المقاس معك (افتح وضع المحل)','اشترِ أو اطلب','ركّب وتأكد إنه مضبوط'].map(s=>({id:uid('s'),t:s,d:false}))});m.taskId=tid;m.bought=false}
+    m.need=true}
+  else{m.need=false;if(t&&isOpen(t)){t.status='cancel';logReason(t,'ألغيت من المقاسات');await saveT(t)}}
+  await dbSet('meas/'+id,m);toast(need?'📐 انحفظ، وصارت عندك مهمة شراء بعداد 🛒':'📐 انحفظ المقاس');render();openMeas(id)}
+async function measBought(id){const m=S.meas[id];const t=mTask(m);m.bought=true;m.boughtAt=Date.now();await dbSet('meas/'+id,clean(m));if(t&&isOpen(t))await completeTask(t._id);else{celebrate('✅');render()}setTimeout(()=>openMeas(id),400)}
+async function delMeas(id){await softDel('meas',id);closeModal()}
+function shareMeas(id){const m=S.meas[id];const txt=`📐 ${m.title}${m.place?' ('+m.place+')':''}\n${dimTxt(m,'cm')}\n${dimTxt(m,'in')}${m.notes?'\n'+m.notes:''}`;if(navigator.share)navigator.share({text:txt}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank')}
+
+/* ================= سلة المحذوفات والترتيب الجماعي ================= */
+const DELN={tasks:['✅','مهمة'],notes:['📝','ملاحظة'],info:['📚','معلومة'],meas:['📐','مقاس'],people:['👤','شخص']};
+async function softDel(c,id,silent){const o=S[c][id];if(!o)return;const d={...clean(o),deleted:true,deletedAt:Date.now()};await dbSet(c+'/'+id,d);
+  if(!silent)toast(`🗑️ انحذف${c==='tasks'?'ت':''}، ويبقى في السلة 30 يوم`,async()=>{await restoreDel(c,id)});render()}
+async function restoreDel(c,id){const o=S.del[c]&&S.del[c][id];if(!o)return;const d=clean(o);delete d.deleted;delete d.deletedAt;await dbSet(c+'/'+id,d);toast('↩︎ رجعت');render()}
+async function purgeDel(c,id){const o=S.del[c][id];for(const a of o.atts||[])blobDel(a.id);delete S.del[c][id];try{await base.collection(c).doc(id).delete()}catch(e){}}
+function autoPurge(){Object.keys(S.del).forEach(c=>Object.values(S.del[c]||{}).forEach(o=>{if(Date.now()-(o.deletedAt||0)>30*864e5)purgeDel(c,o._id)}))}
+function vTrash(){const rows=[];Object.entries(S.del).forEach(([c,m])=>Object.values(m||{}).forEach(o=>rows.push([c,o])));rows.sort((a,b)=>(b[1].deletedAt||0)-(a[1].deletedAt||0));
+  const can=allT().filter(t=>t.status==='cancel').sort((a,b)=>(b.reasons||[]).slice(-1)[0]?.at-(a.reasons||[]).slice(-1)[0]?.at||0);
+  return `<div class="card" style="background:var(--priSoft)">🛟 <b>خط الرجعة:</b> أي شي تحذفه يبقى هنا 30 يوم، وأي طلب حطيته "ما عاد مطلوب" تقدر ترجعه بضغطة.</div>
+  <h2 class="sec">🗑️ المحذوفات (${rows.length})</h2>
+  ${rows.length?rows.map(([c,o])=>`<div class="trow s-cancel" style="grid-template-columns:auto 1fr auto"><span style="font-size:22px">${DELN[c][0]}</span><div><b>${esc(o.title||o.name||(o.body||'').slice(0,50)||DELN[c][1])}</b><div class="small muted">${DELN[c][1]} · انحذف ${fd(tsDate(o.deletedAt))} · ينمسح نهائياً بعد ${Math.max(0,30-dBetween(tsDate(o.deletedAt),today()))} يوم</div></div>
+   <div style="display:flex;gap:6px"><button class="btn sm ok" onclick="restoreDel('${c}','${o._id}')">↩︎ رجّع</button><button class="mini" title="حذف نهائي" onclick="ask('حذف نهائي بدون رجعة؟','حذف').then(y=>{if(y){purgeDel('${c}','${o._id}');render()}})">✕</button></div></div>`).join(''):'<div class="card empty"><div class="e">✨</div>السلة فاضية</div>'}
+  <h2 class="sec">⛔ اللي حطيته "ما عاد مطلوب" (${can.length})</h2>
+  ${can.length?can.map(t=>`<div class="trow s-cancel" style="grid-template-columns:1fr auto"><div onclick="openTask('${t._id}')"><b>${esc(t.title)}</b><div class="small muted">${esc(pName(t))}${(t.reasons||[]).length?' · '+esc(t.reasons.slice(-1)[0].r):''}</div></div><button class="btn sm ok" onclick="reopenTask('${t._id}')">↩︎ رجّعه مطلوب</button></div>`).join(''):'<div class="card empty">ما فيه شي</div>'}`}
+function bulkLate(){const L=openT().filter(t=>t.status==='open'&&stOf(t)==='late');if(!L.length){toast('ما فيه متأخرات 👏');return}const plan=smartPlan(L);
+  const days=Object.entries(plan.reduce((a,[,d])=>(a[d]=(a[d]||0)+1,a),{})).sort();
+  openModal(`<h3>📅 رتّب ${L.length} متأخرات بضغطة<button class="x" onclick="closeModal()">×</button></h3>
+  <p class="small muted" style="margin-top:-6px">بدل ما تحدد موعد لكل وحدة، اختر طريقة وحدة لهم كلهم. وتقدر تتراجع بعدها.</p>
+  <div class="opts"><button class="opt" style="border-color:var(--pri2)" onclick="applyPlan('smart')"><span class="e">🪄</span><div>وزّعها على الأيام الجاية بذكاء<small>العاجل والأقدم أول، ${+ST().goal||3} بالكثير كل يوم: ${days.map(([d,n])=>(d===today()?'اليوم':d===plus(1)?'بكرة':DAYN[pd(d).getDay()])+' '+n).join('، ')}</small></div></button>
+  <button class="opt" onclick="applyPlan(0)"><span class="e">📍</span><div>كلها لليوم</div></button>
+  <button class="opt" onclick="applyPlan(1)"><span class="e">🌅</span><div>كلها لبكرة</div></button>
+  <button class="opt" onclick="applyPlan(3)"><span class="e">📆</span><div>بعد 3 أيام<small>${fdl(plus(3))}</small></div></button>
+  <button class="opt" onclick="applyPlan('w')"><span class="e">🗓️</span><div>الأسبوع الجاي<small>${fdl(nextDow(0))}</small></div></button>
+  <button class="opt" onclick="coach()"><span class="e">🤖</span><div>وحدة وحدة مع المساعد<small>لو تبي تقرر لكل طلب لحاله</small></div></button></div>`)}
+function smartPlan(L){const cap=Math.max(1,+ST().goal||3);const load={};openT().filter(t=>t.status==='open'&&t.due&&stOf(t)!=='late').forEach(t=>load[t.due]=(load[t.due]||0)+1);
+  const s=L.slice().sort((a,b)=>(b.pri||2)-(a.pri||2)||lateDays(b)-lateDays(a));let d=0;return s.map(t=>{while((load[plus(d)]||0)>=cap)d++;const k=plus(d);load[k]=(load[k]||0)+1;return [t,k]})}
+async function applyPlan(mode){const L=openT().filter(t=>t.status==='open'&&stOf(t)==='late');const prev=L.map(t=>clean(t));const ids=L.map(t=>t._id);
+  const pl=mode==='smart'?smartPlan(L):L.map(t=>[t,mode==='w'?nextDow(0):plus(mode)]);
+  for(const[t,d]of pl){if(!t.origDue)t.origDue=t.due;t.due=d;t.postponed=(t.postponed||0)+1;logReason(t,'ترتيب جماعي إلى '+fd(d));await saveT(t)}
+  closeModal();toast(`📅 رتبت ${pl.length} ${pl.length===1?'مهمة':'مهام'} بضغطة`,async()=>{for(let i=0;i<ids.length;i++)await dbSet('tasks/'+ids[i],prev[i]);toast('رجعت مثل ما كانت ↩︎');render()});render()}
+
 /* ================= معلوماتي ================= */
 const ICATS={med:{l:'أدوية وعلاجات',ic:'💊',c:'#16a34a',f:['الاسم التجاري','استخدمته لـ','الجرعة','من وين أشتريه','السعر','تنبيه']},
   shop:{l:'محلات وفنيين',ic:'🔧',c:'#e09310',f:['التخصص','الجوال','الموقع','الأسعار','ليش مميز']},
@@ -1161,7 +1324,7 @@ async function saveInfo(){syncFl();const lbl=v('icat');const cat=Object.keys(ICA
   const d={cat,title:v('ititle'),body:$('#ibody').value.trim(),fields:editN.fields.filter(f=>f.k||f.v),atts:editN.atts||[],pin:$('#ipin').checked,at:Date.now(),createdAt:editN.createdAt||Date.now()};
   if(!d.title&&!d.body&&!d.atts.length&&!d.fields.some(f=>f.v)){toast('فاضية');return}
   const id=editN._id||uid('i');await dbSet('info/'+id,d);toast('تم الحفظ ✓');render();openInfo(id)}
-async function delInfo(id){if(!await ask('حذف هذي المعلومة؟','حذف'))return openInfo(id);for(const a of S.info[id].atts||[])blobDel(a.id);await dbDel('info/'+id);closeModal();render()}
+async function delInfo(id){closeModal();await softDel('info',id)}
 function shareInfo(id){const i=S.info[id];const txt=[icat(i.cat).ic+' '+(i.title||''),i.body,...(i.fields||[]).filter(f=>f.v).map(f=>f.k+': '+f.v)].filter(Boolean).join('\n');if(navigator.share)navigator.share({text:txt}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank')}
 
 /* ================= الإنجازات ================= */
@@ -1263,7 +1426,7 @@ function vSet(){const s=ST(),D=s.defDays||{},ai=s.ai||{};const TT=TYPES();const 
    <div class="fsec">📅 الموعد الافتراضي لو ما ذكرت موعد</div>
    <label>🔥 العاجل بعد (أيام)<input id="dH" type="number" value="${D.h??1}"></label><label>العادي بعد (أيام)<input id="dN" type="number" value="${D.n??3}"></label><label>🐢 غير المستعجل بعد (أيام)<input id="dL" type="number" value="${D.l??7}"></label>
    <div class="fsec">⚙️ السلوك</div>
-   <label style="flex-direction:row;gap:8px;align-items:center"><input type="checkbox" id="sCoach" ${s.coach!==false?'checked':''}> 🤖 المساعد يسألني عن المتأخرات يومياً</label>
+   <label style="flex-direction:row;gap:8px;align-items:center"><input type="checkbox" id="sCoach" ${s.coach===true?'checked':''}> 🤖 المساعد يفتح لحاله أول ما أفتح البرنامج ويسألني عن المتأخرات (مقفل افتراضياً)</label>
    <label style="flex-direction:row;gap:8px;align-items:center"><input type="checkbox" id="sSound" ${s.sound!==false?'checked':''}> 🔊 أصوات الإنجاز</label>
    <label style="flex-direction:row;gap:8px;align-items:center"><input type="checkbox" id="sAip" ${s.aiParse!==false?'checked':''}> 🤖 استخدم الذكاء الاصطناعي لتحليل الملصوق</label></div>
    <div class="btns"><button class="btn" onclick="saveGen()">حفظ</button></div></div>
@@ -1283,6 +1446,7 @@ function vSet(){const s=ST(),D=s.defDays||{},ai=s.ai||{};const TT=TYPES();const 
    <div class="form"><label>المزود<select id="aiProv"><option value="gemini" ${(ai.provider||'gemini')==='gemini'?'selected':''}>Google Gemini (مجاني)</option><option value="claude" ${ai.provider==='claude'?'selected':''}>Claude</option></select></label>
    <label>المفتاح<input id="aiKey" dir="ltr" type="password" value="${esc(ai.key||'')}" placeholder="${AIK?'يستخدم مفتاح الانتهاءات':'AIza...'}"></label><label>الموديل (اختياري)<input id="aiModel" dir="ltr" value="${esc(ai.model||'')}"></label></div>
    <div class="btns"><button class="btn sm" onclick="saveAI()">حفظ واختبار</button><span class="small" id="aiTest"></span></div></div>
+  <div class="card"><b>🗑️ سلة المحذوفات</b><p class="small muted">أي شي تحذفه يبقى 30 يوم وتقدر ترجعه.</p><button class="btn sec2" onclick="F.st='trash';go('tasks')">فتح السلة (${Object.values(S.del).reduce((a,m)=>a+Object.keys(m||{}).length,0)})</button></div>
   <div class="card"><b>💾 النسخ الاحتياطي</b><div class="btns"><button class="btn sec2" onclick="backup()">⬇️ تنزيل نسخة</button><button class="btn ghost" onclick="$('#restoreFile').click()">⬆️ استرجاع نسخة</button>${Object.keys(L).length?`<button class="btn ghost" onclick="resetLearn()">🧠 مسح ما تعلّمه</button>`:''}</div>
    <p class="small muted">الإحصائيات: ${Object.keys(S.people).length} شخص · ${allT().length} مهمة · ${Object.keys(S.notes).length} ملاحظة</p></div>`}
 async function saveStores(){const o={...(ST().stores||{})};Object.keys(STORES()).forEach(k=>{o[k]={...(o[k]||{}),ic:v('si_'+k)||'🏬',n:v('sn_'+k)||k,c:$('#sc_'+k).value,days:+v('sd_'+k)||0,next:v('sx_'+k),note:v('so_'+k)}});await dbSet('settings/main',{...clean(ST()),stores:o});toast('تم الحفظ ✓');render()}
