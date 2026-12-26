@@ -1,0 +1,16 @@
+name: فحص قواعد الحماية
+on: { push: { branches: [awla-rules-test] } }
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm i --no-save --silent google-auth-library firebase@12 @firebase/rules-unit-testing@5 firebase-tools@14
+      - env: { SA: "${{ secrets.FIREBASE_SERVICE_ACCOUNT_AWLA }}" }
+        run: node fetch.mjs
+      - run: npx firebase emulators:exec --only firestore --project demo-awla "node test.mjs"
