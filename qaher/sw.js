@@ -1,5 +1,5 @@
-const APP="qaher-app-2.1.2", FILES=["./","index.html","leaflet.css","leaflet.js","core.js","web.js","app.js","manifest.webmanifest","icon-180.png","icon-512.png"];
-self.addEventListener("install",e=>{ self.skipWaiting(); e.waitUntil(caches.open(APP).then(c=>c.addAll(FILES))); });
+const APP="qaher-app-2.2.0", FILES=["./","index.html","leaflet.css","leaflet.js","core.js","web.js","app.js","sync.js","manifest.webmanifest","icon-180.png","icon-512.png"];
+self.addEventListener("install",e=>{ self.skipWaiting(); e.waitUntil(caches.open(APP).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:"reload"}))))); });
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith("qaher-app-")&&x!==APP).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 const TILE=/^https:\/\/(tiles\.maps\.eox\.at|tile\.openstreetmap\.org|a\.tile\.opentopomap\.org)\//;
 self.addEventListener("fetch",e=>{ const u=e.request.url; if(e.request.method!=="GET") return;

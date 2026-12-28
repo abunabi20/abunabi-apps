@@ -656,13 +656,15 @@ function mergeGeo(g){ // المكرر ما ينضاف
   for(const r of g.R) if(!rs.has(rk(r))){ rs.add(rk(r)); routes.unshift(Object.assign({id:uid(),ts:r.tm&&r.tm[0]?r.tm[0]*1000:Date.now()},r)); b++; }
   savePoints(); saveRoutes(); return [a,b];
 }
+/* أي بيانات جاية من برا تمر من هنا: أنواع مضبوطة وترتيب ثابت */
+const _num=x=>typeof x==="number"&&isFinite(x), _id=x=>typeof x==="string"&&/^[\w-]{1,60}$/.test(x)?x:uid();
+function cleanPoint(p){ return p&&_num(p.lat)&&_num(p.lng)?{id:_id(p.id),lat:p.lat,lng:p.lng,name:String(p.name||"نقطة"),note:String(p.note||""),cat:String(p.cat||"عام"),ts:_num(p.ts)?p.ts:0,alert:_num(p.alert)?p.alert:0,hidden:!!p.hidden,photo:!!p.photo}:null; }
+function cleanRoute(r){ if(!r||!Array.isArray(r.pts)||r.pts.length<2||!r.pts.every(q=>Array.isArray(q)&&_num(q[0])&&_num(q[1]))) return null; const n=r.pts.length, arr=a=>Array.isArray(a)&&a.length===n&&a.every(x=>x==null||_num(x))?a:undefined;
+  return {id:_id(r.id),name:String(r.name||"مسار"),pts:r.pts.map(q=>[q[0],q[1]]),ele:arr(r.ele),tm:arr(r.tm),spd:arr(r.spd),br:Array.isArray(r.br)?r.br.filter(_num):[],ts:_num(r.ts)?r.ts:0,color:/^#[0-9a-f]{6}$/i.test(r.color)?r.color:undefined,hidden:!!r.hidden}; }
 async function importText(t){
   try{
     if(/^\s*\{/.test(t)){ const j=JSON.parse(t); if(j.app!=="qaher"||!Array.isArray(j.points)||!Array.isArray(j.routes)) throw new Error("هذا الملف ما هو نسخة احتياطية من قاهر الصحراء");
-      const num=x=>typeof x==="number"&&isFinite(x), id=x=>typeof x==="string"&&/^[\w-]{1,60}$/.test(x)?x:uid();
-      const P=j.points.filter(p=>p&&num(p.lat)&&num(p.lng)).map(p=>({id:id(p.id),lat:p.lat,lng:p.lng,name:String(p.name||"نقطة"),note:String(p.note||""),cat:String(p.cat||"عام"),ts:num(p.ts)?p.ts:Date.now(),alert:num(p.alert)?p.alert:0,hidden:!!p.hidden,photo:!!p.photo}));
-      const arr=(a,n)=>Array.isArray(a)&&a.length===n&&a.every(x=>x==null||num(x))?a:undefined;
-      const R=j.routes.filter(r=>r&&Array.isArray(r.pts)&&r.pts.length>1&&r.pts.every(q=>Array.isArray(q)&&num(q[0])&&num(q[1]))).map(r=>({id:id(r.id),name:String(r.name||"مسار"),pts:r.pts.map(q=>[q[0],q[1]]),ele:arr(r.ele,r.pts.length),tm:arr(r.tm,r.pts.length),spd:arr(r.spd,r.pts.length),br:Array.isArray(r.br)?r.br.filter(num):[],ts:num(r.ts)?r.ts:Date.now(),color:/^#[0-9a-f]{6}$/i.test(r.color)?r.color:undefined,hidden:!!r.hidden}));
+      const P=j.points.map(cleanPoint).filter(Boolean), R=j.routes.map(cleanRoute).filter(Boolean);
       if(!await choose("استرجاع نسخة احتياطية","فيها "+P.length+" نقطة و"+R.length+" مسار. اللي عندك ما ينمسح، والمكرر ما ينضاف.",[["استرجع",1,"primary"],["رجوع",0]])) return;
       for(const p of P) if(p.photo){ const s=j.photos&&j.photos[p.id]; if(typeof s==="string"&&/^data:image\/jpeg;base64,[\w+/=]+$/.test(s)) store("ph_"+p.id,s); else p.photo=false; }
       const [a,b]=mergeGeo({P,R}); status("رجعت "+a+" نقطة و"+b+" مسار",7000); return; }
@@ -781,13 +783,13 @@ const PAGES={
   },
   more(el){
     const st=AB?JSON.parse(AB.recState()):{battery:true}, tg=(k,t,d,v)=>'<div class="tog"><div>'+t+(d?"<small>"+d+"</small>":"")+'</div><button data-g="'+k+'" class="'+(v?"on":"")+'">'+(v?"شغال":"مقفل")+"</button></div>";
-    el.innerHTML='<h2>المزيد</h2><button id="mS" class="danger" style="width:100%;padding:15px">🆘 طوارئ وإرسال موقعي</button>'
+    el.innerHTML='<h2>المزيد</h2><button id="mY" class="primary" style="width:100%;padding:15px;margin-bottom:4px">🔄 مزامنة مع جهازي الثاني</button><p class="counts" style="margin:0 0 8px">'+(store("qa_syncAt")?"آخر مزامنة "+dateStr(store("qa_syncAt"))+" "+timeStr(new Date(store("qa_syncAt"))):"ما سويت مزامنة للحين")+'</p><button id="mS" class="danger" style="width:100%;padding:15px">🆘 طوارئ وإرسال موقعي</button>'
       +'<button id="mK" style="width:100%;padding:13px;margin-top:8px">🚘 أرسل لشاشة السيارة (كار بلاي)</button><h3>التتبع والتنبيه</h3>'+(st.battery?"":'<p class="note">⚠️ جوالك ممكن يوقف التسجيل إذا انقفلت الشاشة.</p><button id="mB" class="primary" style="width:100%">إصلاح: السماح بالعمل في الخلفية</button>')
       +tg("voice","تنبيه صوتي بالعربي","مع الاهتزاز والنغمة",cfg.voice)+tg("keep","الشاشة ما تطفي","وقت الإرشاد أو وضع السيارة",cfg.keep)+'<label>نبهني إذا بعدت عن الخط</label><select id="mO" style="width:100%"><option value="40">40 متر</option><option value="80">80 متر</option><option value="150">150 متر</option><option value="300">300 متر</option></select><div class="row"><button id="mV">🔊 جرّب التنبيه</button></div>'
       +'<label>صيغة الإحداثيات</label><select id="mF" style="width:100%"><option value="dec">عشري 26.420000, 50.100000</option><option value="dms">درجات ودقائق وثواني</option><option value="utm">UTM</option></select>'
-      +'<h3>ملفاتي</h3><div class="two"><button id="mBk" class="primary">💾 نسخة احتياطية</button><button id="mBs">📤 إرسال النسخة</button><button id="mI">📥 استيراد أو استرجاع</button><button id="mX">تصدير GPX للكل</button></div><p class="note">بياناتك محفوظة على جوالك فقط. خذ نسخة احتياطية كل فترة وأرسلها لنفسك، وتسترجعها من زر الاستيراد. الاستيراد يقبل GPX و KML ونسخة التطبيق، وتقدر تفتح ملف GPX من الواتساب مباشرة.</p>'
-      +(KV?'<h3>المساحة</h3><div class="row"><span class="counts" id="mZ"></span><button id="mW" class="fixed danger">مسح الخرائط المحفوظة</button></div>':"")+'<p class="counts">قاهر الصحراء 2.1، '+points.length+" نقطة و"+routes.length+" مسار</p>";
-    $("#mO").value=String(cfg.off); $("#mF").value=cfg.fmt; $("#mS").onclick=sos; $("#mK").onclick=()=>carSheet(); if($("#mB")) $("#mB").onclick=batteryHelp;
+      +'<h3>ملفاتي</h3><div class="two"><button id="mBk" class="primary">💾 نسخة احتياطية</button><button id="mBs">📤 إرسال النسخة</button><button id="mI">📥 استيراد أو استرجاع</button><button id="mX">تصدير GPX للكل</button></div><p class="note">بياناتك على جوالك، وتنرسل لحسابك في Firebase فقط إذا ضغطت مزامنة. خذ نسخة احتياطية كل فترة وأرسلها لنفسك، وتسترجعها من زر الاستيراد. الاستيراد يقبل GPX و KML ونسخة التطبيق، وتقدر تفتح ملف GPX من الواتساب مباشرة.</p>'
+      +(KV?'<h3>المساحة</h3><div class="row"><span class="counts" id="mZ"></span><button id="mW" class="fixed danger">مسح الخرائط المحفوظة</button></div>':"")+'<p class="counts">قاهر الصحراء 2.2، '+points.length+" نقطة و"+routes.length+" مسار</p>";
+    $("#mO").value=String(cfg.off); $("#mF").value=cfg.fmt; $("#mS").onclick=sos; $("#mY").onclick=syncNow; $("#mK").onclick=()=>carSheet(); if($("#mB")) $("#mB").onclick=batteryHelp;
     el.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{ const k=b.dataset.g; cfg[k]=!cfg[k]; saveCfg(); b.classList.toggle("on",cfg[k]); b.textContent=cfg[k]?"شغال":"مقفل"; if(k==="voice"&&KV) KV.setVoice(cfg.voice); if(k==="keep") keepOn(); });
     $("#mO").onchange=e=>{ cfg.off=+e.target.value; saveCfg(); if(guide&&guide.type==="line") startGuide(guide.line,guide.name,guide.back); }; $("#mF").onchange=e=>{ cfg.fmt=e.target.value; saveCfg(); }; $("#mV").onclick=()=>{ if(KV) KV.testVoice(); if(AB) status("إذا سمعت النغمة بدون كلام، نزّل الصوت العربي من إعدادات الجوال، تحويل النص إلى كلام",9000); };
     $("#mBk").onclick=()=>backup(false); $("#mBs").onclick=()=>backup(true); $("#mI").onclick=()=>$("#fileInput").click(); $("#mX").onclick=()=>outFile("qaher-alsahra.gpx",gpx(points,routes),false);
