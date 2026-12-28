@@ -1,0 +1,136 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="قاهر الصحراء"><meta name="theme-color" content="#06281e"><title>قاهر الصحراء</title><link rel="stylesheet" href="leaflet.css"><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--g:#0b3d2e;--gd:#06281e;--sand:#e8b34b;--cream:#fffdf4;--ink:#17352a;--line:#e3d5ae;--red:#b3261e;--blue:#1a73e8}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:var(--g);color:var(--ink);overflow:hidden;font-size:15px}
+#app{position:fixed;top:0;right:0;bottom:0;left:0;padding-top:env(safe-area-inset-top);background:var(--gd);display:flex;flex-direction:column}
+button,select,input,textarea{font-family:inherit;font-size:15px;border-radius:12px;border:1px solid #c9a44c;padding:10px 12px;background:#fff8e7;color:var(--ink)}
+button{cursor:pointer;font-weight:700;line-height:1.3}
+button:active{transform:scale(.97)}
+button.primary{background:var(--sand);border-color:var(--sand)}
+button.danger{background:#fdecea;border-color:#d9534f;color:#8b1e1e}
+button.go{background:var(--blue);border-color:var(--blue);color:#fff}
+button.on{background:var(--g);color:#ffd97a;border-color:#ffd97a}
+button:disabled{opacity:.5}
+#topbar{display:flex;gap:6px;align-items:center;padding:8px;background:var(--gd);color:#fff;flex:0 0 auto}
+#topbar .title{font-weight:800;font-size:17px;margin-inline-end:auto;white-space:nowrap}
+#topbar button{padding:8px 10px;font-size:14px}
+#gps{font-size:12px;border-radius:20px;padding:5px 9px;background:#53641f;color:#fff;border:0;white-space:nowrap}
+#gps.bad{background:#8b1e1e}#gps.ok{background:#1d7a4f}
+#stage{position:relative;overflow:hidden;flex:1;min-height:0}
+#map{position:absolute;top:0;right:0;bottom:0;left:0;--nr:0deg;background:#e9dcc0}
+.leaflet-container{font-family:inherit}
+body.night .leaflet-tile-pane{filter:brightness(.55) saturate(.7) sepia(.25)}
+body.night #map{background:#4b412c}
+.col{position:absolute;z-index:1000;top:8px;display:flex;flex-direction:column;gap:7px}
+#colR{right:8px}#colL{left:8px}
+.col button{width:46px;height:46px;padding:0;border-radius:50%;font-size:20px;line-height:1;box-shadow:0 1px 5px rgba(0,0,0,.35);border-color:#d8c189}
+.col button.off{opacity:.55;filter:grayscale(1)}
+.col button.on{background:var(--blue);border-color:#fff}
+#bottom{position:absolute;z-index:1000;bottom:13px;left:0;right:0;padding:8px;display:flex;flex-direction:column;gap:7px;pointer-events:none}
+#bottom>*{pointer-events:auto}
+#status{background:rgba(6,40,30,.95);color:#ffe9b0;border-radius:12px;padding:9px 12px;font-size:14px;display:none;line-height:1.6}
+.dock{background:rgba(6,40,30,.96);color:#fff;border-radius:16px;padding:10px;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+.dock .btns{display:flex;gap:6px}.dock .btns button{flex:1;padding:11px 4px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;text-align:center;margin-bottom:8px}
+.grid4 b{display:block;font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.grid4 span{font-size:11.5px;color:#cfe0d4}
+.dock .hint{font-size:13px;color:#ffe9b0;margin:0 2px 8px;line-height:1.6}
+.dock .hint.warn{color:#ffb4a8;font-weight:700}
+.guide{display:flex;align-items:center;gap:10px}
+.guide.off{background:rgba(139,30,30,.97)}
+.guide .arr{flex:0 0 50px;height:50px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center}
+.guide .arr svg{transition:transform .3s linear}
+.guide .i{flex:1;min-width:0}
+.guide .t{font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.guide .big{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.guide .d{color:#ffe9b0;font-size:13px;line-height:1.5}
+.guide button{padding:10px}
+#tabs{display:flex;background:var(--gd);padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:5px;flex:0 0 auto}
+#tabs button{flex:1;background:#0e4d39;color:#fff;border-color:#0e4d39;padding:11px 2px;font-size:14px}
+#tabs button.on{background:var(--sand);color:var(--ink)}
+.panel{position:absolute;z-index:1100;top:0;right:0;bottom:0;left:0;background:var(--cream);overflow-y:auto;padding:14px;display:none}
+.panel.open{display:block}
+.panel h2{margin:2px 0 10px;color:var(--g);font-size:20px}.panel h3{margin:18px 0 8px;color:var(--g);font-size:16px}
+.row{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.row>*{flex:1;min-width:0}.row .fixed{flex:0 0 auto}
+.item{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin:8px 0}
+.item .name{font-weight:800;font-size:16px;overflow-wrap:anywhere}
+.item .meta{color:#4f5e55;font-size:13px;margin-top:3px;line-height:1.7;overflow-wrap:anywhere}
+.item .actions{display:flex;gap:6px;margin-top:8px}.item .actions button{flex:1;padding:9px 4px;font-size:14px}
+.item.is-hidden{opacity:.55}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-inline-end:6px}
+.note{background:#fdf3d8;border:1px solid var(--sand);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.75}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin:8px 0}
+.counts{font-size:14px;color:#33513f;line-height:1.9}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:9px 2px;border-bottom:1px solid #efe5c8;font-size:15px}
+.kv b{font-variant-numeric:tabular-nums;text-align:left}
+.tog{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid #efe5c8;font-weight:700}
+.tog small{display:block;font-weight:400;color:#4f5e55;margin-top:2px;line-height:1.5}
+.tog button{flex:0 0 74px;padding:9px 4px}
+label{font-weight:700;color:var(--g);display:block;margin:10px 0 4px}
+#sheet{position:fixed;top:0;right:0;bottom:0;left:0;z-index:3000;background:rgba(0,0,0,.45);display:none;align-items:flex-end}
+#sheet.open{display:flex}
+#sheet .box{background:var(--cream);width:100%;max-height:88%;overflow-y:auto;border-radius:20px 20px 0 0;padding:18px 16px}
+#sheet h2{margin:0 0 8px;font-size:19px;color:var(--g);overflow-wrap:anywhere}
+#sheet input,#sheet select,#sheet textarea{width:100%}
+#sheet p{line-height:1.75;margin:8px 0}
+.cats{display:flex;flex-wrap:wrap;gap:6px}.cats button{padding:8px 10px;font-size:14px}
+.prof{width:100%;height:110px;display:block;background:#fff;border:1px solid var(--line);border-radius:12px;margin:6px 0 2px}
+.pin{width:30px;height:30px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:#fff;border:2px solid var(--g);display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.pin i{transform:rotate(45deg);font-style:normal;font-size:15px}
+.pin.alert{border-color:var(--red)}
+.pin-label{background:rgba(255,255,255,.92);border:1px solid #c9a44c;border-radius:6px;padding:1px 6px;font-size:12px;font-weight:800;color:var(--ink);white-space:nowrap}
+.lab{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}.lab::before{display:none}.lab .pin-label{display:block;transform:rotate(var(--nr));transform-origin:50% calc(100% + 35px)}
+.up{transform:rotate(var(--nr))}.up.tip{width:30px;height:30px;transform-origin:15px 35px}
+body.rot .leaflet-popup-content-wrapper{transform:rotate(var(--nr));transform-origin:50% calc(100% + 20px)}body.rot .leaflet-popup-tip-container,body.rot .leaflet-popup-close-button{display:none}
+body.rot #map{will-change:transform}
+#attr{position:absolute;z-index:900;bottom:0;right:0;background:rgba(255,255,255,.75);font-size:9.5px;padding:0 5px;direction:ltr;line-height:13px;color:#333}
+#btnFollow svg{display:block;margin:auto}#btnFollow.head{box-shadow:0 0 0 3px #e8b34b}
+.route-label{display:inline-block;transform:translate(-50%,-50%) rotate(var(--nr));background:rgba(11,61,46,.92);border:1px solid var(--sand);border-radius:8px;padding:2px 8px;font-size:12px;font-weight:800;color:#ffe9b0;white-space:nowrap}
+.poi-icon{background:rgba(255,255,255,.95);border:1.5px solid var(--g);border-radius:50%;width:26px;height:26px;line-height:24px;text-align:center;font-size:15px}
+.fuel-icon{background:rgba(255,255,255,.7);border:1px solid rgba(192,57,43,.55);border-radius:50%;width:21px;height:21px;line-height:19px;text-align:center;font-size:12px}
+.me{width:40px;height:40px;border-radius:50%;background:rgba(26,115,232,.95);border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center}
+.me svg{transition:transform .3s linear}
+.leaflet-popup-content{line-height:1.7;margin:12px}.leaflet-popup-content button{margin:5px 0 0 5px;padding:7px 10px;font-size:14px}
+.prog{height:10px;border-radius:6px;background:#eadfbd;overflow:hidden;margin:8px 0}.prog i{display:block;height:100%;width:0;background:var(--g)}
+.bigc{font-size:23px;font-weight:800;direction:ltr;text-align:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 6px;font-variant-numeric:tabular-nums}
+input[type=range]{padding:0;border:0;background:none;width:100%;accent-color:#e8b34b}
+body.car{font-size:18px}
+body.car button,body.car input,body.car select{font-size:18px}
+body.car .col button{width:62px;height:62px;font-size:28px}
+body.car #tabs button{padding:17px 1px;font-size:16px}
+body.car .grid4 b{font-size:26px}body.car .grid4 span{font-size:14px}
+body.car .guide .big{font-size:28px}body.car .guide .arr{flex-basis:72px;height:72px}body.car .guide .arr svg{width:48px;height:48px}
+body.car .dock .btns button{padding:17px 4px}
+body.car .pin-label,body.car .route-label{font-size:16px}
+@media (orientation:landscape) and (max-height:560px){#bottom{left:auto;width:min(440px,54%)}#colR{right:auto;left:60px}.col{gap:4px;top:5px}
+.col button,body.car .col button{width:47px;height:47px;font-size:21px}#topbar{padding:4px 8px}#tabs{padding:4px 6px}#tabs button,body.car #tabs button{padding:8px 2px;font-size:15px}
+#status{font-size:13px;padding:6px 10px}.dock{padding:7px 9px}.dock .hint{margin-bottom:5px;font-size:12px}.grid4{margin-bottom:4px}body.car .grid4 b,.grid4 b{font-size:19px}body.car .grid4 span{font-size:11px}
+body.car .guide .big,.guide .big{font-size:20px}body.car .guide .arr,.guide .arr{flex-basis:46px;height:46px}body.car .guide .arr svg{width:32px;height:32px}body.car .dock .btns button,.dock .btns button{padding:9px 3px;font-size:14px}}
+@media (min-width:900px) and (min-height:561px){#bottom{left:auto;width:clamp(400px,32%,560px)}#colR{right:auto;left:84px}#colL{left:10px}.col button,body.car .col button{width:66px;height:66px;font-size:30px}body.car .grid4 b{font-size:28px}
+#tabs button,body.car #tabs button{padding:16px 2px;font-size:19px}.panel{left:auto;width:clamp(460px,42%,680px);box-shadow:-4px 0 20px rgba(0,0,0,.3)}#sheet{align-items:center;justify-content:center}#sheet .box{width:min(620px,80%);border-radius:20px}}
+#gate{position:fixed;top:0;right:0;bottom:0;left:0;z-index:5000;background:#06281e;display:flex;align-items:center;justify-content:center;padding:20px}#gate form{width:100%;max-width:360px;background:#fffdf4;border-radius:20px;padding:24px 20px;text-align:center}#gate h1{margin:4px 0;font-size:24px;color:#0b3d2e}#gate input,#gate button{width:100%;margin-top:10px;font-size:16px;padding:13px}#gM{min-height:24px;color:#8b1e1e;font-weight:700}</style></head><body>
+<div id="app">
+<div id="topbar"><span class="title">🏜️ قاهر الصحراء</span><button id="gps">GPS</button><button id="btnLayers">🗺️ الخريطة</button><button id="btnCar" aria-label="وضع السيارة">🚗</button></div>
+<div id="stage">
+  <div id="map"></div><div id="attr"></div>
+  <div class="col" id="colR"><button id="btnLocate" aria-label="موقعي">📍</button><button id="btnFollow" aria-label="المتابعة ودوران الخريطة"><svg width="28" height="28" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#fff" stroke="#17352a"/><path d="M12 2.5 L15.2 12 L8.8 12Z" fill="#d32f2f"/><path d="M12 21.5 L15.2 12 L8.8 12Z" fill="#8a9a92"/></svg></button><button id="btnMark" aria-label="علّم مكاني">🚩</button><button id="btnAddTap" aria-label="نقطة باللمس">➕</button></div>
+  <div class="col" id="colL"><button id="zIn" aria-label="تقريب">＋</button><button id="zOut" aria-label="تبعيد">－</button><button id="btnMeasure" aria-label="قياس ورسم مسار">📏</button><button id="btnNight" aria-label="وضع الليل">🌙</button><button id="btnLabels" aria-label="الأسماء">🏷️</button></div>
+  <div id="bottom">
+    <div id="status" role="status"></div>
+    <div id="tool" class="dock" hidden></div>
+    <div id="guide" class="dock guide" hidden><div class="arr"><svg width="34" height="34" viewBox="0 0 24 24"><path d="M12 2 L19 21 L12 16.5 L5 21 Z" fill="#0b3d2e"/></svg></div><div class="i"><div class="t"></div><div class="big"></div><div class="d"></div></div><button id="btnGuideStop" class="danger">إنهاء</button></div>
+    <div id="dock" class="dock"></div>
+  </div>
+  <section class="panel" id="panel-layers"></section>
+  <section class="panel" id="panel-points"></section>
+  <section class="panel" id="panel-routes"></section>
+  <section class="panel" id="panel-day"></section>
+  <section class="panel" id="panel-more"></section>
+</div>
+<nav id="tabs"><button data-tab="map" class="on">الخريطة</button><button data-tab="points">نقاطي</button><button data-tab="routes">مساراتي</button><button data-tab="day">البر اليوم</button><button data-tab="more">المزيد</button></nav>
+</div>
+<div id="sheet"><div class="box" role="dialog"></div></div>
+<input type="file" id="fileInput" style="display:none"><input type="file" id="photoInput" accept="image/*" style="display:none">
+<script src="leaflet.js"></script><script src="core.js"></script><script src="gate.js"></script><script src="web.js"></script></body></html>
