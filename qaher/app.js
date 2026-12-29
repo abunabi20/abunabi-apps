@@ -133,7 +133,7 @@ function viewBounds(){ if(!RL) return map.getBounds(); const st=$("#stage"), c=m
 setInterval(()=>{ if(RL&&myPos&&!map._animatingZoom&&map.latLngToContainerPoint(myPos).distanceTo([RL.R,RL.R])>3) map.setView(myPos,map.getZoom(),{animate:false}); },1200);
 map.on("zoomend",()=>{ if(RL&&myPos) map.setView(myPos,map.getZoom(),{animate:false}); }); // السهم يثبت مكانه بعد أي تقريب
 if(window.ResizeObserver) new ResizeObserver(()=>{ if(RL) layoutMap(); }).observe($("#bottom"));
-const groups={}; ["landmarks","tracks","power","water","fuel","caves","poi","truffle","routes","points","recording","guide","tool","me"].forEach(k=>groups[k]=L.layerGroup().addTo(map));
+const groups={}; ["landmarks","tracks","power","water","fuel","caves","poi","truffle","routes","points","recording","guide","tool","find","me"].forEach(k=>groups[k]=L.layerGroup().addTo(map));
 const COLORS = {landmarks:"#8a5a00", tracks:"#b3541e", power:"#6a3fb5", water:"#0b6fa4",
   fuel:"#c0392b", caves:"#4a2c14", poi:"#0e7a5f"};
 const LAYER_KEYS = ["landmarks","tracks","power","water","fuel","caves","poi"];
@@ -386,7 +386,7 @@ function drawPoints(){
 let pq="",pcat="",psort="near";
 function listPoints(){
   const box=$("#pointsList"); if(!box) return;
-  let a=points.filter(p=>(!pcat||p.cat===pcat)&&(!pq||(p.name+" "+p.note).includes(pq)));
+  let a=points.filter(p=>(!pcat||p.cat===pcat)&&(!pq||norm(p.name+" "+p.note).includes(norm(pq))));
   if(psort==="near"&&myPos) a=a.map(p=>[haversine(myPos,[p.lat,p.lng]),p]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
   if(psort==="name") a=a.slice().sort((x,y)=>x.name.localeCompare(y.name,"ar"));
   box.innerHTML=a.length?a.map(p=>'<div class="item'+(p.hidden?" is-hidden":"")+'"><div class="name">'+catIcon(p.cat)+" "+esc(p.name)+(p.hidden?" (مخفية)":"")+'</div><div class="meta">'+esc(p.cat)+(p.note?"، "+esc(p.note):"")+(p.alert?"، 🔔 تنبيه على "+p.alert+" م":"")
@@ -439,7 +439,7 @@ function drawRoutes(){
 }
 let rq="";
 function listRoutes(){
-  const box=$("#routesList"); if(!box) return; const a=routes.filter(r=>!rq||r.name.includes(rq));
+  const box=$("#routesList"); if(!box) return; const a=routes.filter(r=>!rq||norm(r.name).includes(norm(rq)));
   box.innerHTML=a.length?a.map(r=>'<div class="item'+(r.hidden?" is-hidden":"")+'"><div class="name"><span class="dot" style="background:'+esc(r.color||RCOL[0])+'"></span>'+esc(r.name)+(r.hidden?" (مخفي)":"")+'</div><div class="meta">'+fmtDist(len(r))+(r.tm&&r.tm.length>1?"، "+fmtDur(r.tm[r.tm.length-1]-r.tm[0]):"")+"، "+dateStr(r.ts)
     +(myPos?"، أوله يبعد "+fmtDist(haversine(myPos,r.pts[0])):"")+'</div><div class="actions"><button data-a="go" data-id="'+esc(r.id)+'" class="primary">🧭 امش عليه</button><button data-a="show" data-id="'+esc(r.id)+'">عرض</button><button data-a="more" data-id="'+esc(r.id)+'">تفاصيل</button></div></div>').join(""):'<p class="note">ما فيه مسارات. سجل مسارك من الزر الأحمر في الخريطة، أو استورد ملف.</p>';
 }
@@ -788,7 +788,7 @@ const PAGES={
       +tg("voice","تنبيه صوتي بالعربي","مع الاهتزاز والنغمة",cfg.voice)+tg("keep","الشاشة ما تطفي","وقت الإرشاد أو وضع السيارة",cfg.keep)+'<label>نبهني إذا بعدت عن الخط</label><select id="mO" style="width:100%"><option value="40">40 متر</option><option value="80">80 متر</option><option value="150">150 متر</option><option value="300">300 متر</option></select><div class="row"><button id="mV">🔊 جرّب التنبيه</button></div>'
       +'<label>صيغة الإحداثيات</label><select id="mF" style="width:100%"><option value="dec">عشري 26.420000, 50.100000</option><option value="dms">درجات ودقائق وثواني</option><option value="utm">UTM</option></select>'
       +'<h3>ملفاتي</h3><div class="two"><button id="mBk" class="primary">💾 نسخة احتياطية</button><button id="mBs">📤 إرسال النسخة</button><button id="mI">📥 استيراد أو استرجاع</button><button id="mX">تصدير GPX للكل</button></div><p class="note">بياناتك على جوالك، وتنرسل لحسابك في Firebase فقط إذا ضغطت مزامنة. خذ نسخة احتياطية كل فترة وأرسلها لنفسك، وتسترجعها من زر الاستيراد. الاستيراد يقبل GPX و KML ونسخة التطبيق، وتقدر تفتح ملف GPX من الواتساب مباشرة.</p>'
-      +(KV?'<h3>المساحة</h3><div class="row"><span class="counts" id="mZ"></span><button id="mW" class="fixed danger">مسح الخرائط المحفوظة</button></div>':"")+'<p class="counts">قاهر الصحراء 2.2، '+points.length+" نقطة و"+routes.length+" مسار</p>";
+      +(KV?'<h3>المساحة</h3><div class="row"><span class="counts" id="mZ"></span><button id="mW" class="fixed danger">مسح الخرائط المحفوظة</button></div>':"")+'<p class="counts">قاهر الصحراء 2.3، '+points.length+" نقطة و"+routes.length+" مسار</p>";
     $("#mO").value=String(cfg.off); $("#mF").value=cfg.fmt; $("#mS").onclick=sos; $("#mY").onclick=syncNow; $("#mK").onclick=()=>carSheet(); if($("#mB")) $("#mB").onclick=batteryHelp;
     el.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{ const k=b.dataset.g; cfg[k]=!cfg[k]; saveCfg(); b.classList.toggle("on",cfg[k]); b.textContent=cfg[k]?"شغال":"مقفل"; if(k==="voice"&&KV) KV.setVoice(cfg.voice); if(k==="keep") keepOn(); });
     $("#mO").onchange=e=>{ cfg.off=+e.target.value; saveCfg(); if(guide&&guide.type==="line") startGuide(guide.line,guide.name,guide.back); }; $("#mF").onchange=e=>{ cfg.fmt=e.target.value; saveCfg(); }; $("#mV").onclick=()=>{ if(KV) KV.testVoice(); if(AB) status("إذا سمعت النغمة بدون كلام، نزّل الصوت العربي من إعدادات الجوال، تحويل النص إلى كلام",9000); };

@@ -24,5 +24,5 @@ window.TRUFFLE_SPOTS=[];
       await Promise.all([0,1,2].map(async()=>{ while(job===my&&i<a.length){ const [z,x,y]=a[i++].split("/"), u="https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/"+z+"/"+y+"/"+x+".jpg"; try{ if(!await c.match(u)){ const r=await fetch(u); if(!r.ok) throw 0; await c.put(u,r); } ok++; }catch(e){ bad++; } if((ok+bad)%10===0&&job===my) nativeDl(ok,bad,a.length,false); } })); if(job===my) nativeDl(ok,bad,a.length,true); },
     dlCancel(){ job++; }, async tileSize(){ try{ return (await navigator.storage.estimate()).usage||0; }catch(e){ return 0; } }, tileWipe(){ job++; caches.delete("qaher-sat"); caches.delete("qaher-view"); } };
   if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
-  ready.then(()=>{ const s=document.createElement("script"); s.src="app.js"; s.onload=()=>{ const y=document.createElement("script"); y.src="sync.js"; document.body.appendChild(y); }; document.body.appendChild(s); });
+  ready.then(()=>{ const s=document.createElement("script"); s.src="app.js"; s.onload=()=>{ const y=document.createElement("script"); y.src="sync.js"; document.body.appendChild(y); const z=document.createElement("script"); z.src="search.js"; document.body.appendChild(z); }; document.body.appendChild(s); });
 })();
