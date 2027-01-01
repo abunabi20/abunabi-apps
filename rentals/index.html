@@ -2,6 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0f766e">
@@ -158,6 +160,9 @@ tfoot td{font-weight:700;background:#faf8f3}
 
 <script>
 /* ============ ثوابت ============ */
+const APP_VER='2027.01.01-3';
+(function(){try{fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/APP_VER='([^']+)'/);
+  if(m&&m[1]!==APP_VER){const k='rl_'+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,'1');location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}}}).catch(()=>{})}catch(e){}})();
 const LAYOUT={
   1:{side:'شمال يمين',floor:'الدور الأرضي'},
   2:{side:'جنوب يسار',floor:'الدور الأرضي'},
