@@ -37,15 +37,24 @@ body.night #map{background:#4b412c}
 .grid4 span{font-size:11.5px;color:#cfe0d4}
 .dock .hint{font-size:13px;color:#ffe9b0;margin:0 2px 8px;line-height:1.6}
 .dock .hint.warn{color:#ffb4a8;font-weight:700}
-.guide{display:flex;align-items:center;gap:10px}
-.guide.off{background:rgba(139,30,30,.97)}
-.guide .arr{flex:0 0 50px;height:50px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center}
-.guide .arr svg{transition:transform .3s linear}
-.guide .i{flex:1;min-width:0}
-.guide .t{font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.guide .big{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
-.guide .d{color:#ffe9b0;font-size:13px;line-height:1.5}
-.guide button{padding:10px}
+#guide,#dock{color:#fff;background:rgba(6,40,30,var(--hud,.35));border-radius:14px;text-shadow:0 0 4px #000,0 0 3px #000,0 1px 2px #000;pointer-events:none!important}
+#guide{display:flex;align-items:center;gap:9px;padding:6px 8px}
+#guide.off{background:rgba(160,20,20,.72)}
+#guide .arr{flex:0 0 42px;height:42px;border-radius:50%;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center}
+#guide .arr svg{transition:transform .3s linear}
+#guide .i{flex:1;min-width:0;line-height:1.35}
+#guide .l1{display:flex;align-items:center;gap:5px;white-space:nowrap}
+#guide .big{font-size:19px;font-variant-numeric:tabular-nums;background:#ffc93c;color:#10261d;text-shadow:none;border-radius:8px;padding:0 7px}
+#guide .tag{font-size:12px;font-weight:700}#guide .time{font-weight:800;font-size:13.5px;margin-inline-start:auto}
+#guide .d{font-size:14px;font-weight:700;margin-top:3px}#guide .t{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#guide button{pointer-events:auto;flex:0 0 38px;height:38px;padding:0;border-radius:50%;background:rgba(255,255,255,.88);border:0;color:#8b1e1e;font-size:17px}
+#status{margin:0 54px;pointer-events:none!important}#dock{display:flex;flex-wrap:wrap;justify-content:space-around;padding:4px 10px;font-size:16px;font-variant-numeric:tabular-nums}#dock .hint{flex-basis:100%;font-size:13px;color:#ffd0c8;font-weight:700;text-align:center}
+.col button.rec{background:#ffd3cf;border-color:#f3a9a2}.col button.rec span{display:block;width:20px;height:20px;border-radius:50%;background:#ef7f77;margin:auto}
+.col button.rec.live{background:#b00016;border-color:#fff;animation:pulse 1.6s infinite}.col button.rec.live span{background:#fff;border-radius:5px}.col button.rec.paused{background:#d98200;animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(176,0,22,.7)}100%{box-shadow:0 0 0 14px rgba(176,0,22,0)}}
+.col button.back{background:#1a73e8;border-color:#fff}.col #btnPark{background:#ffe6cf}.col #btnPark.live{background:#e07b00;border-color:#fff}
+#sheet .grid4 span{color:#4f5e55}
+.hrow{display:flex;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid #efe5c8;line-height:1.6}.hic{flex:0 0 46px;height:46px;border-radius:50%;border:1px solid #d8c189;background:#fff8e7;display:flex;align-items:center;justify-content:center;font-size:20px}.hic.rec{background:#b00016}.hic.rec::before{content:"";width:16px;height:16px;border-radius:4px;background:#fff}.hic.rec{font-size:0}
 #tabs{display:flex;background:var(--gd);padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:5px;flex:0 0 auto}
 #tabs button{flex:1;background:#0e4d39;color:#fff;border-color:#0e4d39;padding:11px 2px;font-size:14px}
 #tabs button.on{background:var(--sand);color:var(--ink)}
@@ -98,30 +107,27 @@ body.rot #map{will-change:transform}
 input[type=range]{padding:0;border:0;background:none;width:100%;accent-color:#e8b34b}
 body.car{font-size:18px}
 body.car button,body.car input,body.car select{font-size:18px}
-body.car .col button{width:62px;height:62px;font-size:28px}
+body.car .col{gap:5px}body.car .col button{width:56px;height:56px;font-size:26px}
 body.car #tabs button{padding:17px 1px;font-size:16px}
-body.car .grid4 b{font-size:26px}body.car .grid4 span{font-size:14px}
-body.car .guide .big{font-size:28px}body.car .guide .arr{flex-basis:72px;height:72px}body.car .guide .arr svg{width:48px;height:48px}
-body.car .dock .btns button{padding:17px 4px}
+body.car #guide .big{font-size:28px}body.car #guide .tag,body.car #guide .d{font-size:17px}body.car #guide .time{font-size:20px}body.car #guide .arr{flex-basis:58px;height:58px}body.car #guide .arr svg{width:40px;height:40px}body.car #dock{font-size:21px}body.car .dock .btns button{padding:17px 4px}
 body.car .pin-label,body.car .route-label{font-size:16px}
-@media (orientation:landscape) and (max-height:560px){#bottom{left:auto;width:min(440px,54%)}#colR{right:auto;left:60px}.col{gap:4px;top:5px}
-.col button,body.car .col button{width:47px;height:47px;font-size:21px}#topbar{padding:4px 8px}#tabs{padding:4px 6px}#tabs button,body.car #tabs button{padding:8px 2px;font-size:15px}
-#status{font-size:13px;padding:6px 10px}.dock{padding:7px 9px}.dock .hint{margin-bottom:5px;font-size:12px}.grid4{margin-bottom:4px}body.car .grid4 b,.grid4 b{font-size:19px}body.car .grid4 span{font-size:11px}
-body.car .guide .big,.guide .big{font-size:20px}body.car .guide .arr,.guide .arr{flex-basis:46px;height:46px}body.car .guide .arr svg{width:32px;height:32px}body.car .dock .btns button,.dock .btns button{padding:9px 3px;font-size:14px}}
-@media (min-width:900px) and (min-height:561px){#bottom{left:auto;width:clamp(400px,32%,560px)}#colR{right:auto;left:84px}#colL{left:10px}.col button,body.car .col button{width:66px;height:66px;font-size:30px}body.car .grid4 b{font-size:28px}
+@media (orientation:landscape) and (max-height:560px){#bottom{left:116px;right:116px;padding:3px}#status{margin:0}.col{gap:4px;top:5px;max-height:calc(100% - 8px);flex-wrap:wrap}#colL{direction:ltr}
+.col button,body.car .col button{width:46px;height:46px;font-size:20px}#topbar{padding:4px 8px}#tabs{padding:4px 6px}#tabs button,body.car #tabs button{padding:8px 2px;font-size:15px}
+#status{font-size:13px;padding:6px 10px}body.car #guide .big{font-size:22px}body.car #guide .tag,body.car #guide .d{font-size:14px}body.car #guide .time{font-size:16px}body.car #guide .arr{flex-basis:44px;height:44px}body.car #dock{font-size:16px}.dock .btns button,body.car .dock .btns button{padding:9px 3px;font-size:14px}}
+@media (min-width:900px) and (min-height:561px){#status{margin:0}#bottom{left:96px;right:96px;max-width:680px;margin:0 auto}.col{max-height:calc(100% - 20px);flex-wrap:wrap}#colL{direction:ltr}.col button,body.car .col button{width:66px;height:66px;font-size:30px}
 #tabs button,body.car #tabs button{padding:16px 2px;font-size:19px}.panel{left:auto;width:clamp(460px,42%,680px);box-shadow:-4px 0 20px rgba(0,0,0,.3)}#sheet{align-items:center;justify-content:center}#sheet .box{width:min(620px,80%);border-radius:20px}}
 </style></head><body>
 <div id="app">
-<div id="topbar"><span class="title">🏜️ قاهر الصحراء</span><button id="gps">GPS</button><button id="btnLayers">🗺️ الخريطة</button><button id="btnCar" aria-label="وضع السيارة">🚗</button></div>
+<div id="topbar"><span class="title">🏜️ قاهر الصحراء</span><button id="gps">GPS</button><button id="btnLayers" aria-label="الخريطة والطبقات">🗺️</button><button id="btnCar" aria-label="وضع السيارة">🚗</button></div>
 <div id="stage">
   <div id="map"></div><div id="attr"></div>
-  <div class="col" id="colR"><button id="btnFind" aria-label="بحث">🔍</button><button id="btnLocate" aria-label="موقعي">📍</button><button id="btnFollow" aria-label="المتابعة ودوران الخريطة"><svg width="28" height="28" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#fff" stroke="#17352a"/><path d="M12 2.5 L15.2 12 L8.8 12Z" fill="#d32f2f"/><path d="M12 21.5 L15.2 12 L8.8 12Z" fill="#8a9a92"/></svg></button><button id="btnMark" aria-label="علّم مكاني">🚩</button><button id="btnAddTap" aria-label="نقطة باللمس">➕</button></div>
-  <div class="col" id="colL"><button id="zIn" aria-label="تقريب">＋</button><button id="zOut" aria-label="تبعيد">－</button><button id="btnMeasure" aria-label="قياس ورسم مسار">📏</button><button id="btnNight" aria-label="وضع الليل">🌙</button><button id="btnLabels" aria-label="الأسماء">🏷️</button></div>
+  <div class="col" id="colR"><button id="btnFollow" aria-label="المتابعة ودوران الخريطة"><svg width="28" height="28" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#fff" stroke="#17352a"/><path d="M12 2.5 L15.2 12 L8.8 12Z" fill="#d32f2f"/><path d="M12 21.5 L15.2 12 L8.8 12Z" fill="#8a9a92"/></svg></button><button id="btnRec" class="rec" aria-label="سجل مساري"><span></span></button><button id="btnBack" class="back" aria-label="ارجع على نفس الخط" hidden>↩️</button><button id="btnMark" aria-label="علّم مكاني">🚩</button><button id="btnPark" aria-label="وقفت هنا">🚙</button><button id="btnLocate" aria-label="موقعي">📍</button><button id="btnFind" aria-label="بحث">🔍</button></div>
+  <div class="col" id="colL"><button id="zIn" aria-label="تقريب">＋</button><button id="zOut" aria-label="تبعيد">－</button><button id="btnAddTap" aria-label="نقطة باللمس">➕</button><button id="btnMeasure" aria-label="قياس ورسم مسار">📏</button><button id="btnNight" aria-label="وضع الليل">🌙</button><button id="btnLabels" aria-label="الأسماء">🏷️</button><button id="btnHelp" aria-label="شرح الأيقونات">❓</button></div>
   <div id="bottom">
     <div id="status" role="status"></div>
     <div id="tool" class="dock" hidden></div>
-    <div id="guide" class="dock guide" hidden><div class="arr"><svg width="34" height="34" viewBox="0 0 24 24"><path d="M12 2 L19 21 L12 16.5 L5 21 Z" fill="#0b3d2e"/></svg></div><div class="i"><div class="t"></div><div class="big"></div><div class="d"></div></div><button id="btnGuideStop" class="danger">إنهاء</button></div>
-    <div id="dock" class="dock"></div>
+<div id="dock" hidden></div>
+    <div id="guide" hidden><div class="arr"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2 L19 21 L12 16.5 L5 21 Z" fill="#0b3d2e"/></svg></div><div class="i"><div class="l1"><b class="big"></b><span class="tag"></span><span class="time"></span></div><div class="d"></div><div class="t"></div></div><button id="btnGuideStop" aria-label="إنهاء الإرشاد">✕</button></div>
   </div>
   <section class="panel" id="panel-layers"></section>
   <section class="panel" id="panel-points"></section>

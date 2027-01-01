@@ -8,17 +8,17 @@ function score(name,q){ const n=bare(name); if(!n) return 0; if(n===q) return 4;
 const GAZ_BOX=[]; for(const a of [24,26.1,28.2]) for(const b of [44,46.6,49.2]) GAZ_BOX.push([a,b,+(a+2.1).toFixed(1),+(b+2.6).toFixed(1)]);
 const GTYPE={city:"مدينة",town:"مدينة",village:"قرية",hamlet:"هجرة",locality:"موقع",isolated_dwelling:"عزبة",suburb:"حي",neighbourhood:"حي",peak:"جبل",dune:"طعس",wadi:"وادي",valley:"وادي",spring:"عين",water_well:"بئر",cave_entrance:"دحل",sand:"رمال",sinkhole:"دحل",island:"جزيرة",bay:"خليج",beach:"شاطي"};
 let gazBusy=false;
-async function gazLoad(){ // دليل أسماء الشرقية والكويت، يتحمل مرة وحدة
+async function gazLoad(renew){ // دليل أسماء الشرقية والكويت، يتحمل مرة وحدة
   if(gazBusy) return; if(!navigator.onLine){ status("تحتاج نت لتحميل الدليل"); return; } gazBusy=true;
-  const old=store("qa_gaz")||{done:{},list:[]}, seen=new Set(old.list.map(x=>x[0]+x[1].toFixed(3)+x[2].toFixed(3))); let fail=0, k=0;
+  const old=!renew&&store("qa_gaz")||{done:{},list:[]}, seen=new Set(old.list.map(x=>x[0]+x[1].toFixed(3)+x[2].toFixed(3))); let fail=0, k=0;
   for(const b of GAZ_BOX){ k++; if(old.done[b]) continue; status("جاري تحميل دليل الأماكن "+k+" من "+GAZ_BOX.length+"…",0); const B="("+b.join(",")+")";
     try{ const r=await fetch("https://overpass-api.de/api/interpreter",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"data="+encodeURIComponent('[out:json][timeout:60];(node["place"]["name"]'+B+';node["natural"]["name"]'+B+';node["man_made"="water_well"]["name"]'+B+';way["place"]["name"]'+B+';way["natural"]["name"]'+B+';way["waterway"]["name"]'+B+";);out center tags;")});
       if(!r.ok) throw 0; const j=await r.json(); if(j.remark&&/error|timed out/i.test(j.remark)) throw 0;
       for(const e of j.elements||[]){ const t=e.tags||{}, la=e.lat!=null?e.lat:e.center&&e.center.lat, lo=e.lon!=null?e.lon:e.center&&e.center.lon, n=t["name:ar"]||t.name; if(la==null||!n) continue; const key=n+la.toFixed(3)+lo.toFixed(3); if(seen.has(key)) continue; seen.add(key);
         const alt=[t.name,t["name:en"],t.alt_name].filter(x=>x&&x!==n).join(" "); old.list.push([n,+la.toFixed(5),+lo.toFixed(5),t.place||t.natural||t.waterway||t.man_made||"",alt]); }
-      old.done[b]=1; store("qa_gaz",old); }catch(e){ fail++; }
+      old.done[b]=1; if(!renew) store("qa_gaz",old); }catch(e){ fail++; }
     await new Promise(r=>setTimeout(r,1500)); }
-  gazBusy=false; layerNames=null; status(fail?"تحمل جزء من الدليل ("+old.list.length+" اسم). الخادم زحمة، اضغط مرة ثانية ويكمل الناقص":"تم ✅ "+old.list.length+" اسم مكان تقدر تبحث فيها بدون نت",9000); return !fail;
+  if(renew&&!fail) store("qa_gaz",old); gazBusy=false; layerNames=null; status(fail?"تحمل جزء من الدليل ("+old.list.length+" اسم). الخادم زحمة، اضغط مرة ثانية ويكمل الناقص":"تم ✅ "+old.list.length+" اسم مكان تقدر تبحث فيها بدون نت",9000); return !fail;
 }
 let layerNames=null;
 function offlineNames(){ if(layerNames) return layerNames; const o=[], seen=new Set(), add=(n,la,lo,t,alt)=>{ const k=n+la.toFixed(3)+lo.toFixed(3); if(!seen.has(k)){ seen.add(k); o.push({name:n,lat:la,lng:lo,type:t,alt}); } };
