@@ -514,7 +514,9 @@ function vPay(){
   h+=ins.map(i=>{const s=iStatus(i);const late=s==='late'||s==='partial';return`<div class="card"><div class="inst"><div style="display:flex;gap:10px"><div class="ubadge" style="width:38px;height:38px;font-size:16px">${i.unit}</div><div>
     <b>${esc(i.tenant.name||'-')}</b> <span class="chip st-${s}">${STL[s]}${!i.active?' · أرشيف':''}</span>
     <div class="small muted">الفترة ${fd(i.due)} إلى ${fd(i.to)}</div>
-    <div class="small">الاستحقاق: <b>${fd(i.due)}</b> <span class="muted">(${hij(i.due)})</span>${late?` · <span style="color:var(--red)">متأخر ${dBetween(i.due,t)} يوم</span>`:s==='upcoming'?` · <span class="muted">بعد ${dBetween(t,i.due)} يوم</span>`:''}</div></div></div>
+    <div class="small">الاستحقاق: <b>${fd(i.due)}</b> <span class="muted">(${hij(i.due)})</span>${late?` · <span style="color:var(--red)">متأخر ${dBetween(i.due,t)} يوم</span>`:s==='upcoming'?` · <span class="muted">بعد ${dBetween(t,i.due)} يوم</span>`:''}</div>
+    ${i.entries.length?`<div class="small">${s==='paid'?'تاريخ التسديد':'دفعات مستلمة'}: ${(()=>{const es=[...i.entries].sort((a,b)=>(a.date||'').localeCompare(b.date||''));const last=s==='paid'?payDoneDate(i):'';const dl=last?dBetween(i.due,last):null;
+      return es.map(e=>`<b style="color:var(--green)">${fd(e.date)}</b>${es.length>1?` <span class="muted">(${money(e.amount)})</span>`:''}`).join(' · ')+(e=>e)(dl===null?'':dl>0?` <span class="muted">· بعد ${dl} يوم من الاستحقاق</span>`:dl<0?` <span class="muted">· قبل الاستحقاق بـ ${-dl} يوم</span>`:` <span class="muted">· في يوم الاستحقاق</span>`)+(es.some(e=>e.method==='رصيد افتتاحي')?' <span class="muted">(رصيد افتتاحي)</span>':'')})()}</div>`:''}</div></div>
     <div class="amt">${money(i.amount)}${i.paid>0&&s!=='paid'?`<div class="small" style="color:var(--green)">مدفوع ${money(i.paid)}</div>`:''}</div></div>
     ${i.amount?`<div class="bar"><i style="width:${Math.min(100,i.paid/i.amount*100)}%"></i></div>`:''}
     <div class="btns"><button class="btn sm" onclick="payModal('${i.id}')">${s==='paid'?'📄 التفاصيل':'➕ تسجيل دفعة'}</button>
