@@ -88,28 +88,67 @@ function moon(date){ const s=29.530588853, a=(((date/864e5)-(Date.UTC(2000,0,6,1
   const i=Math.round(a/s*8)%8; return {pct:Math.round(l*100),icon:["🌑","🌒","🌓","🌔","🌕","🌖","🌗","🌘"][i],name:["محاق","هلال","تربيع أول","أحدب متزايد","بدر","أحدب متناقص","تربيع ثاني","هلال آخر الشهر"][i]}; }
 /* صيغ الإحداثيات */
 function toDMS(v,pos,neg){ const s=v<0?neg:pos; v=Math.abs(v); let d=Math.floor(v), m=Math.floor((v-d)*60), x=((v-d)*60-m)*60; if(x>=59.95){ x=0; if(++m===60){ m=0; d++; } } return d+"°"+String(m).padStart(2,"0")+"'"+x.toFixed(1).padStart(4,"0")+'"'+s; }
-function toUTM(lat,lng){
-  const a=6378137,f=1/298.257223563,k=.9996,e2=f*(2-f),ep=e2/(1-e2), z=Math.floor((lng+180)/6)+1, l0=((z-1)*6-177)*RAD, p=lat*RAD;
+const WGS={a:6378137,f:1/298.257223563}, INT24={a:6378388,f:1/297}, AIN=[-143,-236,7]; // عين العبد 1970 للسعودية (قيم NIMA)
+const BANDS="CDEFGHJKLMNPQRSTUVWXX", bandOf=la=>BANDS[Math.max(0,Math.min(20,Math.floor((la+80)/8)))], z2=(x,n)=>String(x).padStart(n,"0");
+function utmFwd(lat,lng,el,zone){
+  const {a,f}=el||WGS,k=.9996,e2=f*(2-f),ep=e2/(1-e2), z=zone||Math.floor((lng+180)/6)+1, l0=((z-1)*6-177)*RAD, p=lat*RAD;
   const N=a/Math.sqrt(1-e2*Math.sin(p)**2),T=Math.tan(p)**2,C=ep*Math.cos(p)**2,A=Math.cos(p)*(lng*RAD-l0);
   const M=a*((1-e2/4-3*e2**2/64-5*e2**3/256)*p-(3*e2/8+3*e2**2/32+45*e2**3/1024)*Math.sin(2*p)+(15*e2**2/256+45*e2**3/1024)*Math.sin(4*p)-(35*e2**3/3072)*Math.sin(6*p));
   const E=k*N*(A+(1-T+C)*A**3/6+(5-18*T+T*T+72*C-58*ep)*A**5/120)+5e5;
-  let n=k*(M+N*Math.tan(p)*(A*A/2+(5-T+9*C+4*C*C)*A**4/24+(61-58*T+T*T+600*C-330*ep)*A**6/720)); if(lat<0) n+=1e7;
-  return z+"CDEFGHJKLMNPQRSTUVWXX"[Math.max(0,Math.min(20,Math.floor((lat+80)/8)))]+" "+Math.round(E)+" "+Math.round(n);
+  let n=k*(M+N*Math.tan(p)*(A*A/2+(5-T+9*C+4*C*C)*A**4/24+(61-58*T+T*T+600*C-330*ep)*A**6/720)); if(lat<0) n+=1e7; return {z,E,n};
 }
-function fmtCoord(lat,lng,f){ return f==="dms"?toDMS(lat,"N","S")+" "+toDMS(lng,"E","W"):f==="utm"?toUTM(lat,lng):lat.toFixed(6)+", "+lng.toFixed(6); }
-function parseCoord(t){
-  t=String(t).replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/٫/g,".").replace(/،/g,",").replace(/%2C/gi,",").trim();
-  const ok=(a,b)=>Math.abs(a)<=90&&Math.abs(b)<=180?[a,b]:null;
-  let m=[...t.matchAll(/(\d+(?:\.\d+)?)\s*[°ºd]\s*(?:(\d+(?:\.\d+)?)\s*['′’m]\s*)?(?:(\d+(?:\.\d+)?)\s*(?:["″”s]|''|’’)\s*)?([NSEW])/gi)];
-  if(m.length>=2){ const v=x=>(+x[1]+(+x[2]||0)/60+(+x[3]||0)/3600)*(/[SW]/i.test(x[4])?-1:1); const la=m.find(x=>/[NS]/i.test(x[4])), lo=m.find(x=>/[EW]/i.test(x[4])); return la&&lo?ok(v(la),v(lo)):null; }
+function utmInv(z,E,n,south,el){
+  const {a,f}=el||WGS,k=.9996,e2=f*(2-f),ep=e2/(1-e2),x=E-5e5,y=south?n-1e7:n,mu=y/k/(a*(1-e2/4-3*e2**2/64-5*e2**3/256)),q=Math.sqrt(1-e2),e1=(1-q)/(1+q);
+  const p=mu+(3*e1/2-27*e1**3/32)*Math.sin(2*mu)+(21*e1**2/16-55*e1**4/32)*Math.sin(4*mu)+(151*e1**3/96)*Math.sin(6*mu)+(1097*e1**4/512)*Math.sin(8*mu);
+  const C=ep*Math.cos(p)**2,T=Math.tan(p)**2,N=a/Math.sqrt(1-e2*Math.sin(p)**2),R=a*(1-e2)/(1-e2*Math.sin(p)**2)**1.5,D=x/(N*k);
+  const la=p-N*Math.tan(p)/R*(D*D/2-(5+3*T+10*C-4*C*C-9*ep)*D**4/24+(61+90*T+298*C+45*T*T-252*ep-3*C*C)*D**6/720), lo=(D-(1+2*T+C)*D**3/6+(5-2*C+28*T-3*C*C+8*ep+24*T*T)*D**5/120)/Math.cos(p);
+  return [la/RAD,(z-1)*6-177+lo/RAD];
+}
+function datum(lat,lng,A,B,d){ // نقل بين مرجعين بثلاث إزاحات
+  const e=A.f*(2-A.f),p=lat*RAD,l=lng*RAD,N=A.a/Math.sqrt(1-e*Math.sin(p)**2),X=N*Math.cos(p)*Math.cos(l)+d[0],Y=N*Math.cos(p)*Math.sin(l)+d[1],Z=N*(1-e)*Math.sin(p)+d[2],g=B.f*(2-B.f),r=Math.hypot(X,Y); let q=Math.atan2(Z,r*(1-g));
+  for(let i=0;i<6;i++){ const n=B.a/Math.sqrt(1-g*Math.sin(q)**2); q=Math.atan2(Z+g*n*Math.sin(q),r); } return [q/RAD,Math.atan2(Y,X)/RAD]; }
+function toUTM(lat,lng){ const u=utmFwd(lat,lng); return u.z+bandOf(lat)+" "+Math.round(u.E)+" "+Math.round(u.n); }
+function toAin(lat,lng){ const c=datum(lat,lng,WGS,INT24,AIN.map(x=>-x)), u=utmFwd(c[0],c[1],INT24); return u.z+bandOf(lat)+" "+Math.round(u.E)+" "+Math.round(u.n); }
+const MC=["ABCDEFGH","JKLMNPQR","STUVWXYZ"], MR="ABCDEFGHJKLMNPQRSTUV";
+function toMGRS(lat,lng){ const u=utmFwd(lat,lng), e=Math.floor(u.E), n=Math.floor(u.n); return u.z+bandOf(lat)+" "+MC[(u.z-1)%3][Math.floor(e/1e5)-1]+MR[(Math.floor(n/1e5)+(u.z%2?0:5))%20]+" "+z2(e%1e5,5)+" "+z2(n%1e5,5); }
+function fromMGRS(z,b,c,r,e,n){ const ci=MC[(z-1)%3].indexOf(c), ri=MR.indexOf(r); if(ci<0||ri<0||BANDS.indexOf(b)<0) return null; const k=10**(5-e.length), E=(ci+1)*1e5+ +e*k+(k>1?k/2:0); let N=((ri-(z%2?0:5)+20)%20)*1e5+ +n*k+(k>1?k/2:0);
+  const south=b<"N", lo=BANDS.indexOf(b)*8-80, base=utmFwd(lo,(z-1)*6-177).n-1e5; while(N<base) N+=2e6; return utmInv(z,E,N,south); }
+const ddm=(v,p,q,w)=>{ const s=v<0?q:p; v=Math.abs(v); let d=Math.floor(v), m=(v-d)*60; if(m>=59.9995){ m=0; d++; } return s+z2(d,w)+"° "+m.toFixed(3).padStart(6,"0")+"'"; };
+const nmea=(v,p,q,w)=>{ const s=v<0?q:p; v=Math.abs(v); let d=Math.floor(v), m=(v-d)*60; if(m>=59.999995){ m=0; d++; } return z2(d,w)+m.toFixed(5).padStart(8,"0")+","+s; };
+const OLC="23456789CFGHJMPQRVWX";
+function toPlus(lat,lng){ let a=Math.floor((Math.min(lat,89.9999)+90)*8000+1e-6), b=Math.floor((lng+180)*8000+1e-6), o=""; for(let i=0;i<5;i++){ o=OLC[a%20]+OLC[b%20]+o; a=Math.floor(a/20); b=Math.floor(b/20); } return o.slice(0,8)+"+"+o.slice(8); }
+function fromPlus(s){ const c=s.replace("+",""); let a=0,b=0,st=20; for(let i=0;i<10;i+=2){ a+=OLC.indexOf(c[i])*st; b+=OLC.indexOf(c[i+1])*st; st/=20; } return [a-90+st*10,b-180+st*10]; }
+/* الصيغ: الرمز، الاسم، الوصف */
+const FORMATS=[["dec","عشري (قوقل)","الدارج في الواتساب وقوقل"],["ddm","جارمن (درجات ودقائق)","الصيغة الأصلية في أجهزة جارمن"],["dms","درجات ودقائق وثواني","خرائط ومعاملات رسمية"],["utm","UTM","بالأمتار، WGS84"],["mgrs","MGRS","الشبكة العسكرية"],["nova","نوفاتيل (عشري 11 خانة)","مثل سجلات NovAtel"],["nmea","NMEA","الصيغة الخام من أجهزة GPS"],["plus","رمز بلس (Plus Code)","رموز قوقل القصيرة"],["ain","UTM عين العبد 1970","خرائط السعودية القديمة، تقريبي بحدود 20 متر"]];
+function fmtCoord(lat,lng,f){ switch(f){
+  case "ddm": return ddm(lat,"N","S",2)+"  "+ddm(lng,"E","W",3); case "dms": return toDMS(lat,"N","S")+" "+toDMS(lng,"E","W"); case "utm": return toUTM(lat,lng); case "mgrs": return toMGRS(lat,lng);
+  case "nova": return lat.toFixed(11)+", "+lng.toFixed(11); case "nmea": return nmea(lat,"N","S",2)+","+nmea(lng,"E","W",3); case "plus": return toPlus(lat,lng); case "ain": return toAin(lat,lng); default: return lat.toFixed(6)+", "+lng.toFixed(6); } }
+function parseCoord(t,ain){
+  t=String(t).replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/٫/g,".").replace(/،/g,",").replace(/%2C/gi,",").replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,"").trim();
+  const ok=c=>c&&isFinite(c[0])&&isFinite(c[1])&&Math.abs(c[0])<=90&&Math.abs(c[1])<=180?[c[0],c[1]]:null, U=t.toUpperCase(); let m;
+  if(!/^(HTTPS?|GEO):/.test(U)){
+    if(m=U.match(/(?:^|\s)([23456789C][23456789CFGHJMPQRV][23456789CFGHJMPQRVWX]{6}\+[23456789CFGHJMPQRVWX]{2})/)) return ok(fromPlus(m[1]));
+    if(m=U.match(/(\d{2,3})(\d{2}\.\d+)\s*,\s*([NS])\s*,\s*(\d{3})(\d{2}\.\d+)\s*,\s*([EW])/)) return ok([(+m[1]+m[2]/60)*(m[3]==="S"?-1:1),(+m[4]+m[5]/60)*(m[6]==="W"?-1:1)]);
+    if((m=U.match(/^(?:MGRS[:\s]*)?(\d{1,2})\s*([C-HJ-NP-X])\s*([A-HJ-NP-Z])([A-HJ-NP-V])\s*(\d{1,5})\s+(\d{1,5})$/))&&m[5].length===m[6].length) return ok(fromMGRS(+m[1],m[2],m[3],m[4],m[5],m[6]));
+    if((m=U.match(/^(?:MGRS[:\s]*)?(\d{1,2})\s*([C-HJ-NP-X])\s*([A-HJ-NP-Z])([A-HJ-NP-V])\s*(\d{2,10})$/))&&m[5].length%2===0){ const h=m[5].length/2; return ok(fromMGRS(+m[1],m[2],m[3],m[4],m[5].slice(0,h),m[5].slice(h))); }
+    if(m=U.match(/^(?:UTM[:\s]*)?(\d{1,2})\s*([C-HJ-NP-X])[\s,]+(\d{6}(?:\.\d+)?)\s*(?:M?E)?[\s,]+(\d{1,8}(?:\.\d+)?)\s*(?:M?N)?$/)){ if(+m[1]<1||+m[1]>60) return null; const c=utmInv(+m[1],+m[3],+m[4],m[2]<"N",ain?INT24:WGS); return ok(ain?datum(c[0],c[1],INT24,WGS,AIN):c); }
+  }
+  const num="(\\d+(?:\\.\\d+)?)", part=num+"\\s*[°ºd\\s]\\s*(?:"+num+"\\s*(?:['′’m]|\\s|(?=[NSEW]|$|,))\\s*)?(?:"+num+"\\s*(?:[\"″”s]|''|’’)?\\s*)?";
+  const v=(h,d,a,b)=>(+d+(+a||0)/60+(+b||0)/3600)*(/[SW]/i.test(h)?-1:1), two=(A)=>{ const la=A.find(x=>/[NS]/i.test(x[0])), lo=A.find(x=>/[EW]/i.test(x[0])); return la&&lo?ok([v(...la),v(...lo)]):null; };
+  if(!/^(https?|geo):/i.test(t)){
+    m=[...t.matchAll(new RegExp("([NSEW])\\s*"+part,"gi"))]; if(/^\s*[NSEW]/i.test(t)&&m.length>=2){ const r=two(m.map(x=>[x[1],x[2],x[3],x[4]])); if(r) return r; }
+    m=[...t.matchAll(new RegExp(part+"([NSEW])","gi"))]; if(m.length>=2){ const r=two(m.map(x=>[x[4],x[1],x[2],x[3]])); if(r) return r; }
+    m=[...t.matchAll(new RegExp(num+"\\s*([NSEW])(?![A-Z])","gi"))]; if(m.length>=2){ const r=two(m.map(x=>[x[2],x[1]])); if(r) return r; }
+    m=[...t.matchAll(/(?:^|[\s,])([NSEW])\s*(\d+(?:\.\d+)?)/gi)]; if(m.length>=2){ const r=two(m.map(x=>[x[1],x[2]])); if(r) return r; }
+  }
   m=t.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||t.match(/[?&](?:q|query|destination|ll)=(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/)||t.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
-  if(!m&&!/^(https?|geo):/i.test(t)) m=t.match(/(-?\d+(?:\.\d+)?)\s*[,\s]\s*(-?\d+(?:\.\d+)?)/);
+  if(!m&&!/^(https?|geo):/i.test(t)) { m=t.match(/^[^\d-]*(-?\d+(?:\.\d+)?)\s*[,\s]\s*(-?\d+(?:\.\d+)?)[^\d]*$/); if(m&&/\p{L}/u.test(t)&&!(m[1].includes(".")&&m[2].includes("."))) m=null; }
   if(!m&&/^geo:/i.test(t)) m=t.match(/geo:(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/i);
-  return m?ok(+m[1],+m[2]):null;
+  return m?ok([+m[1],+m[2]]):null;
 }
 /* بلاطات الخريطة */
 function tileXY(lat,lng,z){ const n=2**z, s=Math.asinh(Math.tan(lat*RAD)); return [Math.min(n-1,Math.max(0,Math.floor((lng+180)/360*n))),Math.min(n-1,Math.max(0,Math.floor((1-s/Math.PI)/2*n)))]; }
 function tilesInBox(n,s,e,w,z0,z1){ const o=[]; for(let z=z0;z<=z1;z++){ const a=tileXY(n,w,z), b=tileXY(s,e,z); for(let x=a[0];x<=b[0];x++) for(let y=a[1];y<=b[1];y++){ o.push(z+"/"+x+"/"+y); if(o.length>20000) return o; } } return o; }
 function tilesAlong(pts,z0,z1){ const o=new Set(); for(let z=z0;z<=z1;z++) for(let i=0;i<pts.length;i++){ const a=i?pts[i-1]:pts[i], n=Math.max(1,Math.ceil(haversine(a,pts[i])/900)); for(let k=1;k<=n;k++){ const [x,y]=tileXY(a[0]+(pts[i][0]-a[0])*k/n,a[1]+(pts[i][1]-a[1])*k/n,z); for(let u=-1;u<2;u++) for(let v=-1;v<2;v++) o.add(z+"/"+(x+u)+"/"+(y+v)); } } return [...o]; }
 function areaM2(p){ if(p.length<3) return 0; const k=EARTH*RAD, c=Math.cos(p[0][0]*RAD); let s=0; for(let i=0;i<p.length;i++){ const a=p[i], b=p[(i+1)%p.length]; s+=(a[1]*b[0]-b[1]*a[0]); } return Math.abs(s)/2*k*k*c; }
-if(typeof module!=="undefined") module.exports={shortcut,haversine,bearingDeg,Follower,trackStats,sunDay,moon,KAABA,toDMS,toUTM,parseCoord,fmtCoord,tileXY,tilesInBox,tilesAlong,areaM2};
+if(typeof module!=="undefined") module.exports={FORMATS,shortcut,haversine,bearingDeg,Follower,trackStats,sunDay,moon,KAABA,toDMS,toUTM,parseCoord,fmtCoord,tileXY,tilesInBox,tilesAlong,areaM2};

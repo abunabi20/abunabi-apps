@@ -1,4 +1,4 @@
-const APP="qaher-app-2.4.0", FILES=["./","index.html","leaflet.css","leaflet.js","core.js","web.js","app.js","sync.js","search.js","backup.js","manifest.webmanifest","icon-180.png","icon-512.png"];
+const APP="qaher-app-2.5.0", FILES=["./","index.html","leaflet.css","leaflet.js","core.js","web.js","app.js","sync.js","search.js","backup.js","manifest.webmanifest","icon-180.png","icon-512.png"];
 self.addEventListener("install",e=>{ self.skipWaiting(); e.waitUntil(caches.open(APP).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:"reload"}))))); });
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith("qaher-app-")&&x!==APP).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 const TILE=/^https:\/\/(tiles\.maps\.eox\.at|tile\.openstreetmap\.org|a\.tile\.opentopomap\.org)\//;

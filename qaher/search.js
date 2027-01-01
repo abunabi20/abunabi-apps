@@ -44,7 +44,7 @@ function goResult(x){ closeSheet(); closePanels(); setFollow(false,true); const 
 let lastQ="";
 function searchSheet(){ sheet('<h2>🔍 بحث</h2><form id="fF" class="row" style="margin-top:0"><input id="fQ" type="search" enterkeyhint="search" placeholder="اسم مكان، نقطة، مسار أو إحداثيات" autocomplete="off"><button class="primary fixed" id="fO">🌍 كل الخريطة</button></form><div id="fR"></div>',box=>{
     const q=box.querySelector("#fQ"), R=box.querySelector("#fR"); let shown=[], online=null, onlineFor="";
-    const draw=()=>{ const t=q.value.trim(); lastQ=t; const c=t?parseCoord(t):null; shown=c?[{name:"الإحداثيات "+fmtCoord(c[0],c[1],"dec"),lat:c[0],lng:c[1],icon:"🎯",type:"",d:myPos?haversine(myPos,c):null}]:findLocal(t);
+    const draw=()=>{ const t=q.value.trim(); lastQ=t; const c=t?parseCoord(t,cfg.fmt==="ain"):null; shown=c?[{name:"الإحداثيات "+fmtCoord(c[0],c[1],"dec"),lat:c[0],lng:c[1],icon:"🎯",type:"",d:myPos?haversine(myPos,c):null}]:findLocal(t);
       if(online&&onlineFor===t) for(const x of online) if(!shown.some(y=>haversine([x.lat,x.lng],[y.lat,y.lng])<300&&bare(x.name)===bare(y.name))) shown.push(Object.assign({d:myPos?haversine(myPos,[x.lat,x.lng]):null},x));
       const g=store("qa_gaz"), full=g&&Object.keys(g.done).length>=GAZ_BOX.length;
       R.innerHTML=shown.map((x,i)=>'<div class="item" data-i="'+i+'" style="cursor:pointer"><div class="name">'+x.icon+" "+esc(x.name)+'</div><div class="meta">'+esc(x.type||"")+(myPos&&x.d!=null?(x.type?"، ":"")+"يبعد "+fmtDist(x.d)+" "+bearing(myPos,[x.lat,x.lng]):"")+"</div></div>").join("")
@@ -52,7 +52,7 @@ function searchSheet(){ sheet('<h2>🔍 بحث</h2><form id="fF" class="row" sty
       const b=R.querySelector("#fG"); if(b) b.onclick=async()=>{ b.disabled=true; b.textContent="جاري التحميل…"; await gazLoad(); if(box.contains(q)&&$("#sheet").classList.contains("open")) draw(); }; };
     R.onclick=e=>{ const i=e.target.closest("[data-i]"); if(i) goResult(shown[+i.dataset.i]); };
     q.oninput=draw; q.value=lastQ; draw(); setTimeout(()=>{ q.focus(); q.select(); },80);
-    box.querySelector("#fF").onsubmit=async e=>{ e.preventDefault(); const t=q.value.trim(), b=box.querySelector("#fO"); if(!t) return; if(parseCoord(t)){ goResult(shown[0]); return; } if(!navigator.onLine){ status("ما فيه نت. النتائج من المحفوظ على جوالك فقط"); return; }
+    box.querySelector("#fF").onsubmit=async e=>{ e.preventDefault(); const t=q.value.trim(), b=box.querySelector("#fO"); if(!t) return; if(parseCoord(t,cfg.fmt==="ain")){ goResult(shown[0]); return; } if(!navigator.onLine){ status("ما فيه نت. النتائج من المحفوظ على جوالك فقط"); return; }
       b.disabled=true; b.textContent="⏳"; try{ online=await findOnline(t); onlineFor=t; }catch(x){ status("تعذر البحث في كل الخريطة، والنتائج من المحفوظ فقط",7000); } b.disabled=false; b.textContent="🌍 كل الخريطة"; if(q.value.trim()===t) draw(); };
   }); }
 $("#btnFind").onclick=searchSheet;

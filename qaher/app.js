@@ -224,7 +224,7 @@ function simplify(data){
 const spots=new Map(); let spotN=0;
 function spotHtml(o){
   const k="s"+(++spotN); spots.set(k,o); if(spots.size>400) spots.delete(spots.keys().next().value);
-  let h="<b>"+esc(o.name)+"</b>"+(o.note?"<br>"+esc(o.note):"")+'<br><span dir="ltr">'+esc(fmtCoord(o.lat,o.lng,cfg.fmt))+"</span>";
+  let h="<b>"+esc(o.name)+"</b>"+(o.note?"<br>"+esc(o.note):"")+'<br><span dir="ltr" data-do="fmt" data-k="'+k+'" style="text-decoration:underline dotted;cursor:pointer">'+esc(fmtCoord(o.lat,o.lng,cfg.fmt))+"</span>";
   if(myPos) h+="<br>يبعد عنك "+fmtDist(haversine(myPos,[o.lat,o.lng]))+" "+bearing(myPos,[o.lat,o.lng]);
   return h+'<br><button data-do="nav" data-k="'+k+'" class="primary">🧭 اذهب إلى</button>'
     +(o.id?'<button data-do="edit" data-k="'+k+'">تعديل</button>':'<button data-do="save" data-k="'+k+'">حفظ عندي</button>')
@@ -236,10 +236,13 @@ document.addEventListener("click",e=>{
   if(d==="nav"){ map.closePopup(); goTo(o.lat,o.lng,o.name); }
   if(d==="save"){ addPoint(o.lat,o.lng,o.name,"من طبقات الصحراء",o.cat||"معلم"); map.closePopup(); status("انحفظت «"+o.name+"» في نقاطك"); }
   if(d==="edit"){ map.closePopup(); editPoint(o.id); }
-  if(d==="share") sharePlace(o);
+  if(d==="share") sharePlace(o); if(d==="fmt") coordSheet(o);
   if(d==="rain"){ map.closePopup(); rainFor(o); }
 });
 const pop=o=>()=>spotHtml(o);
+async function copyText(t){ let y=false; if(AB) y=AB.clipSet(t); else try{ await navigator.clipboard.writeText(t); y=true; }catch(e){} status(y?"انسخت: "+t:t,y?3500:9000); }
+/* كل صيغ الإحداثيات لمكان واحد، واللمس ينسخ */
+function coordSheet(o){ sheet("<h2>📐 "+esc(o.name||"الإحداثيات")+'</h2><p class="counts">المس أي صيغة تنسخها. ★ هي المستخدمة في البرنامج.</p>'+FORMATS.map(f=>'<div class="item" data-c="'+f[0]+'" style="cursor:pointer;padding:9px 12px"><div class="meta" style="margin:0">'+(cfg.fmt===f[0]?"★ ":"")+esc(f[1])+'</div><div class="name" dir="ltr" style="text-align:left;font-size:16px">'+esc(fmtCoord(o.lat,o.lng,f[0]))+"</div></div>").join("")+'<button id="cX" style="width:100%">إغلاق</button>',box=>{ box.querySelector("#cX").onclick=closeSheet; box.querySelectorAll("[data-c]").forEach(x=>x.onclick=()=>copyText(fmtCoord(o.lat,o.lng,x.dataset.c))); }); }
 
 let currentLayers=null,currentLabel="";
 function renderLayers(){
@@ -399,14 +402,14 @@ function editPoint(id){
     +'<label>الاسم</label><input id="eN"><label>ملاحظة</label><textarea id="eT" rows="2"></textarea><label>النوع</label><div class="cats">'
     +[...new Set([...Object.keys(CATS),p.cat])].map(c=>'<button data-c="'+esc(c)+'" class="'+(c===cat?"on":"")+'">'+catIcon(c)+" "+esc(c)+"</button>").join("")
     +'</div><label>نبهني بالصوت إذا قربت منها</label><select id="eA"><option value="0">بدون تنبيه</option><option value="150">150 متر</option><option value="300">300 متر</option><option value="500">500 متر</option><option value="1000">1 كم</option></select>'
-    +'<p class="counts">'+["dec","dms","utm"].map(f=>'<span dir="ltr">'+esc(fmtCoord(p.lat,p.lng,f))+"</span>").join("<br>")+"</p>"
+    +'<button id="eC" dir="ltr" style="width:100%;margin-top:8px">📐 '+esc(fmtCoord(p.lat,p.lng,cfg.fmt))+"</button>"
     +'<div class="row"><button class="primary" id="eS">حفظ</button><button id="eP">📷 '+(ph?"تغيير الصورة":"إضافة صورة")+'</button></div><div class="row"><button id="eH">'+(p.hidden?"إظهار":"إخفاء من الخريطة")+'</button><button id="eW">إرسال</button><button id="eR">🌧️ المطر</button><button id="eD" class="danger">حذف</button></div>',box=>{
     const q=s=>box.querySelector(s); q("#eN").value=p.name; q("#eT").value=p.note||""; q("#eA").value=String(p.alert||0);
     box.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{ cat=b.dataset.c; box.querySelectorAll("[data-c]").forEach(x=>x.classList.toggle("on",x===b)); if(DANGER.includes(cat)&&q("#eA").value==="0") q("#eA").value="300"; });
     const take=()=>{ p.name=q("#eN").value.trim()||p.name; p.note=q("#eT").value.trim(); p.cat=cat; p.alert=+q("#eA").value; };
     q("#eS").onclick=()=>{ take(); savePoints(); closeSheet(); status("انحفظت «"+p.name+"»"); };
     q("#eH").onclick=()=>{ p.hidden=!p.hidden; savePoints(); closeSheet(); };
-    q("#eW").onclick=()=>sharePlace(p); q("#eR").onclick=()=>rainFor(p);
+    q("#eW").onclick=()=>sharePlace(p); q("#eC").onclick=()=>{ take(); savePoints(); coordSheet(p); }; q("#eR").onclick=()=>rainFor(p);
     q("#eP").onclick=()=>{ take(); savePoints(); pickPhoto(p); };
     q("#eD").onclick=async()=>{ if(await sure("حذف «"+p.name+"»؟","ما تقدر ترجعها بعد الحذف.","احذفها")){ if(p.photo) unstore("ph_"+p.id); points=points.filter(x=>x!==p); savePoints(); } };
   });
@@ -424,7 +427,7 @@ async function quickMark(){
     const n=points.filter(x=>x.cat===c).length+1, q=addPoint(at[0],at[1],(c==="عام"?"علامة":c)+" "+n,"علّمتها "+dateStr(Date.now()),c); status(CATS[c]+" انحفظت «"+q.name+"». تعدلها من نقاطي"); }));
 }
 function parkHere(at){ const old=points.find(p=>p.id==="car"); if(old){ old.lat=at[0]; old.lng=at[1]; old.ts=Date.now(); old.hidden=false; savePoints(); } else addPoint(at[0],at[1],"سيارتي","آخر مكان وقفت فيه","سيارتي",{id:"car"}); status("🚙 انحفظ مكان سيارتك"); drawDock(); }
-function sharePlace(o){ const t="📍 "+o.name+"\n"+o.lat.toFixed(6)+", "+o.lng.toFixed(6)+"\nhttps://maps.google.com/?q="+o.lat.toFixed(6)+","+o.lng.toFixed(6); if(AB) AB.shareText(t); else if(navigator.share) navigator.share({text:t}).catch(()=>{}); else status(t,9000); }
+function sharePlace(o){ const t="📍 "+o.name+"\n"+o.lat.toFixed(6)+", "+o.lng.toFixed(6)+(cfg.fmt==="dec"?"":"\n"+fmtCoord(o.lat,o.lng,cfg.fmt))+"\nhttps://maps.google.com/?q="+o.lat.toFixed(6)+","+o.lng.toFixed(6); if(AB) AB.shareText(t); else if(navigator.share) navigator.share({text:t}).catch(()=>{}); else status(t,9000); }
 
 /* ===== المسارات ===== */
 const RCOL=["#0b3d2e","#d9534f","#6a3fb5","#c96a00","#0b6fa4","#b0307a"];
@@ -587,7 +590,7 @@ let meMarker=null, accCircle=null, tickN=0;
 function onFix(la,lo,acc,alt,spd,crs,t,gps){
   const p=[la,lo]; myAcc=acc||0; myAlt=alt; gpsFix=gps; lastFixAt=Date.now(); mySpeed=spd;
   if(crs!=null){ myHeading=crs; courseAt=Date.now(); lastCourse=p; } else if(!AB){ if(lastCourse&&haversine(lastCourse,p)>=10){ myHeading=bearingDeg(lastCourse,p); lastCourse=p; } else if(!lastCourse) lastCourse=p; }
-  const first=!myPos; myPos=p; drawMe(); if(relAt&&spd>3&&Date.now()-relAt>20000&&!tool&&!addTap&&!document.querySelector(".panel.open,#sheet.open,.leaflet-popup")) setFollow(true,true);  if(cfg.follow||first&&!guide) focus(p,first?Math.max(map.getZoom(),13):0,!first); aim();
+  const first=!myPos; myPos=p; drawMe(); if(relAt&&spd>3&&Date.now()-relAt>20000&&!tool&&!addTap&&!document.querySelector(".panel.open,#sheet.open,.leaflet-popup")) setFollow(true,true);  if(cfg.follow||first&&!guide&&startView) focus(p,first&&startView?Math.max(map.getZoom(),16):0,!first); if(Date.now()-lastKept>20000){ lastKept=Date.now(); store("qa_lastPos",p); } aim();
   if(rec&&!rec.paused){ if(AB) recPull(); else { const n=rec.pts.length; if(acc<=35&&(!n||haversine(rec.pts[n-1],p)>=5)){ recAdd(Math.round(t/1000),la,lo,alt==null?null:Math.round(alt),spd); drawRec(); if(WEB) recKeep(); } } if(WEB) WEB.fix(p); }
   if(guide){ if(guide.type==="line"){ const e=guide.f.update(p,myAcc); if(!AB) webAlert(e); } else if(!guide.road) roadRoute(); drawGuide(); }
   if(++tickN%2===0||first) drawDock(); drawGps();
@@ -608,7 +611,8 @@ function startWebGeo(){ if(AB||webWatch!=null||!navigator.geolocation) return; w
 function locate(center=true){ return new Promise(res=>{ startWebGeo(); const done=()=>{ if(center) focus(myPos,Math.max(map.getZoom(),14),true); res(myPos); }; if(myPos){ done(); return; }
   if(AB){ const s=JSON.parse(AB.recState()); if(!s.perm){ status("اسمح للتطبيق بالموقع من الإعدادات",7000); AB.appSettings(); return res(null); } if(!s.gps){ status("شغل الـ GPS",7000); AB.gpsSettings(); return res(null); } }
   status("جاري تحديد موقعك…",0); let n=0; const t=setInterval(()=>{ if(myPos){ clearInterval(t); status("لقيت موقعك"); done(); } else if(++n>50){ clearInterval(t); status("ما لقيت إشارة. اطلع لمكان مكشوف"); res(null); } },500); }); }
-function setFollow(v,quiet){ cfg.follow=v; if(v) cfg.head=true; relAt=0; saveCfg(); followBtn(); layoutMap(); if(v&&myPos&&(!quiet||RL)) focus(myPos,quiet?Math.max(map.getZoom(),14):0,!RL); aim(); if(!quiet) status(v?"🧭 الخريطة تمشي معك وطريقك دايم قدامك فوق":"🧭 وقفت. الشمال فوق والخريطة ثابتة"); }
+function setFollow(v,quiet){ cfg.follow=v; if(!v) startView=false; if(v) cfg.head=true; relAt=0; saveCfg(); followBtn(); layoutMap(); if(v&&myPos&&(!quiet||RL)) focus(myPos,quiet?Math.max(map.getZoom(),14):0,!RL); aim(); if(!quiet) status(v?"🧭 الخريطة تمشي معك وطريقك دايم قدامك فوق":"🧭 وقفت. الشمال فوق والخريطة ثابتة"); }
+let startView=true, lastKept=0; // أول ما يشتغل نقرّب على موقعك، إلا إذا فتحت شي ثاني قبلها
 let relAt=0; // وقت ما حركت الخريطة بإصبعك. نرجع للمتابعة لحالنا بعد 20 ثانية وأنت ماشي
 function followBtn(){ const b=$("#btnFollow"); b.classList.toggle("on",cfg.follow); b.classList.toggle("head",cfg.follow&&cfg.head); }
 map.on("dragstart zoomstart",()=>{ if(relAt) relAt=Date.now(); }); map.on("dragstart",()=>{ if(cfg.follow){ cfg.follow=false; relAt=Date.now(); saveCfg(); followBtn(); } });
@@ -773,10 +777,10 @@ const PAGES={
   },
   points(el){
     const cs=[...new Set(points.map(p=>p.cat))]; if(!cs.includes(pcat)) pcat="";
-    el.innerHTML='<h2>نقاطي ('+points.length+')</h2><div class="row"><button id="pH" class="primary">🚩 علّم مكاني</button><button id="pT">👆 باللمس على الخريطة</button></div><div class="row"><input id="pC" placeholder="الصق إحداثيات أو رابط قوقل"><button id="pA" class="fixed">إضافة</button></div><div class="row"><input id="pQ" placeholder="ابحث في نقاطك"><select id="pS" class="fixed"><option value="near">الأقرب</option><option value="new">الأحدث</option><option value="name">الاسم</option></select></div><div class="cats"><button data-f="" class="'+(pcat?"":"on")+'">الكل</button>'+cs.map(c=>'<button data-f="'+esc(c)+'" class="'+(c===pcat?"on":"")+'">'+catIcon(c)+" "+esc(c)+"</button>").join("")+'</div><div id="pointsList"></div>';
+    el.innerHTML='<h2>نقاطي ('+points.length+')</h2><div class="row"><button id="pH" class="primary">🚩 علّم مكاني</button><button id="pT">👆 باللمس على الخريطة</button></div><div class="row"><input id="pC" placeholder="الصق إحداثيات بأي صيغة"><button id="pA" class="fixed">إضافة</button></div><div class="row"><input id="pQ" placeholder="ابحث في نقاطك"><select id="pS" class="fixed"><option value="near">الأقرب</option><option value="new">الأحدث</option><option value="name">الاسم</option></select></div><div class="cats"><button data-f="" class="'+(pcat?"":"on")+'">الكل</button>'+cs.map(c=>'<button data-f="'+esc(c)+'" class="'+(c===pcat?"on":"")+'">'+catIcon(c)+" "+esc(c)+"</button>").join("")+'</div><div id="pointsList"></div>';
     $("#pQ").value=pq; $("#pS").value=psort; $("#pH").onclick=quickMark; $("#pT").onclick=()=>setAddTap(true); $("#pQ").oninput=e=>{ pq=e.target.value.trim(); listPoints(); }; $("#pS").onchange=e=>{ psort=e.target.value; listPoints(); };
     el.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{ pcat=b.dataset.f; el.querySelectorAll("[data-f]").forEach(x=>x.classList.toggle("on",x===b)); listPoints(); });
-    $("#pA").onclick=()=>{ const c=parseCoord($("#pC").value); if(!c){ status(/goo\.gl|maps\.app/.test($("#pC").value)?"الرابط المختصر ما فيه إحداثيات. افتحه وانسخ الأرقام":"ما فهمت الإحداثيات. مثال: 26.42, 50.10",7000); return; } const p=addPoint(c[0],c[1],"نقطة جديدة","","عام"); closePanels(); setFollow(false,true); map.setView(c,14); editPoint(p.id); };
+    $("#pA").onclick=()=>{ const c=parseCoord($("#pC").value,cfg.fmt==="ain"); if(!c){ status(/goo\.gl|maps\.app/.test($("#pC").value)?"الرابط المختصر ما فيه إحداثيات. افتحه وانسخ الأرقام":"ما فهمت الإحداثيات. الصق مثلاً: "+fmtCoord(26.42,50.1,cfg.fmt),8000); return; } const p=addPoint(c[0],c[1],"نقطة جديدة","","عام"); closePanels(); setFollow(false,true); map.setView(c,14); editPoint(p.id); };
     $("#pointsList").onclick=e=>{ const b=e.target.closest("[data-a]"); if(!b) return; const p=points.find(x=>x.id===b.dataset.id); if(!p) return; const a=b.dataset.a; if(a==="nav") goTo(p.lat,p.lng,p.name); if(a==="edit") editPoint(p.id); if(a==="show"){ if(p.hidden){ p.hidden=false; savePoints(); } closePanels(); setFollow(false,true); map.setView([p.lat,p.lng],Math.max(map.getZoom(),13)); } };
     listPoints();
   },
@@ -799,12 +803,12 @@ const PAGES={
     el.innerHTML='<h2>المزيد</h2><button id="mY" class="primary" style="width:100%;padding:15px;margin-bottom:4px">🔄 مزامنة مع جهازي الثاني</button><p class="counts" style="margin:0 0 8px">'+(store("qa_syncAt")?"آخر مزامنة "+dateStr(store("qa_syncAt"))+" "+timeStr(new Date(store("qa_syncAt"))):"ما سويت مزامنة للحين")+'</p><button id="mS" class="danger" style="width:100%;padding:15px">🆘 طوارئ وإرسال موقعي</button>'
       +'<button id="mK" style="width:100%;padding:13px;margin-top:8px">🚘 أرسل لشاشة السيارة (كار بلاي)</button><h3>التتبع والتنبيه</h3>'+(st.battery?"":'<p class="note">⚠️ جوالك ممكن يوقف التسجيل إذا انقفلت الشاشة.</p><button id="mB" class="primary" style="width:100%">إصلاح: السماح بالعمل في الخلفية</button>')
       +tg("voice","تنبيه صوتي بالعربي","مع الاهتزاز والنغمة",cfg.voice)+tg("auto","البوصلة شغالة من أول ما أفتح البرنامج","الخريطة تدور وطريقك دايم فوق",cfg.auto)+tg("keep","الشاشة ما تطفي","وقت الإرشاد أو وضع السيارة",cfg.keep)+'<label>خلفية لوحة الإرشاد (يمين شفافة، يسار غامقة)</label><input type="range" id="mU" min="0" max="90" step="5"><label>نبهني إذا بعدت عن الخط</label><select id="mO" style="width:100%"><option value="40">40 متر</option><option value="80">80 متر</option><option value="150">150 متر</option><option value="300">300 متر</option></select><div class="row"><button id="mV">🔊 جرّب التنبيه</button></div>'
-      +'<label>صيغة الإحداثيات</label><select id="mF" style="width:100%"><option value="dec">عشري 26.420000, 50.100000</option><option value="dms">درجات ودقائق وثواني</option><option value="utm">UTM</option></select>'
+      +'<label>صيغة الإحداثيات</label><select id="mF" style="width:100%">'+FORMATS.map(f=>'<option value="'+f[0]+'">'+esc(f[1])+"</option>").join("")+'</select><p class="counts" id="mFx"></p>'
       +'<h3>الخريطة</h3><button id="mMap" class="primary" style="width:100%">🔄 تحديث الخريطة من المصدر</button><p class="counts">'+(store("qa_mapAt")?"آخر تحديث "+dateStr(store("qa_mapAt")):"ما تحدثت للحين")+'. المصدر ثابت: OpenStreetMap للشوارع والمحطات، و EOX لصور القمر. نقاطك ومساراتك ما تتأثر.</p><h3>النسخ الاحتياطي والملفات</h3><button id="mBkp" class="primary" style="width:100%">💾 النسخ الاحتياطي وتلجرام</button><div class="two"><button id="mI">📥 استيراد أو استرجاع</button><button id="mX">تصدير GPX للكل</button></div><button id="mQ" style="width:100%">❓ شرح الأيقونات</button>'
-      +(KV?'<h3>المساحة</h3><div class="row"><span class="counts" id="mZ"></span><button id="mW" class="fixed danger">مسح الخرائط المحفوظة</button></div>':"")+'<p class="counts">قاهر الصحراء 2.4، '+points.length+" نقطة و"+routes.length+" مسار</p>";
+      +(KV?'<h3>المساحة</h3><div class="row"><span class="counts" id="mZ"></span><button id="mW" class="fixed danger">مسح الخرائط المحفوظة</button></div>':"")+'<p class="counts">قاهر الصحراء 2.5، '+points.length+" نقطة و"+routes.length+" مسار</p>";
     $("#mO").value=String(cfg.off); $("#mU").value=cfg.hud; $("#mU").oninput=e=>{ cfg.hud=+e.target.value; document.body.style.setProperty("--hud",cfg.hud/100); saveCfg(); }; $("#mQ").onclick=helpSheet; $("#mMap").onclick=updateMap; $("#mBkp").onclick=backupSheet; $("#mF").value=cfg.fmt; $("#mS").onclick=sos; $("#mY").onclick=syncNow; $("#mK").onclick=()=>carSheet(); if($("#mB")) $("#mB").onclick=batteryHelp;
     el.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{ const k=b.dataset.g; cfg[k]=!cfg[k]; saveCfg(); b.classList.toggle("on",cfg[k]); b.textContent=cfg[k]?"شغال":"مقفل"; if(k==="voice"&&KV) KV.setVoice(cfg.voice); if(k==="keep") keepOn(); });
-    $("#mO").onchange=e=>{ cfg.off=+e.target.value; saveCfg(); if(guide&&guide.type==="line") startGuide(guide.line,guide.name,guide.back); }; $("#mF").onchange=e=>{ cfg.fmt=e.target.value; saveCfg(); }; $("#mV").onclick=()=>{ if(KV) KV.testVoice(); if(AB) status("إذا سمعت النغمة بدون كلام، نزّل الصوت العربي من إعدادات الجوال، تحويل النص إلى كلام",9000); };
+    $("#mO").onchange=e=>{ cfg.off=+e.target.value; saveCfg(); if(guide&&guide.type==="line") startGuide(guide.line,guide.name,guide.back); }; const fx=()=>{ const f=FORMATS.find(x=>x[0]===cfg.fmt)||FORMATS[0], c=myPos||[26.42,50.1]; $("#mFx").innerHTML='<b dir="ltr" style="display:inline-block">'+esc(fmtCoord(c[0],c[1],f[0]))+"</b><br>"+esc(f[2])+(myPos?"، هذا موقعك الحين":""); }; fx(); $("#mF").onchange=e=>{ cfg.fmt=e.target.value; saveCfg(); fx(); }; $("#mV").onclick=()=>{ if(KV) KV.testVoice(); if(AB) status("إذا سمعت النغمة بدون كلام، نزّل الصوت العربي من إعدادات الجوال، تحويل النص إلى كلام",9000); };
     $("#mI").onclick=()=>$("#fileInput").click(); $("#mX").onclick=()=>outFile("qaher-alsahra.gpx",gpx(points,routes),false);
     if(KV){ const zs=v=>{ if($("#mZ")) $("#mZ").textContent="الخرائط المحفوظة "+Math.round(+v/1048576)+" ميجا"; }; if(AB) zs(AB.tileSize()); else WEB.tileSize().then(zs); $("#mW").onclick=async()=>{ if(await sure("مسح الخرائط المحفوظة؟","نقاطك ومساراتك ما تتأثر، لكن الخريطة بتحتاج نت من جديد.","امسحها")){ KV.tileWipe(); openPanel("more"); } }; }
   }
@@ -843,7 +847,7 @@ setBase(cfg.base); applyLook(); drawPoints(); drawRoutes(); renderTruffle(); dra
 if(KV) KV.setVoice(cfg.voice); if(!AB) startWebGeo();
 (function(){
   const last=store("qa_lastPreset")||{id:"dammam",radius:30000}, p=PRESETS.find(x=>x.id===last.id)||PRESETS[0], c=store("qa_layers_"+p.id+"_"+last.radius);
-  if(p.lat) map.setView([p.lat,p.lng],10); if(c){ currentLayers=c; currentLabel=p.name+" (محفوظة على الجهاز)"; renderLayers(); }
+  const lp=store("qa_lastPos"); if(Array.isArray(lp)&&isFinite(lp[0])&&isFinite(lp[1])) map.setView(lp,16); else if(p.lat) map.setView([p.lat,p.lng],10); if(c){ currentLayers=c; currentLabel=p.name+" (محفوظة على الجهاز)"; renderLayers(); }
   const g=store("qa_guide"); onNativeResume(); if(WEB){ const k=store("qa_recweb"); if(k&&k.pts&&k.pts.length){ rec=k; rec.brk=true; drawRec(); drawDock(); keepOn(); status("المسار اللي كنت تسجله محفوظ ومكمّل معك"); } }
   if(g&&g.line&&g.line.length>1) startGuide(g.line,g.name,g.back);
   if(navigator.onLine) loadSelected(true); onNativeImport(); if(!g&&!rec) welcome();
