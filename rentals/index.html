@@ -244,10 +244,16 @@ auth.onAuthStateChanged(u=>{
 });
 
 /* ============ منطق الشقق والعقود ============ */
-function unit(n){const d=S.units[n]||{};const L=LAYOUT[n];return{no:n,side:d.side||L.side,floor:d.floor||L.floor,tenant:d.tenant||{},contract:d.contract||{},elec:d.elec||{},notes:d.notes||''}}
+function unit(n){const d=S.units[n]||{};const L=LAYOUT[n];return{no:n,side:d.side||L.side,floor:d.floor||L.floor,tenant:d.tenant||{},contract:(d.contract&&d.contract.start&&d.contract.autoRenew===undefined)?{...d.contract,autoRenew:true}:(d.contract||{}),elec:d.elec||{},notes:d.notes||''}}
 const occupied=u=>!!(u.tenant&&u.tenant.name);
 const loc=u=>u.side+' · '+u.floor;
-function cEnd(c){if(!c||!c.start)return '';return c.end||iso(addDays(addMonths(pd(c.start),12),-1))}
+function baseEnd(c){return c.end||iso(addDays(addMonths(pd(c.start),12),-1))}
+function nextYearEnd(e){return iso(addDays(addMonths(addDays(pd(e),1),12),-1))}
+function cEnd(c){if(!c||!c.start)return '';
+  if(c.stopAt){const[y,m]=c.stopAt.split('-').map(Number);const se=iso(new Date(y,m,0));return se<c.start?c.start:se}
+  let e=baseEnd(c);if(c.autoRenew){const t=today();let k=0;while(e<t&&k<60){e=nextYearEnd(e);k++}}return e}
+const renews=c=>!!(c&&c.autoRenew&&!c.stopAt);
+function termStart(c){if(!c||!c.start)return'';const e=cEnd(c);const s=iso(addDays(addMonths(addDays(pd(e),1),-12),0));return s<c.start?c.start:s}
 const cTot=c=>r2((+(c&&c.annualRent)||0)+(+(c&&c.waterFee)||0));
 function schedule(c,n){
   if(!c||!c.start||!cTot(c)||!c.id)return[];
@@ -388,12 +394,13 @@ function vHome(){
     else if(!u.contract.ejarNo)al.push(['vacant','🔖',`شقة ${n}: لم يُسجل رقم عقد إيجار`,'التوثيق في منصة إيجار يحمي حقك',`unitModal(${n})`]);}
     if(!u.elec.account&&!u.elec.subscription)al.push(['vacant','🔌',`شقة ${n}: معلومات الكهرباء ناقصة`,'أضف رقم الحساب والاشتراك لتعمل قراءة الرسائل',`unitModal(${n})`])});
   if(expiring.length){h+=`<h2 class="sec">📄 العقود القريبة من الانتهاء</h2>`+expiring.sort((x,y)=>cEnd(x.contract).localeCompare(cEnd(y.contract))).map(c=>{const d=dBetween(t,cEnd(c.contract));
-    return`<div class="alert st-${d<=30?'late':'soon'}" onclick="unitModal(${c.unit})" style="cursor:pointer"><div class="ic">📄</div><div><b>شقة ${c.unit}: العقد ${d<0?'منتهٍ منذ '+(-d)+' يوم':d===0?'ينتهي اليوم':'ينتهي بعد '+d+' يوم'}</b><br><small>${esc(c.tenant.name||'')} · نهاية العقد ${fd(cEnd(c.contract))} (${hij(cEnd(c.contract))}) · رتّب التجديد أو الإخلاء</small></div></div>`}).join('')}
+    if(renews(c.contract))return`<div class="alert st-${d<=30?'upcoming':'ok'}" onclick="unitModal(${c.unit})" style="cursor:pointer"><div class="ic">🔁</div><div><b>شقة ${c.unit}: العقد يتجدد تلقائياً بعد ${d} يوم</b><br><small>${esc(c.tenant.name||'')} · تاريخ التجديد ${fd(iso(addDays(pd(cEnd(c.contract)),1)))} (${hij(iso(addDays(pd(cEnd(c.contract)),1)))}) · إذا ما تبي التجديد، اضغط هنا وحدد شهر الإيقاف</small></div></div>`;
+    return`<div class="alert st-${d<=30?'late':'soon'}" onclick="unitModal(${c.unit})" style="cursor:pointer"><div class="ic">📄</div><div><b>شقة ${c.unit}: العقد ${d<0?'منتهٍ منذ '+(-d)+' يوم':d===0?'ينتهي اليوم':'ينتهي بعد '+d+' يوم'}${c.contract.stopAt?' (إيقاف محدد)':''}</b><br><small>${esc(c.tenant.name||'')} · نهاية العقد ${fd(cEnd(c.contract))} (${hij(cEnd(c.contract))}) · رتّب التجديد أو الإخلاء</small></div></div>`}).join('')}
   h+=`<h2 class="sec">🔔 التنبيهات <span class="chip st-late">${al.filter(a=>a[0]==='late').length}</span></h2>`;
   h+=al.length?al.map(a=>`<div class="alert st-${a[0]}" onclick="${a[4]}" style="cursor:pointer"><div class="ic">${a[1]}</div><div><b>${a[2]}</b><br><small>${a[3]}</small></div></div>`).join(''):`<div class="card empty">كل شيء تمام 👌 لا توجد تنبيهات</div>`;
   return h;
 }
-function mini(n){const u=unit(n);const s=unitState(n);const ce=occupied(u)&&u.contract.start?dBetween(today(),cEnd(u.contract)):999;return`<div class="mu st-${s.st}" onclick="unitModal(${n})"><div class="n"><span>شقة ${n}</span><span class="small muted">${u.side}</span></div><div class="t">${occupied(u)?'👤 '+esc(u.tenant.name):'شاغرة'}</div><div class="s">${s.label}</div>${ce<=60?`<div class="s" style="color:var(--${ce<=30?'red':'amber'})">📄 ${ce<0?'العقد منتهي':'العقد ينتهي بعد '+ce+' يوم'}</div>`:''}</div>`}
+function mini(n){const u=unit(n);const s=unitState(n);const ce=occupied(u)&&u.contract.start&&!renews(u.contract)?dBetween(today(),cEnd(u.contract)):999;return`<div class="mu st-${s.st}" onclick="unitModal(${n})"><div class="n"><span>شقة ${n}</span><span class="small muted">${u.side}</span></div><div class="t">${occupied(u)?'👤 '+esc(u.tenant.name):'شاغرة'}</div><div class="s">${s.label}</div>${ce<=60?`<div class="s" style="color:var(--${ce<=30?'red':'amber'})">📄 ${ce<0?'العقد منتهي':'العقد ينتهي بعد '+ce+' يوم'}</div>`:''}</div>`}
 
 /* ---------- الشقق ---------- */
 function vUnits(){
@@ -402,7 +409,7 @@ function vUnits(){
     return`<div class="card"><div class="uhead"><div style="display:flex;gap:10px;align-items:center"><div class="ubadge">${n}</div><div><b>شقة رقم ${n}</b><div class="small muted">${loc(u)}</div></div></div><span class="chip st-${s.st}">${s.label}</span></div>
     ${occupied(u)?`<dl class="kv"><dt>المستأجر</dt><dd>${esc(u.tenant.name)}</dd><dt>الجوال</dt><dd class="num">${esc(u.tenant.phone||'-')}</dd><dt>الهوية</dt><dd class="num">${esc(u.tenant.idNo||'-')}</dd>
       <dt>الإيجار السنوي</dt><dd>${c.annualRent?money(c.annualRent):'-'}${+c.waterFee?' + ماء '+money(c.waterFee):''}</dd>${+c.waterFee?`<dt>المجموع السنوي</dt><dd>${money(cTot(c))}</dd>`:''}<dt>نظام الدفع</dt><dd>${CYC_SHORT[c.cycle]||'-'}${(()=>{const I=schedule(c,n);return I.length?' · '+money(I[0].amount)+' للدفعة':cTot(c)?' · '+money(cTot(c)*(CYCLES[c.cycle]||CYCLES.annual).m/12)+' للدفعة':''})()}</dd>
-      <dt>مدة العقد</dt><dd>${c.start?fd(c.start)+' إلى '+fd(cEnd(c)):'-'}</dd><dt>عقد إيجار</dt><dd>${esc(c.ejarNo||'غير مسجل')}</dd></dl>
+      <dt>مدة العقد</dt><dd>${c.start?fd(c.start)+' إلى '+fd(cEnd(c)):'-'}${renews(c)?' <span class="chip st-ok">🔁 يتجدد تلقائياً</span>':c.stopAt?' <span class="chip st-soon">⏹️ إيقاف نهاية '+esc(c.stopAt)+'</span>':''}</dd><dt>عقد إيجار</dt><dd>${esc(c.ejarNo||'غير مسجل')}</dd></dl>
       ${ins.length?`<div class="small muted" style="margin-top:8px">الدفعات المسددة ${paidN} من ${ins.length}</div><div class="bar"><i style="width:${ins.length?paidN/ins.length*100:0}%"></i></div>`:''}`
       :`<p class="muted">الشقة شاغرة حالياً. اضغط تعديل لإضافة مستأجر جديد.</p>`}
     <div class="btns"><button class="btn sm" onclick="unitModal(${n})">✏️ تعديل</button>
@@ -430,7 +437,10 @@ function unitModal(n){
    <label>انتهاء الهوية / الإقامة<input id="f_idExp" placeholder="اختياري" value="${esc(t.idExp)}"></label>
    <div class="fsec">📄 العقد</div>
    <label>تاريخ بداية العقد<input type="date" id="f_start" value="${esc(c.start)}" oninput="calcInst()"></label>
-   <label>تاريخ نهاية العقد<input type="date" id="f_end" value="${esc(c.end)}" placeholder="افتراضياً سنة"></label>
+   <label>تاريخ نهاية العقد الأصلي<input type="date" id="f_end" value="${esc(c.end)}" placeholder="افتراضياً سنة"></label>
+   <label style="flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-weight:600"><input type="checkbox" id="f_auto" style="width:auto" ${c.autoRenew!==false?'checked':''}> 🔁 تجديد تلقائي سنة إضافية</label>
+   <label>إيقاف العقد في نهاية شهر (اختياري)<input type="month" id="f_stop" value="${esc(c.stopAt||'')}"></label>
+   <div class="full small muted">مع التجديد التلقائي يستمر العقد سنة بعد سنة بنفس القيمة مثل منصة إيجار، والأقساط تكمل لحالها. إذا اخترت شهر إيقاف، ينتهي العقد في آخر يوم من هذا الشهر وتتوقف الأقساط بعده، وتقدر تشيله متى ما بغيت.</div>
    <label>الإيجار السنوي بدون الماء (ر.س)<input id="f_rent" inputmode="decimal" value="${esc(c.annualRent)}" oninput="calcInst()"></label>
    <label>رسوم الماء السنوية (ر.س)<input id="f_water" inputmode="decimal" value="${esc(c.waterFee||'')}" placeholder="0" oninput="calcInst()"></label>
    <label>نظام الدفع<select id="f_cycle" onchange="calcInst()">${opt(CYCLES?Object.fromEntries(Object.entries(CYCLES).map(([k,x])=>[k,x.l])):{},c.cycle||'annual')}</select></label>
@@ -456,7 +466,7 @@ function calcInst(){const h=$('#instHint');if(!h)return;const tot=(+v('f_rent')|
 async function saveUnit(n){
   const u=unit(n);const c={...u.contract};
   const tenant={name:v('f_name'),idNo:v('f_idNo'),idType:v('f_idType'),dob:v('f_dob'),phone:v('f_phone'),phone2:v('f_phone2'),work:v('f_work'),nationality:v('f_nat'),family:v('f_family'),idExp:v('f_idExp')};
-  Object.assign(c,{start:v('f_start'),end:v('f_end'),annualRent:+v('f_rent').replace(/,/g,'')||0,waterFee:+v('f_water').replace(/,/g,'')||0,installmentAmount:+v('f_inst').replace(/,/g,'')||0,cycle:v('f_cycle')||'annual',deposit:+v('f_deposit')||0,ejarNo:v('f_ejar'),notes:v('f_cnotes')});
+  Object.assign(c,{start:v('f_start'),end:v('f_end'),autoRenew:!!($('#f_auto')&&$('#f_auto').checked),stopAt:v('f_stop'),annualRent:+v('f_rent').replace(/,/g,'')||0,waterFee:+v('f_water').replace(/,/g,'')||0,installmentAmount:+v('f_inst').replace(/,/g,'')||0,cycle:v('f_cycle')||'annual',deposit:+v('f_deposit')||0,ejarNo:v('f_ejar'),notes:v('f_cnotes')});
   if(c.start&&!c.id)c.id=uid('c');
   const elec={...unit(n).elec,subscription:v('f_sub'),account:v('f_acc'),meter:v('f_meter'),meterLabel:v('f_mlabel'),moveInReading:v('f_mread')};
   try{await dbSet('units/'+n,{no:n,side:u.side,floor:u.floor,tenant,contract:c,elec,notes:v('f_notes'),updatedAt:Date.now()});closeModal();toast('تم الحفظ ✓')}catch(e){}
@@ -468,10 +478,10 @@ function endModal(n){const u=unit(n);openModal(`<h3>إنهاء عقد شقة ${n
   <div class="btns"><button class="btn warn" onclick="endContract(${n})">تأكيد الإخلاء</button><button class="btn ghost" onclick="closeModal()">إلغاء</button></div>`)}
 async function endContract(n,keepTenant){
   const u=unit(n);const c={...u.contract};const ed=keepTenant?cEnd(c):(v('f_endd')||today());
-  if(c.id){c.end=ed<c.start?c.start:ed;
+  if(c.id){c.end=ed<c.start?c.start:ed;c.autoRenew=false;c.stopAt='';
     try{await dbSet('archive/'+c.id,{unit:n,tenant:u.tenant,contract:c,endedAt:ed,outReading:keepTenant?'':v('f_outread'),depositReturned:keepTenant?'':v('f_depret'),endNote:keepTenant?'تجديد':v('f_endnote')})}catch(e){return}}
   const tenant=keepTenant?u.tenant:{};
-  let nc={};if(keepTenant){const ns=iso(addDays(pd(cEnd(u.contract)),1));nc={id:uid('c'),start:ns,end:'',annualRent:c.annualRent,waterFee:c.waterFee||0,installmentAmount:c.installmentAmount||0,cycle:c.cycle,deposit:c.deposit,ejarNo:'',notes:''}}
+  let nc={};if(keepTenant){const ns=iso(addDays(pd(cEnd(u.contract)),1));nc={id:uid('c'),start:ns,end:'',autoRenew:c.autoRenew!==false,stopAt:'',annualRent:c.annualRent,waterFee:c.waterFee||0,installmentAmount:c.installmentAmount||0,cycle:c.cycle,deposit:c.deposit,ejarNo:'',notes:''}}
   try{await dbSet('units/'+n,{no:n,side:u.side,floor:u.floor,tenant,contract:nc,elec:u.elec,notes:u.notes,updatedAt:Date.now()});closeModal();toast(keepTenant?'تم إنشاء عقد التجديد':'تم إخلاء الشقة وأرشفة العقد');if(keepTenant)unitModal(n)}catch(e){}
 }
 function settleModal(n){const u=unit(n);const open=schedule(u.contract,n).filter(i=>i.due<=today()&&iStatus(i)!=='paid');
